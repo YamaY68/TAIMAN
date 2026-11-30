@@ -56,14 +56,6 @@ void SwordsMan_LightAttack2::Update(ActorBase* owner)
 		return;
 	}
 
-	const float rate = anim->GetProgressRate();
-	if (rate >= 0.3f && rate <= 0.5f)
-	{
-		const VECTOR forward = owner->GetTransform().GetForward();
-		owner->GetMoveMent().AddExternalPow(VScale(forward, -2.5f));
-		owner->GetMoveMent().AddExternalPow(VGet(0.0f, 0.75f, 0.0f));
-	}
-
 	if (anim->IsEnd())
 	{
 		owner->ChangeState<IdleState>();

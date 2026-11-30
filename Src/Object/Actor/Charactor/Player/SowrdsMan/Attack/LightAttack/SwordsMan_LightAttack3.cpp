@@ -57,19 +57,6 @@ auto* anim = owner->GetAnimationController();
 		return;
 	}
 
-	const float rate = anim->GetProgressRate();
-	const VECTOR forward = owner->GetTransform().GetForward();
-
-	if (rate >= 0.0f && rate <= 0.05f)
-	{
-		owner->GetMoveMent().AddExternalPow(VScale(forward, -5.0f));
-	}
-	else if (rate >= 0.19f && rate <= 0.3f)
-	{
-		// 3.0f + 1.5f ‚Ì‡Z’l 4.5f ‚ğ1‰ñ‚Å•t—^
-		owner->GetMoveMent().AddExternalPow(VScale(forward, 4.5f));
-	}
-
 	if (anim->IsEnd())
 	{
 		owner->ChangeState<IdleState>();

@@ -101,6 +101,16 @@ void SwordsMan::LoadAnimation(void)
 
 void SwordsMan::InitAnimation(void)
 {
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::LIGHT_ATTACK_1, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::LIGHT_ATTACK_2, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::LIGHT_ATTACK_3, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::LIGHT_ATTACK_4, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_1, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_2, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_3, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_4, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::FINISH, true);
+
 }
 
 void SwordsMan::CreateAttack(void)

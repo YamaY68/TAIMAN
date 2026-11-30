@@ -38,17 +38,6 @@ void SwordsMan_FinishAttack::Update(ActorBase* owner)
 		return;
 	}
 
-	const float rate = anim->GetProgressRate();
-	const VECTOR forward = owner->GetTransform().GetForward();
-
-	if (rate >= 0.0f && rate <= 0.1f)
-	{
-		owner->GetMoveMent().AddExternalPow(VScale(forward, -1.5f));
-	}
-	else if (rate >= 0.25f && rate <= 0.3f)
-	{
-		owner->GetMoveMent().AddExternalPow(VScale(forward, 1.5f));
-	}
 
 	if (anim->IsEnd())
 	{
