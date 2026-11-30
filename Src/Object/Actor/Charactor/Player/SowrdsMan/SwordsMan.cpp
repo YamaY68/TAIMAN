@@ -8,7 +8,9 @@
 #include"../../../../../Manager/Event/EventManager.h"
 #include"../../../../../Manager/Event/Events.h"
 #include"../../../../../Manager/Resource/ResourceManager.h"
+#include"../../../../../Application.h"
 
+const std::string ANIM_PATH = "Data/Model/Player/SowrdMan/";
 
 SwordsMan::SwordsMan(CameraManager* cameramanager)
 	:PlayerBase(cameramanager)
@@ -86,55 +88,19 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::PARRY, 90, ANIM_PATH + "Parry.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 20, ANIM_PATH + "RightWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 20, ANIM_PATH + "LeftWalk.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 110, ANIM_PATH + "LightAttack/LightAttack1.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_2, 110, ANIM_PATH + "LightAttack/LightAttack2.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_3, 110, ANIM_PATH + "LightAttack/LightAttack3.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_4, 110, ANIM_PATH + "LightAttack/LightAttack4.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_1, 130, ANIM_PATH + "HeavyAttack/HeavyAttack1.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 130, ANIM_PATH + "HeavyAttack/HeavyAttack2.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 130, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 130, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::FINISH, 90, ANIM_PATH + "FinishAttack/Finish.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 70, ANIM_PATH + "LightAttack/LightAttack1.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_2, 70, ANIM_PATH + "LightAttack/LightAttack2.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_3, 70, ANIM_PATH + "LightAttack/LightAttack3.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_4, 70, ANIM_PATH + "LightAttack/LightAttack4.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_1, 70, ANIM_PATH + "HeavyAttack/HeavyAttack1.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 70, ANIM_PATH + "HeavyAttack/HeavyAttack2.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 70, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 70, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::FINISH, 30, ANIM_PATH + "FinishAttack/Finish.mv1");
 }
 
 void SwordsMan::InitAnimation(void)
 {
-	//のちのち外部ファイル等で対応する
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 0.20f, 0.22f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 0.22f, 1.00f, 1.0f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_2, 0.20f, 0.22f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_2, 0.22f, 1.00f, 1.0f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_3, 0.17f, 0.19f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_3, 0.19f, 1.00f, 1.0f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_4, 0.17f, 0.19f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::LIGHT_ATTACK_4, 0.19f, 1.00f, 1.0f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_1, 0.17f, 0.20f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_1, 0.22f, 1.00f, 1.0f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 0.18f, 0.20f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 0.20f, 0.40f, 1.0f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 0.42f, 0.45f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 0.45f, 1.00f, 1.0f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 0.32f, 0.33f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 0.38f, 0.39f, 1.0f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 0.39f, 0.42f, 0.1f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 0.30f, 0.33f, 0.2f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 0.34f, 0.40f, 1.0f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 0.40f, 0.43f, 0.2f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 0.43f, 0.50f, 1.0f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 0.50f, 0.53f, 0.1f);
-
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::FINISH, 0.00f, 0.200f, 1.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::FINISH, 0.20f, 0.214f, 0.1f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::FINISH, 0.214f, 0.450f, 1.3f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::FINISH, 0.50f, 0.900f, 1000.0f);
-	animationController_->AddSpeedRange((int)ANIMATION_TYPE::FINISH, 0.90f, 1.000f, 0.1f); // 範囲逆転を修正
 }
 
 void SwordsMan::CreateAttack(void)
