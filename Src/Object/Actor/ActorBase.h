@@ -108,6 +108,8 @@ protected:
 	virtual void InitCollider(void) {};
 	virtual void InitAnimation(void) {};
 	virtual void OnHit(const HitContext& context) {};
+	// アニメーションのルートモーション移動量を座標に反映
+	void ApplyRootMotion(void);
 
 	BodyType bodyType_ = BodyType::STATIC;
 	Movement movement_;

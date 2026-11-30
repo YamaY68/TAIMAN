@@ -34,6 +34,7 @@ void ActorBase::Update(float timeScale)
 	slowTime_ = timeScale;
 	SubUpdate();
 	stateMachine_.Update();
+	ApplyRootMotion();
 	if (bodyType_ == BodyType::DYNAMIC){
 		movement_.Update(slowTime_);
 		transform_.pos = VAdd(transform_.pos, movement_.GetMovePow());
@@ -74,6 +75,22 @@ void ActorBase::OnCollision(const HitContext& context)
 }
 
 
+
+void ActorBase::ApplyRootMotion(void)
+{
+	if (!animationController_)return;
+
+	// モデルのローカル空間での移動量
+	VECTOR local = animationController_->ConsumeRootMotionDelta();
+	if (local.x == 0.0f && local.z == 0.0f)return;
+
+	// Transform::Update と同じ順番（回転→拡大）でワールド空間に変換
+	Quaternion q = transform_.quaRot.Mult(transform_.quaRotLocal);
+	VECTOR world = q.PosAxis(local);
+	world = VGet(world.x * transform_.scl.x, 0.0f, world.z * transform_.scl.z);
+
+	transform_.pos = VAdd(transform_.pos, world);
+}
 
 void ActorBase::PostUpdate(void)
 {

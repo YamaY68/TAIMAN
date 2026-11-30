@@ -1,4 +1,5 @@
 #pragma once
+#include <DxLib.h>
 #include <string>
 #include <map>
 #include <vector>
@@ -28,6 +29,7 @@ public:
 		float progressTime = 0.0f;
 		float duration = 0.0f;
 		std::vector<SpeedRange> speedRanges;
+		bool useRootMotion = false;	// ルートモーションを使うか
 	};
 	//コンストラクタ
 	AnimationController(int modelId);
@@ -89,6 +91,21 @@ public:
 	//再生終了判定
 	bool IsEnd(void) const;
 
+	// ルートモーションに使うフレーム名（デフォルト: mixamorig:Hips）
+	static constexpr const char* DEFAULT_ROOT_FRAME = "mixamorig:Hips";
+	/// <summary>
+	/// 指定アニメーションのルートモーション（Hipsの移動量で座標を動かす）を有効/無効にする
+	/// </summary>
+	void SetRootMotion(int type, bool enable);
+	/// <summary>
+	/// ルートモーションの基準にするフレーム名を設定する
+	/// </summary>
+	void SetRootFrameName(const std::string& name);
+	/// <summary>
+	/// 前回取得してからのルートモーション移動量（モデルのローカル空間、XZのみ）を取得してリセットする
+	/// </summary>
+	VECTOR ConsumeRootMotionDelta(void);
+
 private:
 	int modelId_;
 	std::map<int, Animation> animations_;
@@ -104,6 +121,19 @@ private:
 	std::vector<ActiveBlendAnim> blendAnims_; // 現在ブレンド合成されているアニメーションのリスト
 	
 	bool loopFlg_;
+
+	// ルートモーション用
+	int rootFrameIdx_ = -1;		// Hipsのフレーム番号
+	VECTOR rootStartPos_ = { 0.0f,0.0f,0.0f };	// アニメーション開始時のHips位置
+	VECTOR rootEndPos_ = { 0.0f,0.0f,0.0f };	// アニメーション終了時のHips位置
+	VECTOR rootPrevPos_ = { 0.0f,0.0f,0.0f };	// 前フレームのHips位置
+	VECTOR rootDelta_ = { 0.0f,0.0f,0.0f };		// たまっている移動量
+	// 再生開始時のルートモーション初期化
+	void BeginRootMotion(void);
+	// 毎フレームのルートモーション更新
+	void UpdateRootMotion(bool isWrapped);
+	// Hipsの見た目上の水平移動を打ち消す
+	void ResetRootFrame(void);
 
 	void Add(int type, float speed, Animation& animation);
 	void UpdateAnimInternal(Animation& anim, float deltaTime, bool isLoop);

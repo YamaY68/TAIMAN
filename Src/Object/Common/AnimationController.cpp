@@ -7,6 +7,7 @@ AnimationController::AnimationController(int modelId)
 	modelId_ = modelId;
 	playType_ = -1;
 	loopFlg_ = false;
+	SetRootFrameName(DEFAULT_ROOT_FRAME);
 }
 AnimationController::~AnimationController(void)
 {
@@ -77,6 +78,8 @@ void AnimationController::Play(int type, bool isloop)
 	// アニメーション総時間の取得
 	playAnim_.totalTime = MV1GetAttachAnimTotalTime(modelId_, playAnim_.attachNo);
 	playAnim_.duration = GetTotalTime();
+
+	BeginRootMotion();
 }
 
 void AnimationController::SetBlendAnim(int type, float weight, bool isloop)
@@ -216,9 +219,11 @@ void AnimationController::Update(float timeScale)
 		playAnim_.step += (deltaTime * playAnim_.speed);
 
 		// 上限判定は duration ではなく totalTime が基準！
+		bool isWrapped = false;
 		if (loopFlg_) {
 			if (playAnim_.step >= playAnim_.totalTime) {
 				playAnim_.step = fmod(playAnim_.step, playAnim_.totalTime);
+				isWrapped = true;
 			}
 		}
 		else {
@@ -229,6 +234,9 @@ void AnimationController::Update(float timeScale)
 
 		// DXライブラリへ反映
 		MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
+
+		// ルートモーション
+		UpdateRootMotion(isWrapped);
 
 		// ブレンドウェイトの合計計算（メインの減衰）
 		float blendWeightSum = 0.0f;
@@ -249,6 +257,7 @@ void AnimationController::Update(float timeScale)
 }
 void AnimationController::Release(void)
 {
+	ResetRootFrame();
 	if (playType_ != -1) {
 		MV1DetachAnim(modelId_, playAnim_.attachNo);
 	}
@@ -327,4 +336,83 @@ void AnimationController::Add(int type, float speed, Animation& animation)
 int AnimationController::GetPlayType(void) const
 {
 	return playType_;
+}
+
+void AnimationController::SetRootMotion(int type, bool enable)
+{
+	if (animations_.count(type) == 0) return;
+	animations_[type].useRootMotion = enable;
+	// 再生中のアニメーションなら即反映
+	if (playType_ == type)
+	{
+		playAnim_.useRootMotion = enable;
+		BeginRootMotion();
+	}
+}
+
+void AnimationController::SetRootFrameName(const std::string& name)
+{
+	ResetRootFrame();
+	int idx = MV1SearchFrame(modelId_, name.c_str());
+	rootFrameIdx_ = (idx >= 0) ? idx : -1;
+}
+
+VECTOR AnimationController::ConsumeRootMotionDelta(void)
+{
+	VECTOR ret = rootDelta_;
+	rootDelta_ = VGet(0.0f, 0.0f, 0.0f);
+	return ret;
+}
+
+void AnimationController::BeginRootMotion(void)
+{
+	if (rootFrameIdx_ < 0 || playAnim_.attachNo == -1 || !playAnim_.useRootMotion)
+	{
+		ResetRootFrame();
+		return;
+	}
+
+	// 終了時と開始時のHips位置を記録しておく（ループ時の差分計算用）
+	MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.totalTime);
+	rootEndPos_ = MV1GetAttachAnimFrameLocalPosition(modelId_, playAnim_.attachNo, rootFrameIdx_);
+	MV1SetAttachAnimTime(modelId_, playAnim_.attachNo, playAnim_.step);
+	rootStartPos_ = MV1GetAttachAnimFrameLocalPosition(modelId_, playAnim_.attachNo, rootFrameIdx_);
+	rootPrevPos_ = rootStartPos_;
+
+	UpdateRootMotion(false);
+}
+
+void AnimationController::UpdateRootMotion(bool isWrapped)
+{
+	if (rootFrameIdx_ < 0 || playAnim_.attachNo == -1 || !playAnim_.useRootMotion) return;
+
+	VECTOR cur = MV1GetAttachAnimFrameLocalPosition(modelId_, playAnim_.attachNo, rootFrameIdx_);
+
+	VECTOR delta;
+	if (isWrapped)
+	{
+		// 終端まで進んだ分 ＋ 先頭から現在まで進んだ分
+		delta = VAdd(VSub(rootEndPos_, rootPrevPos_), VSub(cur, rootStartPos_));
+	}
+	else
+	{
+		delta = VSub(cur, rootPrevPos_);
+	}
+	rootPrevPos_ = cur;
+
+	// 上下の動きは見た目に残し、水平方向だけを移動量にする
+	delta.y = 0.0f;
+	rootDelta_ = VAdd(rootDelta_, delta);
+
+	// 見た目上はHipsの水平位置を開始位置に固定（座標側で動かすので二重に動かないように）
+	MATRIX mat = MV1GetAttachAnimFrameLocalMatrix(modelId_, playAnim_.attachNo, rootFrameIdx_);
+	mat.m[3][0] = rootStartPos_.x;
+	mat.m[3][2] = rootStartPos_.z;
+	MV1SetFrameUserLocalMatrix(modelId_, rootFrameIdx_, mat);
+}
+
+void AnimationController::ResetRootFrame(void)
+{
+	if (rootFrameIdx_ < 0) return;
+	MV1ResetFrameUserLocalMatrix(modelId_, rootFrameIdx_);
 }
