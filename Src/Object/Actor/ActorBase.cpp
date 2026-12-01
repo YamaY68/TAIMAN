@@ -91,6 +91,12 @@ void ActorBase::ApplyRootMotion(void)
 	movement_.SetExternalPow(world);
 }
 
+void ActorBase::SpawnAttack(const AttackParam& param, ColliderLayer layer)
+{
+	if (!world_)return;
+	world_->Spawn(std::make_unique<AttackObject>(entityID_, world_, param, layer));
+}
+
 void ActorBase::PostUpdate(void)
 {
 	transform_.Update();

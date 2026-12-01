@@ -10,7 +10,8 @@
 #include"Collider/HitContext.h"
 #include"EntityKind.h"
 #include"Common/StateMachine.h"
-
+#include"AttackObject/AttackObject.h"
+#include"IActorWorld.h"
 using EntityID = uint32_t;
 class AnimationController;
 
@@ -96,6 +97,9 @@ public:
 	ENTITY_KIND GetKind(void)const { return kind_; }
 	int GetEntityID(void)const { return entityID_; }
 	void SetEntityID(EntityID id) { entityID_ = id; }
+	virtual bool IsDead(void)const { return false; }
+	void SetWorld(IActorWorld* world) { world_ = world; }
+	void SpawnAttack(const AttackParam& param, ColliderLayer layer);
 protected:
 	virtual void SubLoad(void) {};
 	virtual void SubInit(void) {};
@@ -125,4 +129,5 @@ protected:
 	float slowTime_ = 1.0f;
 	bool canLockOn_ = false;
 	VECTOR lockOnPos_ = { 0.0f,0.0f,0.0f };
+	IActorWorld* world_ = nullptr;
 };

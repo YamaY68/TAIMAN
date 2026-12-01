@@ -1,0 +1,86 @@
+#include "AttackObject.h"
+#include"../../Manager/ActorManager/ActorManager.h"
+#include"../../../Manager/Scene/SceneManager.h"
+
+AttackObject::AttackObject(EntityID ownerID, ActorManager* actorMng, const AttackParam& param, ColliderLayer layer)
+: ownerID_(ownerID), actorManager_(actorMng), param_(param), layer_(layer)
+{
+	bodyType_ = BodyType::STATIC;
+}
+
+void AttackObject::SubInit(void)
+{
+	if (ActorBase* owner = GetOwner())
+	{
+		const Transform& t = owner->GetTransform();
+		dir_ = t.GetForward();
+		transform_.pos = VAdd(t.pos, 
+			VAdd(VScale(dir_, param_.forwardOffset),VGet(0.0f, param_.height, 0.0f))
+		);
+	}
+	else
+	{
+		isDead_ = true;
+	}
+}
+
+void AttackObject::SubUpdate(void)
+{
+if (isDead_) return;
+    UpdatePosition();
+    timer_ += SceneManager::GetInstance().GetDeltaTime();
+    if (timer_ >= param_.lifeTime) isDead_ = true;
+}
+
+void AttackObject::SubDraw(void)
+{
+	for (const auto& c : colliders_) c.DrawDebug();
+}
+
+void AttackObject::InitCollider(void)
+{
+    Collider c;
+    c.shape = CollisionShape::SPHERE;
+    c.sphere.radius = param_.radius;
+    c.layer = layer_;
+    c.mask = ColliderFilter::MakeMask({ ColliderLayer::ACTOR });
+    c.isTrigger = true;
+    c.isDebug = true;
+    c.debugColor = GetColor(255, 128, 0);
+    AddCollider(c);
+}
+
+void AttackObject::OnHit(const HitContext& context)
+{
+	if (isDead_ || !context.otherActor) return;
+    EntityID id = context.otherActor->GetEntityID();
+    if (id == ownerID_) return;
+    if (std::find(hitList_.begin(), hitList_.end(), id) != hitList_.end()) return;
+    if (param_.maxHitCount >= 0 && (int)hitList_.size() >= param_.maxHitCount) return;
+
+    hitList_.push_back(id);
+    printfDx("Hit! id=%d\n", id); // ¡‚ÍƒƒO‚¾‚¯
+}
+
+ActorBase* AttackObject::GetOwner(void) const
+{
+	if (!actorManager_ || ownerID_ == 0xffffffff)return nullptr;
+	return actorManager_->GetActor(ownerID_);
+}
+
+void AttackObject::UpdatePosition(void)
+{
+	if (param_.folowrOwner)
+	{
+		ActorBase* owner = GetOwner();
+		if (!owner) {
+			isDead_ = true; return;
+		}
+		const Transform& t = owner->GetTransform();
+		transform_.pos = VAdd(t.pos, VAdd(VScale(t.GetForward(), param_.forwardOffset),
+			VGet(0.0f, param_.height, 0.0f)));
+	}
+	else {
+		transform_.pos = VAdd(transform_.pos, VScale(dir_, param_.speed));
+	}
+}

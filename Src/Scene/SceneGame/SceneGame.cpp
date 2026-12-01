@@ -20,6 +20,8 @@
 #include"Game/GameModeBase.h"
 #include"Game/GameModeBoss.h"
 
+#include"../../Object/Actor/AttackObject/AttackObject.h"
+
 SceneGame::SceneGame(void)
 {
 }
@@ -59,6 +61,17 @@ void SceneGame::SubUpdate(void)
 	collisionManager_->Update();
 	actorManager_->PostUpdate();
 	cameraManager_->Update();
+
+	// テスト：Zキーでプレイヤーの前に攻撃を出す
+	if (CheckHitKey(KEY_INPUT_Z))
+	{
+		if (ActorBase* player = actorManager_->FindActorByKind(ENTITY_KIND::PLAYER))
+		{
+			AttackParam p;
+			actorManager_->RegisterActor(std::make_unique<AttackObject>(
+				player->GetEntityID(), actorManager_.get(), p, ColliderLayer::PLAYER_ATTACK));
+		}
+	}
 
 	if (currentMode_)
 	{

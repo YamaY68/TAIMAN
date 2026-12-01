@@ -37,7 +37,13 @@ void ActorManager::PostUpdate(void)
 			actor->PostUpdate();
 		}
 	}
+
+	for (auto& actor : actors_)
+	{
+		if (actor && actor->IsDead()) DestroyActor(actor->GetEntityID());
+	}
 	ProcessPendingDestroys();
+	ProcessPendingSpawn();
 	}
 void ActorManager::Draw(void)
 {
@@ -96,6 +102,7 @@ EntityID ActorManager::RegisterActor(std::unique_ptr<ActorBase> newActor)
 	freeEntityIDs_.pop_back();
 	actors_[id] = std::move(newActor);
 	actors_[id]->SetEntityID(id); 
+	actors_[id]->SetWorld(this);
 	actors_[id]->Load();
 	actors_[id]->Init();
 	if (colMng_)colMng_->RegisterActor(actors_[id].get(), id);
@@ -201,4 +208,11 @@ void ActorManager::ProcessPendingDestroys(void)
 		}
 	}
 	pendingDestroys_.clear();
+}
+
+void ActorManager::ProcessPendingSpawn(void)
+{
+	auto spawns = std::move(pendingSpawns_);
+	pendingSpawns_.clear();
+	for (auto& a : spawns)RegisterActor(std::move(a));
 }

@@ -14,5 +14,8 @@ public:
     void Update(ActorBase* owner) override;
     //—£’E
     void Exit(ActorBase* owner) override;
+private:
+    bool isSpawned_ = false;
+
 };
 

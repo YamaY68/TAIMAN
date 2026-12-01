@@ -11,6 +11,7 @@
 
 void SwordsMan_LightAttack1::Enter(ActorBase* owner)
 {
+	isSpawned_ = false;
 	isLoop_ = false;
 	canChange_ = false;
 	stateFrame_ = 0;
@@ -44,6 +45,17 @@ void SwordsMan_LightAttack1::HandleInput(ActorBase* owner)
 		auto* evade = player->GetState<EvadeState>();
 		if (evade)evade->SetEvadeDirection(dir);
 		owner->ChangeState<EvadeState>();
+	}
+	const float rate = owner->GetAnimationController()->GetProgressRate();
+	if (!isSpawned_ && rate >= 0.3f)
+	{
+		isSpawned_ = true;
+		AttackParam p;
+		p.radius = 50.0f;
+		p.forwardOffset = 50.0f;
+		p.height = 50.0f;
+		p.lifeTime = 0.5f;
+		owner->SpawnAttack(p, ColliderLayer::PLAYER_ATTACK);
 	}
 }
 

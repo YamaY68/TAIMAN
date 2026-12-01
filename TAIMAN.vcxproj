@@ -139,7 +139,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="Src\Object\Actor\AttackObject\AttackObjectBase.cpp" />
+    <ClCompile Include="Src\Object\Actor\AttackObject\AttackObject.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.cpp" />
     <ClCompile Include="Src\Manager\Event\Handler\BattleEventHandler.cpp" />
     <ClCompile Include="Src\Manager\Event\Handler\CameraEventHandler.cpp" />
@@ -203,7 +203,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\TestEnemy\TestEnemy.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Src\Object\Actor\AttackObject\AttackObjectBase.h" />
+    <ClInclude Include="Src\Object\Actor\AttackObject\AttackObject.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.h" />
     <ClInclude Include="Src\Manager\Event\Handler\BattleEventHandler.h" />
     <ClInclude Include="Src\Manager\Event\Handler\CameraEventHandler.h" />
@@ -221,6 +221,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\MoveState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\ParryState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\CommonStates.h" />
+    <ClInclude Include="Src\Object\Actor\IActorWorld.h" />
     <ClInclude Include="Src\Object\Actor\Stage\SkyDome\SkyDome.h" />
     <ClInclude Include="Src\Object\Actor\Stage\Floor\Floor.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\PlayerBase.h" />

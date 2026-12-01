@@ -5,13 +5,13 @@
 #include<cstdint>
 #include<unordered_map>
 #include"../../Actor/EntityKind.h"
-
+#include"../../Actor/IActorWorld.h"
 class ActorBase;
 class CollisionManager;
 using EntityID = uint32_t;
 constexpr EntityID INAVALID_ENTITY_ID = 0xffffffff;
 
-class ActorManager
+class ActorManager:public IActorWorld
 {
 public:
 	static constexpr size_t MAX_ACTORS = 10000;
@@ -77,6 +77,10 @@ public:
 	}
 	ActorBase* FindNextLockonEnemy(const VECTOR& playerPos, float maxDistance, EntityID currentTargetId);
 
+	void Spawn(std::unique_ptr<ActorBase>actor)override
+	{
+		pendingSpawns_.push_back(std::move(actor));
+	}
 
 private:
 	void ProcessPendingDestroys(void);
@@ -87,5 +91,8 @@ private:
 	size_t activeEntityCount_ = 0;
 
 	CollisionManager* colMng_ = nullptr;
+
+	void ProcessPendingSpawn(void);
+	std::vector<std::unique_ptr<ActorBase>>pendingSpawns_;
 };
 
