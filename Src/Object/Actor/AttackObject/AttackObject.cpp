@@ -2,8 +2,8 @@
 #include"../../Manager/ActorManager/ActorManager.h"
 #include"../../../Manager/Scene/SceneManager.h"
 
-AttackObject::AttackObject(EntityID ownerID, ActorManager* actorMng, const AttackParam& param, ColliderLayer layer)
-: ownerID_(ownerID), actorManager_(actorMng), param_(param), layer_(layer)
+AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
+: ownerID_(ownerID), world_(world), param_(param), layer_(layer)
 {
 	bodyType_ = BodyType::STATIC;
 }
@@ -59,13 +59,13 @@ void AttackObject::OnHit(const HitContext& context)
     if (param_.maxHitCount >= 0 && (int)hitList_.size() >= param_.maxHitCount) return;
 
     hitList_.push_back(id);
-    printfDx("Hit! id=%d\n", id); // ¡‚ÍƒƒO‚¾‚¯
+    printfDx("Hit! id=%d\n", id); 
 }
 
 ActorBase* AttackObject::GetOwner(void) const
 {
-	if (!actorManager_ || ownerID_ == 0xffffffff)return nullptr;
-	return actorManager_->GetActor(ownerID_);
+	if (!world_ || ownerID_ == INAVALID_ENTITY_ID) return nullptr;
+	return world_->GetActor(ownerID_);
 }
 
 void AttackObject::UpdatePosition(void)

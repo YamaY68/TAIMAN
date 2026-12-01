@@ -3,7 +3,7 @@
 #include"../Manager/TimeManager/TimeManager.h"
 #include "../Manager/ActorManager/ActorManager.h"
 #include"Collider/Collider.h"
-
+#include"AttackObject/AttackObject.h"
 ActorBase::ActorBase(void)
 {
 }

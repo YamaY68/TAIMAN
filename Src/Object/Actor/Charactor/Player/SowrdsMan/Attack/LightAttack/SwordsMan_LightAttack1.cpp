@@ -47,7 +47,7 @@ void SwordsMan_LightAttack1::HandleInput(ActorBase* owner)
 		owner->ChangeState<EvadeState>();
 	}
 	const float rate = owner->GetAnimationController()->GetProgressRate();
-	if (!isSpawned_ && rate >= 0.3f)
+	if (!isSpawned_ && rate >= 0.15f)
 	{
 		isSpawned_ = true;
 		AttackParam p;

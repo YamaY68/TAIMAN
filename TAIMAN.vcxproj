@@ -204,6 +204,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Src\Object\Actor\AttackObject\AttackObject.h" />
+    <ClInclude Include="Src\Object\Actor\AttackObject\AttackParam.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.h" />
     <ClInclude Include="Src\Manager\Event\Handler\BattleEventHandler.h" />
     <ClInclude Include="Src\Manager\Event\Handler\CameraEventHandler.h" />

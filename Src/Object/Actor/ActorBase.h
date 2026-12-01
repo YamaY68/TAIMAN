@@ -10,7 +10,7 @@
 #include"Collider/HitContext.h"
 #include"EntityKind.h"
 #include"Common/StateMachine.h"
-#include"AttackObject/AttackObject.h"
+#include"AttackObject/AttackParam.h"
 #include"IActorWorld.h"
 using EntityID = uint32_t;
 class AnimationController;

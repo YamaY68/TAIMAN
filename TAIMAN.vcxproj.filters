@@ -443,5 +443,8 @@
     <ClInclude Include="Src\Object\Actor\IActorWorld.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Object\Actor\AttackObject\AttackParam.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -14,7 +14,7 @@
       "name": "LightAttack1",
       "duration": 1.4153,
       "notifies": [
-        { "name": "AttackStart", "type": "range", "start": 0.4970, "end": 1.0280 }
+        { "name": "Attack", "type": "range", "start": 0.4940, "end": 0.8640, "startRate": 0.3490, "endRate": 0.6105 }
       ]
     }
   ]
