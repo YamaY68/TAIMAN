@@ -88,8 +88,7 @@ void ActorBase::ApplyRootMotion(void)
 	Quaternion q = transform_.quaRot.Mult(transform_.quaRotLocal);
 	VECTOR world = q.PosAxis(local);
 	world = VGet(world.x * transform_.scl.x, 0.0f, world.z * transform_.scl.z);
-
-	transform_.pos = VAdd(transform_.pos, world);
+	movement_.SetExternalPow(world);
 }
 
 void ActorBase::PostUpdate(void)

@@ -97,7 +97,6 @@ EntityID ActorManager::RegisterActor(std::unique_ptr<ActorBase> newActor)
 	actors_[id] = std::move(newActor);
 	actors_[id]->SetEntityID(id); 
 	actors_[id]->Load();
-	actors_[id]->Load();
 	actors_[id]->Init();
 	if (colMng_)colMng_->RegisterActor(actors_[id].get(), id);
 	++activeEntityCount_;

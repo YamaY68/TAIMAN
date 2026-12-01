@@ -1,0 +1,21 @@
+{
+  "clips": [
+    {
+      "name": "DefaultModel1/Take 001",
+      "duration": 1.6667,
+      "notifies": []
+    },
+    {
+      "name": "DefaultModel1/mixamo.com",
+      "duration": 1.6667,
+      "notifies": []
+    },
+    {
+      "name": "LightAttack1",
+      "duration": 1.4153,
+      "notifies": [
+        { "name": "AttackStart", "type": "range", "start": 0.4970, "end": 1.0280 }
+      ]
+    }
+  ]
+}

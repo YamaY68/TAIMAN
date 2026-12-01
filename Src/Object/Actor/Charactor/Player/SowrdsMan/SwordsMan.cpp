@@ -94,9 +94,9 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_4, 70, ANIM_PATH + "LightAttack/LightAttack4.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_1, 70, ANIM_PATH + "HeavyAttack/HeavyAttack1.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 70, ANIM_PATH + "HeavyAttack/HeavyAttack2.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 70, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 70, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::FINISH, 30, ANIM_PATH + "FinishAttack/Finish.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 70, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 70, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::FINISH, 70, ANIM_PATH + "FinishAttack/Finish.mv1");
 }
 
 void SwordsMan::InitAnimation(void)
