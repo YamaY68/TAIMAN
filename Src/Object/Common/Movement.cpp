@@ -35,6 +35,8 @@ void Movement::Update(float timeScale)
 	movePow_ = VAdd(inputMovePow_, externalPow_);
 	movePow_.y -= fallSpeed_;
 	movePow_ = VScale(movePow_, timeScale);
+	movePow_ = VAdd(movePow_, frameMovePow_);
+	frameMovePow_ = ZERO;	
 	inputMovePow_ = ZERO;
 	isGrounded_ = false;
 }

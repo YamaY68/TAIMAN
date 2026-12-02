@@ -102,6 +102,10 @@ void SwordsMan::LoadAnimation(void)
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_2, ANIM_PATH + "LightAttack/Notifies_LightAttack2.json");
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_3, ANIM_PATH + "LightAttack/Notifies_LightAttack3.json");
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_4, ANIM_PATH + "LightAttack/Notifies_LightAttack4.json");
+	AddNotifies((int)ANIMATION_TYPE::HEAVY_ATTACK_1, ANIM_PATH + "HeavyAttack/Notifies_HeavyAttack1.json");
+	AddNotifies((int)ANIMATION_TYPE::HEAVY_ATTACK_2, ANIM_PATH + "HeavyAttack/Notifies_HeavyAttack2.json");
+	AddNotifies((int)ANIMATION_TYPE::HEAVY_ATTACK_3, ANIM_PATH + "HeavyAttack/Notifies_HeavyAttack3.json");
+	AddNotifies((int)ANIMATION_TYPE::HEAVY_ATTACK_4, ANIM_PATH + "HeavyAttack/Notifies_HeavyAttack4.json");
 
 }
 

@@ -88,7 +88,7 @@ void ActorBase::ApplyRootMotion(void)
 	Quaternion q = transform_.quaRot.Mult(transform_.quaRotLocal);
 	VECTOR world = q.PosAxis(local);
 	world = VGet(world.x * transform_.scl.x, 0.0f, world.z * transform_.scl.z);
-	movement_.SetExternalPow(world);
+	movement_.AddFrameMovePow(world); 
 }
 
 void ActorBase::AddNotifies(int animType, const std::string& jsonPath)

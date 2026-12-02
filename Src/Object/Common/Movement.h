@@ -17,6 +17,9 @@ public:
 	void SetInputMovePow(VECTOR pow) { inputMovePow_ = pow; }
 	//外部による推進力の設定
 	void AddExternalPow(VECTOR pow) { externalPow_ = VAdd(externalPow_,pow); }
+	//このフレームだけで使う移動量(ルートモーション等)
+	void AddFrameMovePow(VECTOR pow) { frameMovePow_ = VAdd(frameMovePow_, pow); }
+
 	//接地フラグの設定
 	void SetIsGrounded(bool flag) { isGrounded_ = flag; }
 	//重力使用フラグの設定
@@ -35,8 +38,10 @@ private:
 	VECTOR inputMovePow_;
 	VECTOR movePow_;
 	VECTOR externalPow_;
+	VECTOR frameMovePow_;
 	float fallSpeed_;
 	bool isGrounded_;
 	bool useGravity_;
+
 };
 

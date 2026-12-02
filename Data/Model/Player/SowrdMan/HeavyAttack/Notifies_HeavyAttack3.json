@@ -1,0 +1,12 @@
+{
+  "clips": [
+    {
+      "name": "HeavyAttack3",
+      "duration": 2.8190,
+      "notifies": [
+        { "name": "Attack", "arg": "HeavyAttack", "type": "range", "start": 0.5350, "end": 0.8730, "startRate": 0.1898, "endRate": 0.3097 },
+        { "name": "Attack", "arg": "HeavyAttack", "type": "range", "start": 1.3800, "end": 1.8560, "startRate": 0.4895, "endRate": 0.6584 }
+      ]
+    }
+  ]
+}

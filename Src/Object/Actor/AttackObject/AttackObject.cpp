@@ -90,7 +90,7 @@ void AttackObject::UpdateLifeTime(void)
 	{
 		ActorBase* owner = GetOwner();
 		AnimationController* anim = owner ? owner->GetAnimationController() : nullptr;
-		if (!anim || anim->GetPlayType() != param_.animType || anim->GetProgressRate() >= param_.endRate);
+		if (!anim || anim->GetPlayType() != param_.animType || anim->GetProgressRate() >= param_.endRate)
 		{
 			isDead_ = true;
 		}
