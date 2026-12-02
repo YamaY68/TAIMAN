@@ -97,6 +97,20 @@ void ActorBase::AddNotifies(int animType, const std::string& jsonPath)
 	if (!list.empty())notifies_[animType] = std::move(list);
 }
 
+bool ActorBase::IsInNotify(const std::string& name) const
+{
+	if (!animationController_)return false;
+	auto it = notifies_.find(animationController_->GetPlayType());
+	if (it == notifies_.end())return false;
+
+	const float rate = animationController_->GetProgressRate();
+	for (const AnimNotify& n : it->second)
+	{
+		if (n.name == name && n.startRate <= rate && rate < n.endRate)return true;
+	}
+	return false;
+}
+
 void ActorBase::UpdateNotifies(void)
 {
 	if (!animationController_)return;

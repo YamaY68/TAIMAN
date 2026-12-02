@@ -137,7 +137,7 @@ protected:
 	void AddNotifies(int animType, const std::string& jsonPath);
 	//í ímÇ™î≠ê∂ÇµÇΩÇ∆Ç´
 	virtual void OnNotify(const AnimNotify& n) {};
-
+	bool IsInNotify(const std::string& name)const;
 	private:
 		void UpdateNotifies(void);
 		std::map<int, std::vector<AnimNotify>>notifies_;

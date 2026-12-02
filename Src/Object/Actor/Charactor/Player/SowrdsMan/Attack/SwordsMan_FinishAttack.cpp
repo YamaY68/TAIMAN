@@ -14,15 +14,11 @@ void SwordsMan_FinishAttack::Enter(ActorBase* owner)
 	stateFrame_ = 0;
 	totalAnimFrame_ = owner->GetAnimationController()->GetTotalTime();	
 	auto* player = static_cast<PlayerBase*>(owner);
-	player->RotateTowardsIntendInput();
 	if (auto* anim = owner->GetAnimationController())
 	{
 		anim->Play((int)PlayerBase::ANIMATION_TYPE::FINISH, false);
 	}
-	owner->GetMoveMent().AddExternalPow(VGet(0, 3, 0));
-	auto dir = player->GetIntendInputMoveDir();
-	player->GetTransform().quaRot = Quaternion::Euler(VGet(0.0f, atan2f(dir.x, dir.z), 0.0f));
-
+	player->RotateTowardsIntendInput();
 }
 
 void SwordsMan_FinishAttack::HandleInput(ActorBase* owner)

@@ -85,17 +85,17 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::GUARD, 30, ANIM_PATH + "Guard.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::EVADE, 90, ANIM_PATH + "Evade.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::DIVE, 90, ANIM_PATH + "Dive.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::PARRY, 90, ANIM_PATH + "Parry.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::PARRY, 45, ANIM_PATH + "Parry.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 20, ANIM_PATH + "RightWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 20, ANIM_PATH + "LeftWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 70, ANIM_PATH + "LightAttack/LightAttack1.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_2, 70, ANIM_PATH + "LightAttack/LightAttack2.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_3, 70, ANIM_PATH + "LightAttack/LightAttack3.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_4, 70, ANIM_PATH + "LightAttack/LightAttack4.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_1, 70, ANIM_PATH + "HeavyAttack/HeavyAttack1.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 70, ANIM_PATH + "HeavyAttack/HeavyAttack2.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 70, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 70, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_1, 65, ANIM_PATH + "HeavyAttack/HeavyAttack1.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 65, ANIM_PATH + "HeavyAttack/HeavyAttack2.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 65, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 65, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::FINISH, 70, ANIM_PATH + "FinishAttack/Finish.mv1");
 
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_1, ANIM_PATH + "LightAttack/Notifies_LightAttack1.json");
@@ -163,7 +163,7 @@ void SwordsMan::OnHit(const HitContext& context)
 {
 	if (context.otherCollider && context.otherCollider->layer == ColliderLayer::ENEMY_ATTACK)
 	{
-		if (stateMachine_.GetCurrentState() == stateMachine_.GetState<ParryState>())
+		if (IsInNotify("Parry")||IsInNotify("Evade"))
 		{
 			BulletTimeEvent ev{
 				.timeScale_ = 0.2f ,
