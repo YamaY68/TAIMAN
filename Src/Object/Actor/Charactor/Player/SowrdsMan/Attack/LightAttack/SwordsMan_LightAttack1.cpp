@@ -33,10 +33,12 @@ void SwordsMan_LightAttack1::HandleInput(ActorBase* owner)
 	if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LIGHTATTACK).down)
 	{
 		owner->ChangeState<SwordsMan_LightAttack2>();
+		return;
 	}
 	if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::HEAVYATTACK).down)
 	{
 		owner->ChangeState<SwordsMan_HeavyAttack2>();
+		return;
 	}
 	if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::EVADE).down)
 	{
@@ -45,17 +47,7 @@ void SwordsMan_LightAttack1::HandleInput(ActorBase* owner)
 		auto* evade = player->GetState<EvadeState>();
 		if (evade)evade->SetEvadeDirection(dir);
 		owner->ChangeState<EvadeState>();
-	}
-	const float rate = owner->GetAnimationController()->GetProgressRate();
-	if (!isSpawned_ && rate >= 0.15f)
-	{
-		isSpawned_ = true;
-		AttackParam p;
-		p.radius = 50.0f;
-		p.forwardOffset = 50.0f;
-		p.height = 50.0f;
-		p.lifeTime = 0.5f;
-		owner->SpawnAttack(p, ColliderLayer::PLAYER_ATTACK);
+		return;
 	}
 }
 
@@ -70,6 +62,7 @@ void SwordsMan_LightAttack1::Update(ActorBase* owner)
 	if (anim->IsEnd())
 	{
 		owner->ChangeState<IdleState>();
+		return;
 	}
 }
 

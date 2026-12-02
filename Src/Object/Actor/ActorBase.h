@@ -12,6 +12,8 @@
 #include"Common/StateMachine.h"
 #include"AttackObject/AttackParam.h"
 #include"IActorWorld.h"
+#include"Common/AnimNotify.h"
+
 using EntityID = uint32_t;
 class AnimationController;
 
@@ -130,4 +132,15 @@ protected:
 	bool canLockOn_ = false;
 	VECTOR lockOnPos_ = { 0.0f,0.0f,0.0f };
 	IActorWorld* world_ = nullptr;
+
+	//í ímÇÃìoò^
+	void AddNotifies(int animType, const std::string& jsonPath);
+	//í ímÇ™î≠ê∂ÇµÇΩÇ∆Ç´
+	virtual void OnNotify(const AnimNotify& n) {};
+
+	private:
+		void UpdateNotifies(void);
+		std::map<int, std::vector<AnimNotify>>notifies_;
+		int prevAnimType_ = -1;
+		float prevAnimRate_ = 0.0f;
 };

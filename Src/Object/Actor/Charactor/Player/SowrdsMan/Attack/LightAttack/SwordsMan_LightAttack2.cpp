@@ -59,6 +59,7 @@ void SwordsMan_LightAttack2::Update(ActorBase* owner)
 	if (anim->IsEnd())
 	{
 		owner->ChangeState<IdleState>();
+		return;
 	}
 }
 

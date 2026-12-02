@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {
+      "name": "LightAttack3",
+      "duration": 1.8033,
+      "notifies": [
+        { "name": "Attack", "arg": "LightAttack", "type": "range", "start": 0.4770, "end": 0.9710, "startRate": 0.2645, "endRate": 0.5384 }
+      ]
+    }
+  ]
+}

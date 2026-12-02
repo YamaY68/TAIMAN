@@ -1,7 +1,7 @@
 #include "AttackObject.h"
 #include"../../Manager/ActorManager/ActorManager.h"
 #include"../../../Manager/Scene/SceneManager.h"
-
+#include"../../Common/AnimationController.h"
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
 {
@@ -28,8 +28,7 @@ void AttackObject::SubUpdate(void)
 {
 if (isDead_) return;
     UpdatePosition();
-    timer_ += SceneManager::GetInstance().GetDeltaTime();
-    if (timer_ >= param_.lifeTime) isDead_ = true;
+	UpdateLifeTime();
 }
 
 void AttackObject::SubDraw(void)
@@ -83,4 +82,20 @@ void AttackObject::UpdatePosition(void)
 	else {
 		transform_.pos = VAdd(transform_.pos, VScale(dir_, param_.speed));
 	}
+}
+
+void AttackObject::UpdateLifeTime(void)
+{
+	if (param_.folowrOwner && param_.endRate >= 0.0f)
+	{
+		ActorBase* owner = GetOwner();
+		AnimationController* anim = owner ? owner->GetAnimationController() : nullptr;
+		if (!anim || anim->GetPlayType() != param_.animType || anim->GetProgressRate() >= param_.endRate);
+		{
+			isDead_ = true;
+		}
+		return;
+	}
+	timer_ += SceneManager::GetInstance().GetDeltaTime();
+	if (timer_ >= param_.lifeTime)isDead_ = true;
 }

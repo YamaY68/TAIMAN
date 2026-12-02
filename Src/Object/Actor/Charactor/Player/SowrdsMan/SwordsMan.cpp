@@ -97,6 +97,12 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 70, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 70, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::FINISH, 70, ANIM_PATH + "FinishAttack/Finish.mv1");
+
+	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_1, ANIM_PATH + "LightAttack/Notifies_LightAttack1.json");
+	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_2, ANIM_PATH + "LightAttack/Notifies_LightAttack2.json");
+	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_3, ANIM_PATH + "LightAttack/Notifies_LightAttack3.json");
+	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_4, ANIM_PATH + "LightAttack/Notifies_LightAttack4.json");
+
 }
 
 void SwordsMan::InitAnimation(void)
@@ -110,6 +116,19 @@ void SwordsMan::InitAnimation(void)
 	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_3, true);
 	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_4, true);
 	animationController_->SetRootMotion((int)ANIMATION_TYPE::FINISH, true);
+
+	AttackParam lightMeleeAttack;
+	lightMeleeAttack.radius = 60.0f;
+	lightMeleeAttack.forwardOffset = 40.0f;
+	lightMeleeAttack.height = 50.0f;
+
+	AttackParam heavyMeleeAttack;
+	heavyMeleeAttack.radius = 60.0f;
+	heavyMeleeAttack.forwardOffset = 50.0f;
+	heavyMeleeAttack.height = 50.0f;
+
+	attackTable_["LightAttack"] = lightMeleeAttack;
+	attackTable_["HeavyAttack"] = heavyMeleeAttack;
 
 }
 

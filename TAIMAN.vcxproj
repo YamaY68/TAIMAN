@@ -153,6 +153,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\ItemState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\MoveState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\ParryState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Common\AnimNotify.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\SkyDome\SkyDome.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\Floor\Floor.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\PlayerBase.cpp" />
@@ -203,6 +204,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\TestEnemy\TestEnemy.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Library\json.hpp" />
     <ClInclude Include="Src\Object\Actor\AttackObject\AttackObject.h" />
     <ClInclude Include="Src\Object\Actor\AttackObject\AttackParam.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.h" />
@@ -222,6 +224,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\MoveState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\ParryState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\CommonStates.h" />
+    <ClInclude Include="Src\Object\Actor\Common\AnimNotify.h" />
     <ClInclude Include="Src\Object\Actor\IActorWorld.h" />
     <ClInclude Include="Src\Object\Actor\Stage\SkyDome\SkyDome.h" />
     <ClInclude Include="Src\Object\Actor\Stage\Floor\Floor.h" />

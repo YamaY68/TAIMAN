@@ -9,4 +9,7 @@ struct AttackParam
 	float speed = 0.0f; // 攻撃オブジェクトの移動速度;
 	bool folowrOwner = false; // 攻撃オブジェクトが所有者を追従するかどうか
 	int maxHitCount = 1; // 攻撃オブジェクトがヒットできる最大回数
+
+	float endRate = -1.0f;
+	int animType = -1;
 };

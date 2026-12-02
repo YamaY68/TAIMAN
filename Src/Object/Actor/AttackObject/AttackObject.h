@@ -21,6 +21,7 @@ protected:
 private:
 	ActorBase* GetOwner(void)const;
 	void UpdatePosition(void);
+	void UpdateLifeTime(void);
 	EntityID ownerID_ = 0xffffffff; 
 	IActorWorld* world_;  
 	AttackParam param_;

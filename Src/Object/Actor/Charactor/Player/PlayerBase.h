@@ -1,7 +1,9 @@
 #pragma once
 #include "../../ActorBase.h"
+#include<unordered_map>
 #include"../../Camera/PlayerFollowVirtualCamera.h"
 #include"../../Camera/LockOnVirtualCamera.h"
+#include"../../AttackObject/AttackParam.h"
 class CameraManager;
 class PlayerBase :
     public ActorBase
@@ -98,6 +100,8 @@ protected:
 	virtual void ReturnToIdle(void) {};
 	virtual void CreateAttack(void) {};
 	void IntendInputMoveDir(void);
+	void OnNotify(const AnimNotify& n)override;
+	std::unordered_map<std::string, AttackParam>attackTable_;
 	CameraManager* cameraManager_ = nullptr;
 	std::unique_ptr<PlayerFollowVirtualCamera> followCamera_ = nullptr;
 	std::unique_ptr<LockOnVirtualCamera> lockOnCamera_ = nullptr;
@@ -109,4 +113,8 @@ protected:
 	ATTACK_TYPE nextHeavyAttackType_ = ATTACK_TYPE::NONE;
 	VECTOR intendInputMoveDir_ = { 0.0f, 0.0f, 0.0f };
 	bool isLockon_ = false;
+
+	private:
+		void SpawnAttackFromNotify(const AnimNotify& n);
+		AttackParam GetAttackParam(const std::string& name)const;
 };

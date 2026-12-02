@@ -91,6 +91,39 @@ void ActorBase::ApplyRootMotion(void)
 	movement_.SetExternalPow(world);
 }
 
+void ActorBase::AddNotifies(int animType, const std::string& jsonPath)
+{
+	std::vector<AnimNotify>list = LoadNotifes(jsonPath);
+	if (!list.empty())notifies_[animType] = std::move(list);
+}
+
+void ActorBase::UpdateNotifies(void)
+{
+	if (!animationController_)return;
+
+	const int type = animationController_->GetPlayType();
+	const float rate = animationController_->GetProgressRate();
+
+	if (type != prevAnimType_)
+	{
+		prevAnimType_ = type;
+		prevAnimRate_ = -1.0f;
+	}
+
+	auto it = notifies_.find(type);
+	if (it != notifies_.end())
+	{
+		for (const AnimNotify& n : it->second)
+		{
+			if (prevAnimRate_ < n.startRate && n.startRate <= rate)
+			{
+				OnNotify(n);
+			}
+		}
+	}
+	prevAnimRate_ = rate;
+}
+
 void ActorBase::SpawnAttack(const AttackParam& param, ColliderLayer layer)
 {
 	if (!world_)return;
@@ -103,5 +136,6 @@ void ActorBase::PostUpdate(void)
 	if (animationController_)
 	{
 		animationController_->Update(slowTime_);
+		UpdateNotifies();
 	}
 }
