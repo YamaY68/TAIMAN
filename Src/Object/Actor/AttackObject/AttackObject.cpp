@@ -4,6 +4,7 @@
 #include"../../Common/AnimationController.h"
 #include"../Damage/DamageInfo.h"
 #include"../Damage/IDamageable.h"
+#include"../Charactor/CharactorBase.h"
 
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
@@ -84,9 +85,9 @@ void AttackObject::OnHit(const HitContext& context)
 	switch (target->TakeDamage(info))
 	{
 	case DamageResult::PARRIED:
-		if (ActorBase* owner = GetOwner())
+		if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner()))
 		{
-			// owner->OnAttackParried();   // “G‚Ì‚Ð‚é‚Ý‚ðì‚Á‚½‚ç—LŒø‚É‚·‚é
+			owner->OnAttackParried();
 		}
 		isDead_ = true;
 		break;

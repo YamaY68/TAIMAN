@@ -19,8 +19,13 @@ public:
 	void Update(ActorBase* owner) final { OnUpdate(static_cast<EnemyBase*>(owner)); }
 	void Exit(ActorBase* owner) final { OnExit(static_cast<EnemyBase*>(owner)); }
 
+	//このステート中に被弾で怯むか（バレットタイム中は無視して怯む）
+	bool CanFlinch(void)const { return canFlinch_; }
+
 protected:
 	virtual void OnEnter(EnemyBase* enemy) {}
 	virtual void OnUpdate(EnemyBase* enemy) {}
 	virtual void OnExit(EnemyBase* enemy) {}
+
+	bool canFlinch_ = true;
 };

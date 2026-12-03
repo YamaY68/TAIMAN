@@ -42,6 +42,7 @@ void TestEnemy::SubInit(void)
 	param_.attackCooldown = 60;
 	param_.canFlinch = true;
 	param_.faceAttacker = true;
+	param_.maxPosture = 0.0f;	// ŽG‹›‚Í‘ÌŠ²‚È‚µ
 
 
 	ChangeState<EnemyIdleState>();

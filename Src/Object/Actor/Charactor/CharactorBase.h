@@ -29,6 +29,8 @@ public:
 	int GetMaxHp(void)const { return maxHp_; }
 	//HPが0か
 	bool IsHpZero(void)const { return hp_ <= 0; }
+	//自分の攻撃がパリィされたとき（AttackObjectから呼ばれる）
+	virtual void OnAttackParried(void) {}
 
 protected:
 	/// <summary>

@@ -1,0 +1,150 @@
+#include "TestBoss.h"
+#include"../State/BossIdleState.h"
+#include"../State/BossChaseState.h"
+#include"../State/BossAttackState.h"
+#include"../../CommonState/EnemyHitState.h"
+#include"../../CommonState/EnemyBreakState.h"
+#include"../../../../../Common/AnimationController.h"
+#include"../../../../../../Manager/Resource/ResourceManager.h"
+#include"../../../../../../Utility/AsoUtility.h"
+
+namespace
+{
+	const std::string ANIM_PATH = "Data/Model/Enemy/TestEnemy/Animation/";
+}
+
+TestBoss::TestBoss(void)
+{
+}
+
+TestBoss::~TestBoss(void)
+{
+}
+
+void TestBoss::SubLoad(void)
+{
+	transform_.modelId = ResourceManager::GetInstance().LoadModelDuplicate(SRC::ENEMY_TEST);
+	transform_.scl = VGet(0.8f, 0.8f, 0.8f);
+	transform_.pos = VGet(0.0f, 60.0f, 400.0f);
+	// モデルの正面合わせ（向きが逆ならここを調整）
+	transform_.quaRotLocal = Quaternion::Euler(VGet(0, AsoUtility::Deg2RadF(180), 0));
+	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
+}
+
+void TestBoss::SubInit(void)
+{
+	kind_ = ENTITY_KIND::ENEMY;
+	bodyType_ = BodyType::DYNAMIC;
+	canLockOn_ = true;
+	InitHp(1000);
+
+	// ===== 調整用パラメータ =====
+	param_.searchRange = 3000.0f;
+	param_.attackRange = 100.0f;		// これより近づいたら歩くのをやめる
+	param_.moveSpeed = 2.5f;
+	param_.turnRate = 0.1f;
+	param_.attackCooldown = 40;			// 技と技の間の最低間隔
+	param_.canFlinch = true;			// Idle中のみ怯む（ステート側で制御）
+	param_.flinchGuardFrames = 120;		// 怯んだ後2秒は怯まない（ハメ防止）
+	param_.flinchInBulletTime = true;	// バレットタイム中は必ず怯む
+	param_.faceAttacker = true;
+
+	param_.maxPosture = 100.0f;
+	param_.parryPostureDamage = 35.0f;
+	param_.hitPostureDamage = 0.0f;
+	param_.bulletHitPostureDamage = 0.0f;
+	param_.postureRecoverDelay = 180;
+	param_.postureRecoverPerFrame = 10.0f / 60.0f;
+
+	// ===== 技の表 =====
+	//          combo                                               min    max   weight cooldown
+	AddAttack({ { (int)BOSS_ANIM::THRUST },                          0.0f, 150.0f, 3,   0 });
+	AddAttack({ { (int)BOSS_ANIM::HORIZON, (int)BOSS_ANIM::OVERHAND }, 0.0f, 150.0f, 2, 120 });
+	AddAttack({ { (int)BOSS_ANIM::JUMP_ATTACK },                   300.0f, 600.0f, 1, 300 });
+
+	ChangeState<BossIdleState>();
+}
+
+void TestBoss::SubDraw(void)
+{
+	DrawFormatString(0, 100, 0xffffff, "Boss HP: %d  Posture: %.0f  State: %s",
+		GetHp(), GetPosture(), GetCurrentStateName());
+}
+
+void TestBoss::SubRelease(void)
+{
+}
+
+void TestBoss::InitCollider(void)
+{
+	Collider collider;
+	collider.shape = CollisionShape::CAPSULE;
+	collider.layer = ColliderLayer::ENEMY;
+	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::PLAYER,ColliderLayer::ENEMY,ColliderLayer::STAGE });
+	collider.isActive = true;
+	collider.isTrigger = false;
+	collider.capsule.radius = 35.0f;
+	collider.capsule.localTop = VGet(0.0f, 40.0f, 0.0f);
+	collider.capsule.localDown = VGet(0.0f, 0.0f, 0.0f);
+	collider.penetrationRatio = 0;
+	AddCollider(collider);
+}
+
+void TestBoss::LoadAnimation(void)
+{
+	animationController_->Add((int)ANIMATION_TYPE::IDLE, 15, ANIM_PATH + "Orc Idle.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::WALK, 15, ANIM_PATH + "Walking.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HIT, 30, ANIM_PATH + "LightHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BREAK, 30, ANIM_PATH + "HeavyHit.mv1");
+
+	animationController_->Add((int)BOSS_ANIM::THRUST, 30, ANIM_PATH + "Thrust.mv1");
+	animationController_->Add((int)BOSS_ANIM::HORIZON, 30, ANIM_PATH + "HorizonAttackn.mv1");
+	animationController_->Add((int)BOSS_ANIM::OVERHAND, 30, ANIM_PATH + "OverhandAttack.mv1");
+	animationController_->Add((int)BOSS_ANIM::JUMP_ATTACK, 30, ANIM_PATH + "JumpAttack.mv1");
+
+	// 攻撃判定はNotify("Attack", arg=攻撃名)で出す。argはInitAnimationのRegisterAttackと合わせる
+	AddNotifies((int)BOSS_ANIM::THRUST, ANIM_PATH + "Notifies_Thrust.json");
+	AddNotifies((int)BOSS_ANIM::HORIZON, ANIM_PATH + "Notifies_HorizonAttack.json");
+	AddNotifies((int)BOSS_ANIM::OVERHAND, ANIM_PATH + "Notifies_OverhandAttack.json");
+	AddNotifies((int)BOSS_ANIM::JUMP_ATTACK, ANIM_PATH + "Notifies_JumpAttack.json");
+}
+
+void TestBoss::InitAnimation(void)
+{
+	AttackParam thrust;
+	thrust.radius = 50.0f;
+	thrust.forwardOffset = 60.0f;
+	thrust.height = 60.0f;
+	thrust.damage = 10;
+	RegisterAttack("Thrust", thrust);
+
+	AttackParam horizon;
+	horizon.radius = 90.0f;
+	horizon.forwardOffset = 50.0f;
+	horizon.height = 60.0f;
+	horizon.damage = 8;
+	RegisterAttack("HorizonAttack", horizon);
+
+	AttackParam overhand;
+	overhand.radius = 60.0f;
+	overhand.forwardOffset = 70.0f;
+	overhand.height = 60.0f;
+	overhand.damage = 15;
+	RegisterAttack("OverhandAttack", overhand);
+
+	AttackParam jump;
+	jump.radius = 100.0f;
+	jump.forwardOffset = 40.0f;
+	jump.height = 30.0f;
+	jump.damage = 20;
+	RegisterAttack("JumpAttack", jump);
+}
+
+void TestBoss::CreateState(void)
+{
+	RegisterState<BossIdleState>();
+	RegisterState<BossChaseState>();
+	RegisterState<BossAttackState>();
+	RegisterState<EnemyHitState>();
+	RegisterState<EnemyBreakState>();
+}

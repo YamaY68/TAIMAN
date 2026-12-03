@@ -157,6 +157,11 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	}
 	if (IsInNotify("Evade"))
 	{
+		// ジャスト回避 → バレットタイム（値は仮）
+		BulletTimeEvent ev;
+		ev.duration_ = 60.0f;	// フレーム
+		ev.timeScale_ = 0.3f;
+		EventManager::GetInstance().Publish(ev);
 		return DamageResult::IGNORED;
 	}
 	if (IsInNotify("Guard"))

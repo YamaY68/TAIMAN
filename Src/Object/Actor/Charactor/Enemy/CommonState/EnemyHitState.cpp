@@ -1,6 +1,5 @@
 #include "EnemyHitState.h"
 #include"../../../../Common/AnimationController.h"
-#include"EnemyIdleState.h"
 
 void EnemyHitState::OnEnter(EnemyBase* enemy)
 {
@@ -17,6 +16,6 @@ void EnemyHitState::OnUpdate(EnemyBase* enemy)
 	auto* anim = enemy->GetAnimationController();
 	if (!anim || anim->IsEnd())
 	{
-		enemy->ChangeState<EnemyIdleState>();
+		enemy->ReturnToIdle();
 	}
 }
