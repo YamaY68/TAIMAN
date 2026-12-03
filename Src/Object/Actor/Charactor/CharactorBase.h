@@ -46,6 +46,12 @@ protected:
 	/// <param name="param">攻撃パラメータ</param>
 	void RegisterAttack(const std::string& name, const AttackParam& param);
 
+	/// <summary>
+	/// Notify から攻撃を生成する直前に呼ばれる（状況に応じてパラメータを上書きする用）
+	/// 例：ラッシュ中のフィニッシュは体幹の窓を開かない
+	/// </summary>
+	virtual void OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n) {}
+
 	//自分の攻撃のレイヤー（プレイヤー:PLAYER_ATTACK / 敵:ENEMY_ATTACK）
 	virtual ColliderLayer GetAttackLayer(void)const = 0;
 

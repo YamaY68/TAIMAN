@@ -85,9 +85,6 @@ public:
 	//攻撃クールダウンの開始
 	void StartAttackCooldown(void) { attackCooldownTimer_ = param_.attackCooldown; }
 
-	//バレットタイム中か（時間倍率が1未満）
-	bool IsBulletTime(void)const { return slowTime_ < 1.0f; }
-
 	//体幹
 	float GetPosture(void)const { return posture_ < 0.0f ? param_.maxPosture : posture_; }
 	float GetMaxPosture(void)const { return param_.maxPosture; }

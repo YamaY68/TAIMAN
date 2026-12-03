@@ -94,6 +94,8 @@ public:
 	//時間倍率（バレットタイムなど）を無視して等速で動くか
 	void SetIgnoreTimeScale(bool flag) { ignoreTimeScale_ = flag; }
 	bool IsIgnoreTimeScale(void)const { return ignoreTimeScale_; }
+	//今フレームの時間倍率が1未満か（バレットタイム中。時間倍率を無視中は常にfalse）
+	bool IsBulletTime(void)const { return slowTime_ < 1.0f; }
 	bool CanLockOn(void)const { return canLockOn_; }
 	ENTITY_KIND GetKind(void)const { return kind_; }
 	int GetEntityID(void)const { return entityID_; }
