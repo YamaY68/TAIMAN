@@ -3,7 +3,7 @@
 #include"../../../Manager/Scene/SceneManager.h"
 #include"../../Common/AnimationController.h"
 #include"../Damage/DamageInfo.h"
-#include"../Damage/IDamageble.h"
+#include"../Damage/IDamageable.h"
 
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
@@ -72,8 +72,11 @@ void AttackObject::OnHit(const HitContext& context)
 	switch (target->TakeDamage(info))
 	{
 	case DamageResult::PARRIED:
-		if (ActorBase* owner = GetOwner()) //owner->OnAttackParried();
-		isDead_ = true;                         
+		if (ActorBase* owner = GetOwner())
+		{
+			// owner->OnAttackParried();   // 敵のひるみを作ったら有効にする
+		}
+		isDead_ = true;
 		break;
 	case DamageResult::HIT:
 		// 将来：ヒットストップなど

@@ -23,7 +23,6 @@ private:
     void LoadAnimation(void)override;
     void InitAnimation(void)override;
     void CreateAttack(void)override;
-    void OnHit(const HitContext& context)override;
     void RequestAttack(void)override;
 
 };

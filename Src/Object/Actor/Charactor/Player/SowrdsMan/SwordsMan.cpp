@@ -106,7 +106,9 @@ void SwordsMan::LoadAnimation(void)
 	AddNotifies((int)ANIMATION_TYPE::HEAVY_ATTACK_2, ANIM_PATH + "HeavyAttack/Notifies_HeavyAttack2.json");
 	AddNotifies((int)ANIMATION_TYPE::HEAVY_ATTACK_3, ANIM_PATH + "HeavyAttack/Notifies_HeavyAttack3.json");
 	AddNotifies((int)ANIMATION_TYPE::HEAVY_ATTACK_4, ANIM_PATH + "HeavyAttack/Notifies_HeavyAttack4.json");
-
+	AddNotifies((int)ANIMATION_TYPE::DIVE, ANIM_PATH + "Notifies_Dive.json");
+	AddNotifies((int)ANIMATION_TYPE::EVADE, ANIM_PATH + "Notifies_Evade.json");
+	AddNotifies((int)ANIMATION_TYPE::PARRY, ANIM_PATH + "Notifies_Parry.json");
 }
 
 void SwordsMan::InitAnimation(void)
@@ -159,21 +161,6 @@ void SwordsMan::CreateAttack(void)
 	RegisterState<SwordsMan_FinishAttack>();
 }
 
-void SwordsMan::OnHit(const HitContext& context)
-{
-	if (context.otherCollider && context.otherCollider->layer == ColliderLayer::ENEMY_ATTACK)
-	{
-		if (IsInNotify("Parry")||IsInNotify("Evade"))
-		{
-			BulletTimeEvent ev{
-				.timeScale_ = 0.2f ,
-				.duration_ = 60.0f
-			};
-			EventManager::GetInstance().Publish(ev);
-			return;
-		}
-	}
-}
 
 void SwordsMan::RequestAttack(void)
 {

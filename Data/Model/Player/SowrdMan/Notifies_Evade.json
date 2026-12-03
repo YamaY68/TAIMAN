@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {
+      "name": "BackEvade",
+      "duration": 0.9667,
+      "notifies": [
+        { "name": "Evade", "arg": "", "type": "range", "start": 0.1050, "end": 0.5270, "startRate": 0.1086, "endRate": 0.5452 }
+      ]
+    }
+  ]
+}

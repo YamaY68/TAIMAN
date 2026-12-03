@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {
+      "name": "Sprinting Forward Roll",
+      "duration": 1.1667,
+      "notifies": [
+        { "name": "Dive", "arg": "", "type": "range", "start": 0.1130, "end": 0.6470, "startRate": 0.0969, "endRate": 0.5546 }
+      ]
+    }
+  ]
+}

@@ -51,6 +51,8 @@ void PlayerBase::SubUpdate(void)
 		ev.playerPos_ = transform_.pos;
 		EventManager::GetInstance().Publish(ev);
 	}
+	DamageInfo a;
+	TakeDamage(a);
 }
 
 void PlayerBase::SubDraw(void)
@@ -145,11 +147,21 @@ void PlayerBase::RotateTowardsIntendInput(void)
 
 DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 {
-	if (IsInNotify("Parry"))return DamageResult::PARRIED;
-	if (IsInNotify("Evade"))return DamageResult::IGNORED;
+	if (IsInNotify("Parry"))
+	{
+		return DamageResult::PARRIED;
+	} 
+	if (IsInNotify("Dive"))
+	{
+		return DamageResult::IGNORED;
+	}
+	if (IsInNotify("Evade"))
+	{
+		return DamageResult::IGNORED;
+	}
 	if (IsInNotify("Guard"))
 	{
-		hp_ = -info.damage / 2;
+		hp_ -= info.damage / 2;
 		return DamageResult::HIT;
 	}
 	hp_ -= info.damage;
