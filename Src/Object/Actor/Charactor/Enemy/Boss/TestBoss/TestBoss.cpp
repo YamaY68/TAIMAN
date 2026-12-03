@@ -92,15 +92,15 @@ void TestBoss::InitCollider(void)
 
 void TestBoss::LoadAnimation(void)
 {
-	animationController_->Add((int)ANIMATION_TYPE::IDLE, 15, ANIM_PATH + "Orc Idle.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::WALK, 15, ANIM_PATH + "Walking.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HIT, 30, ANIM_PATH + "LightHit.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::BREAK, 30, ANIM_PATH + "HeavyHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::IDLE, 30, ANIM_PATH + "Orc Idle.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::WALK, 30, ANIM_PATH + "Walking.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HIT, 45, ANIM_PATH + "LightHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BREAK, 45, ANIM_PATH + "HeavyHit.mv1");
 
-	animationController_->Add((int)BOSS_ANIM::THRUST, 30, ANIM_PATH + "Thrust.mv1");
-	animationController_->Add((int)BOSS_ANIM::HORIZON, 30, ANIM_PATH + "HorizonAttackn.mv1");
-	animationController_->Add((int)BOSS_ANIM::OVERHAND, 30, ANIM_PATH + "OverhandAttack.mv1");
-	animationController_->Add((int)BOSS_ANIM::JUMP_ATTACK, 30, ANIM_PATH + "JumpAttack.mv1");
+	animationController_->Add((int)BOSS_ANIM::THRUST, 45, ANIM_PATH + "Thrust.mv1");
+	animationController_->Add((int)BOSS_ANIM::HORIZON, 60, ANIM_PATH + "HorizonAttackn.mv1");
+	animationController_->Add((int)BOSS_ANIM::OVERHAND, 60, ANIM_PATH + "OverhandAttack.mv1");
+	animationController_->Add((int)BOSS_ANIM::JUMP_ATTACK, 60, ANIM_PATH + "JumpAttack.mv1");
 
 	// UŒ‚”»’è‚ÍNotify("Attack", arg=UŒ‚–¼)‚Åo‚·Barg‚ÍInitAnimation‚ÌRegisterAttack‚Æ‡‚í‚¹‚é
 	AddNotifies((int)BOSS_ANIM::THRUST, ANIM_PATH + "Notifies_Thrust.json");

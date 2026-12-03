@@ -83,10 +83,10 @@ void TestEnemy::InitState(void)
 
 void TestEnemy::LoadAnimation(void)
 {
-	animationController_->Add((int)ANIMATION_TYPE::IDLE, 15, ANIM_PATH + "Orc Idle.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::WALK, 15, ANIM_PATH + "Walking.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::HIT, 30, ANIM_PATH + "LightHit.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::ATTACK, 30, ANIM_PATH + "Thrust.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::IDLE, 30, ANIM_PATH + "Orc Idle.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::WALK, 30, ANIM_PATH + "Walking.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HIT, 60, ANIM_PATH + "LightHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::ATTACK, 60, ANIM_PATH + "Thrust.mv1");
 
 	// çUåÇîªíËÇÕNotify("Attack", arg="Thrust")Ç≈èoÇ∑
 	AddNotifies((int)ANIMATION_TYPE::ATTACK, ANIM_PATH + "Notifies_Thrust.json");
