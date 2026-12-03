@@ -44,8 +44,13 @@ public:
 	//被弾・ブレイク後はボスの待機へ
 	void ReturnToIdle(void) override;
 
+	//描画（ボスのHP・体幹ゲージ）。派生でオーバーライドする場合はBossBase::SubDrawを呼ぶ
+	void SubDraw(void) override;
+
 protected:
 	void EnemyUpdate(void) override;
+	//ボスのHUD（画面下部のHPバーと体幹ゲージ）
+	void DrawBossHud(void);
 
 private:
 	std::vector<BossAttack> attacks_;

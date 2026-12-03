@@ -1,6 +1,7 @@
 #pragma once
 #include<memory>
 #include<cstdint>
+#include<DxLib.h>
 #include"EntityKind.h"
 class ActorBase;
 using EntityID = uint32_t;
@@ -13,4 +14,6 @@ public:
 	virtual ActorBase* GetActor(EntityID id) = 0;
 	//指定種別のアクターを1体取得（いなければnullptr）
 	virtual ActorBase* FindActorByKind(ENTITY_KIND kind)const = 0;
+	//指定種別で一番近いアクターを取得（水平距離、maxDistance以内。いなければnullptr）
+	virtual ActorBase* FindNearestActor(ENTITY_KIND kind, const VECTOR& pos, float maxDistance)const = 0;
 };

@@ -10,6 +10,12 @@ void BattleEventHandler::Init(GameContext* context)
 	ev.Subscribe<BulletTimeEvent>(this, [this](const BulletTimeEvent& e) {
 		if (timeManager_)timeManager_->StartBulletTime(e.duration_, e.timeScale_);
 		});
+	ev.Subscribe<BulletTimeExtendEvent>(this, [this](const BulletTimeExtendEvent& e) {
+		if (timeManager_)timeManager_->ExtendBulletTime(e.duration_);
+		});
+	ev.Subscribe<BulletTimeEndEvent>(this, [this](const BulletTimeEndEvent& e) {
+		if (timeManager_)timeManager_->EndBulletTime();
+		});
 }
 
 void BattleEventHandler::Release(void)

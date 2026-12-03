@@ -19,3 +19,14 @@ struct BulletTimeEvent
 	float timeScale_;
 	float duration_;
 };
+
+//バレットタイムの残り時間を延長（ラッシュ開始時など）
+struct BulletTimeExtendEvent
+{
+	float duration_;
+};
+
+//バレットタイムを即時終了（ラッシュ終了時など）
+struct BulletTimeEndEvent
+{
+};

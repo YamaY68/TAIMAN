@@ -14,6 +14,22 @@ public:
 		isBulletTime_ = true;
 	}
 
+	//バレットタイムの残り時間を延長（バレットタイム中のみ有効、フレーム）
+	void ExtendBulletTime(float duration)
+	{
+		if (isBulletTime_) bulletTimer_ = duration;
+	}
+
+	//バレットタイムを即時終了
+	void EndBulletTime(void)
+	{
+		bulletTimer_ = 0.0f;
+		bulletTimeScale_ = 1.0f;
+		isBulletTime_ = false;
+	}
+
+	bool IsBulletTime(void)const { return isBulletTime_; }
+
 	float GetTimeScale(void);
 
 private:

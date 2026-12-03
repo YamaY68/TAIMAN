@@ -12,4 +12,7 @@ struct AttackParam
 	int damage = 0; // 攻撃オブジェクトが与えるダメージ量
 	float endRate = -1.0f;
 	int animType = -1;
+	float postureDamage = 0.0f;		// 体幹を削る量（0なら敵側の既定値）
+	bool opensPostureWindow = false;// 体幹が削れる窓を開く契機になるか（通常コンボのフィニッシュなど）
+	bool isBreakAttack = false;		// ブレイク攻撃か（ブレイク中の敵に当たると大きく怯ませる）
 };

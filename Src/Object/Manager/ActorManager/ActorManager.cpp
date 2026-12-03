@@ -24,7 +24,8 @@ void ActorManager::Update(float timeScale)
 	{
 		if (actor)
 		{
-			actor->Update(timeScale);
+			// 時間倍率を無視するアクター（ラッシュ中のプレイヤーなど）は等速
+			actor->Update(actor->IsIgnoreTimeScale() ? 1.0f : timeScale);
 		}
 	}
 	}
@@ -152,6 +153,26 @@ std::vector<ActorBase*> ActorManager::FindActorsByKind(ENTITY_KIND kind) const
 	return result;
 }
 
+
+ActorBase* ActorManager::FindNearestActor(ENTITY_KIND kind, const VECTOR& pos, float maxDistance) const
+{
+	ActorBase* nearest = nullptr;
+	float nearestSq = maxDistance * maxDistance;
+	for (const auto& actor : actors_)
+	{
+		if (!actor || !actor->IsActive() || actor->IsDead())continue;
+		if (actor->GetEntityKind() != kind)continue;
+		VECTOR v = VSub(actor->GetTransform().pos, pos);
+		v.y = 0.0f;
+		const float distSq = VDot(v, v);
+		if (distSq <= nearestSq)
+		{
+			nearestSq = distSq;
+			nearest = actor.get();
+		}
+	}
+	return nearest;
+}
 
 ActorBase* ActorManager::FindNextLockonEnemy(const VECTOR& playerPos, float maxDistance, EntityID currentTargetId)
 {

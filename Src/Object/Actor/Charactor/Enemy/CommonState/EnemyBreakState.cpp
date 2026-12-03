@@ -13,10 +13,12 @@ void EnemyBreakState::OnEnter(EnemyBase* enemy)
 
 void EnemyBreakState::OnUpdate(EnemyBase* enemy)
 {
-	auto* anim = enemy->GetAnimationController();
-	if (!anim || anim->IsEnd())
+	// ブレイク攻撃を受けずに時間切れ → 回復して待機へ
+	// （ブレイク攻撃を受けたときの遷移はEnemyBase::ApplyPosture）
+	const EnemyParam& p = enemy->GetParam();
+	if (stateFrame_ >= p.breakFrames)
 	{
-		enemy->RestorePosture();
+		enemy->RestorePostureRate(p.breakTimeoutRestoreRate);
 		enemy->ReturnToIdle();
 	}
 }

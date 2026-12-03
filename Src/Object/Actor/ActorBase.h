@@ -91,6 +91,9 @@ public:
 	template<typename S>
 	S* GetState(void)const { return stateMachine_.GetState<S>(); }
 	bool IsActive(void)const { return isActive_; }
+	//時間倍率（バレットタイムなど）を無視して等速で動くか
+	void SetIgnoreTimeScale(bool flag) { ignoreTimeScale_ = flag; }
+	bool IsIgnoreTimeScale(void)const { return ignoreTimeScale_; }
 	bool CanLockOn(void)const { return canLockOn_; }
 	ENTITY_KIND GetKind(void)const { return kind_; }
 	int GetEntityID(void)const { return entityID_; }
@@ -131,6 +134,7 @@ protected:
 	bool isDraw_ = true;
 	bool isActive_ = true;
 	float slowTime_ = 1.0f;
+	bool ignoreTimeScale_ = false;
 	bool canLockOn_ = false;
 	VECTOR lockOnPos_ = { 0.0f,0.0f,0.0f };
 	IActorWorld* world_ = nullptr;

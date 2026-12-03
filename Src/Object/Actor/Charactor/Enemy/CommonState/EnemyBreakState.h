@@ -1,7 +1,7 @@
 #pragma once
 #include "EnemyStateBase.h"
 
-//体幹ブレイク：大きく怯む。終了で体幹を回復して待機へ
+//体幹ブレイク（スタン）：breakFramesの間ブレイク攻撃を受け付ける。時間切れで回復して待機へ
 class EnemyBreakState :
 	public EnemyStateBase
 {

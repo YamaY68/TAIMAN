@@ -17,12 +17,15 @@ struct EnemyParam
 	bool flinchInBulletTime = true;	// バレットタイム中の被弾は必ず怯むか（攻撃中でも割り込む）
 
 	// 体幹（0になるとブレイク）。maxPosture <= 0 で体幹なし
+	// ・通常時は削れない。契機（パリィ成功・窓を開く攻撃のヒット）で一定時間「窓」が開き、その間は通常攻撃でも削れる
+	// ・バレットタイム中（ラッシュ中）も窓が開いている扱い
+	// ・自然回復はしない。ブレイク後に完全回復
 	float maxPosture = 100.0f;			// 体幹の最大値
-	float parryPostureDamage = 35.0f;	// パリィされたときの減少量
-	float hitPostureDamage = 0.0f;		// 通常被弾での減少量
-	float bulletHitPostureDamage = 0.0f;// バレットタイム中の被弾での追加減少量
-	int postureRecoverDelay = 180;		// 最後に減ってから回復が始まるまでのフレーム
-	float postureRecoverPerFrame = 10.0f / 60.0f;	// 1フレームの回復量
+	float parryPostureDamage = 20.0f;	// パリィされたときの減少量（窓も開く）
+	float windowHitPostureDamage = 10.0f;// 窓の間の被弾で削れる量（攻撃側のpostureDamageが0のとき）
+	int postureWindowFrames = 180;		// 契機で開く窓の長さ
+	int breakFrames = 300;				// ブレイク（スタン）の長さ。この間ブレイク攻撃を受け付ける
+	float breakTimeoutRestoreRate = 1.0f;// ブレイク攻撃を受けずに時間切れしたときの回復率（1で完全回復）
 };
 
 class EnemyBase :
@@ -36,7 +39,8 @@ public:
 		WALK,
 		HIT,
 		ATTACK,
-		BREAK,
+		BREAK,		// ブレイク（スタン）
+		BREAK_HIT,	// ブレイク攻撃を受けた
 
 		// ここから先は各敵が自由に使う（ボスの攻撃アニメなど）
 		EX_START = 100,
@@ -85,8 +89,25 @@ public:
 	bool IsBulletTime(void)const { return slowTime_ < 1.0f; }
 
 	//体幹
-	float GetPosture(void)const { return posture_; }
-	void RestorePosture(void) { posture_ = param_.maxPosture; }
+	float GetPosture(void)const { return posture_ < 0.0f ? param_.maxPosture : posture_; }
+	float GetMaxPosture(void)const { return param_.maxPosture; }
+	void RestorePosture(void);
+	//最大値×rateまで回復
+	void RestorePostureRate(float rate);
+	//体幹が削れる窓が開いているか（契機の窓 or バレットタイム中）
+	bool IsPostureWindowOpen(void)const;
+	//ブレイク中か（体幹0～回復まで。プレイヤーはこれを見てブレイク攻撃を出す）
+	bool IsBreaking(void)const;
+	//体幹ゲージを表示するか（窓が開いている間とブレイク中）
+	bool IsPostureVisible(void)const;
+
+	//体の半径（当たり判定の最初のカプセル/球）
+	float GetBodyRadius(void)const;
+	/// <summary>
+	/// 近づく先の位置（ラッシュやブレイク攻撃の高速移動用）
+	/// fromの方向に、体の半径＋distanceだけ離れた位置
+	/// </summary>
+	VECTOR GetApproachPoint(const VECTOR& from, float distance)const;
 
 	//被弾・ブレイク後に戻る待機ステートへ遷移（ボスなどはオーバーライド）
 	virtual void ReturnToIdle(void);
@@ -104,17 +125,19 @@ protected:
 private:
 	//怯むかの判定と遷移
 	void ApplyFlinch(void);
+	//体幹の処理。ブレイク関連でステートが変わったらtrue
+	bool ApplyPosture(const DamageInfo& info);
 	//体幹を減らす。0になったらブレイクへ。ブレイクしたらtrue
 	bool DamagePosture(float amount);
-	//ブレイク中か
-	bool IsBreaking(void)const;
-	//体幹の自然回復
-	void UpdatePosture(void);
+	//窓を開く（開いていれば時間をリセット）
+	void OpenPostureWindow(void);
+	//ブレイク～ブレイク攻撃のリアクション中か（この間は怯み割り込みなし）
+	bool IsInBreakSequence(void)const;
 
 	static constexpr EntityID NO_TARGET = 0xffffffff;
 	EntityID targetId_ = NO_TARGET;
 	int attackCooldownTimer_ = 0;
 	int flinchGuardTimer_ = 0;
 	float posture_ = -1.0f;	// 負なら未初期化（最初の更新で最大値にする）
-	int postureRecoverTimer_ = 0;
+	int postureWindowTimer_ = 0;
 };

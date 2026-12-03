@@ -81,6 +81,9 @@ void AttackObject::OnHit(const HitContext& context)
 	info.damage = param_.damage;
 	info.attackerId = ownerID_;
 	info.hitDir = dir_;
+	info.postureDamage = param_.postureDamage;
+	info.opensPostureWindow = param_.opensPostureWindow;
+	info.isBreakAttack = param_.isBreakAttack;
 
 	switch (target->TakeDamage(info))
 	{

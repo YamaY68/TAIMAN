@@ -4,6 +4,7 @@
 #include"../State/BossAttackState.h"
 #include"../../CommonState/EnemyHitState.h"
 #include"../../CommonState/EnemyBreakState.h"
+#include"../../CommonState/EnemyBreakHitState.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../../Utility/AsoUtility.h"
@@ -50,11 +51,11 @@ void TestBoss::SubInit(void)
 	param_.faceAttacker = true;
 
 	param_.maxPosture = 100.0f;
-	param_.parryPostureDamage = 35.0f;
-	param_.hitPostureDamage = 0.0f;
-	param_.bulletHitPostureDamage = 0.0f;
-	param_.postureRecoverDelay = 180;
-	param_.postureRecoverPerFrame = 10.0f / 60.0f;
+	param_.parryPostureDamage = 20.0f;
+	param_.windowHitPostureDamage = 10.0f;
+	param_.postureWindowFrames = 180;
+	param_.breakFrames = 300;
+	param_.breakTimeoutRestoreRate = 1.0f;
 
 	// ===== ‹Z‚Ì•\ =====
 	//          combo                                               min    max   weight cooldown
@@ -67,8 +68,9 @@ void TestBoss::SubInit(void)
 
 void TestBoss::SubDraw(void)
 {
-	DrawFormatString(0, 100, 0xffffff, "Boss HP: %d  Posture: %.0f  State: %s",
-		GetHp(), GetPosture(), GetCurrentStateName());
+	BossBase::SubDraw();	// HPE‘ÌŠ²ƒQ[ƒW
+	DrawFormatString(0, 100, 0xffffff, "Boss HP: %d  Posture: %.0f  Window: %d  State: %s",
+		GetHp(), GetPosture(), IsPostureWindowOpen() ? 1 : 0, GetCurrentStateName());
 }
 
 void TestBoss::SubRelease(void)
@@ -96,6 +98,7 @@ void TestBoss::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::WALK, 30, ANIM_PATH + "Walking.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HIT, 45, ANIM_PATH + "LightHit.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::BREAK, 45, ANIM_PATH + "HeavyHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BREAK_HIT, 45, ANIM_PATH + "HeavyHit_2.mv1");
 
 	animationController_->Add((int)BOSS_ANIM::THRUST, 45, ANIM_PATH + "Thrust.mv1");
 	animationController_->Add((int)BOSS_ANIM::HORIZON, 60, ANIM_PATH + "HorizonAttackn.mv1");
@@ -147,4 +150,5 @@ void TestBoss::CreateState(void)
 	RegisterState<BossAttackState>();
 	RegisterState<EnemyHitState>();
 	RegisterState<EnemyBreakState>();
+	RegisterState<EnemyBreakHitState>();
 }
