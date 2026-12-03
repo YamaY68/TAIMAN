@@ -4,9 +4,10 @@
 #include"../../Camera/PlayerFollowVirtualCamera.h"
 #include"../../Camera/LockOnVirtualCamera.h"
 #include"../../AttackObject/AttackParam.h"
+#include"../../Damage/IDamageable.h"
 class CameraManager;
 class PlayerBase :
-    public ActorBase
+	public ActorBase, public IDamageable
 {
 public:
     enum class ANIMATION_TYPE
@@ -96,6 +97,7 @@ public:
 
 	void SetLockonFlag(bool flag) { isLockon_ = flag; }
 	bool IsLockon(void) { return isLockon_; }
+	DamageResult TakeDamage(const DamageInfo& info)override;
 protected:
 	virtual void ReturnToIdle(void) {};
 	virtual void CreateAttack(void) {};

@@ -2,6 +2,9 @@
 #include"../../Manager/ActorManager/ActorManager.h"
 #include"../../../Manager/Scene/SceneManager.h"
 #include"../../Common/AnimationController.h"
+#include"../Damage/DamageInfo.h"
+#include"../Damage/IDamageble.h"
+
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
 {
@@ -58,7 +61,26 @@ void AttackObject::OnHit(const HitContext& context)
     if (param_.maxHitCount >= 0 && (int)hitList_.size() >= param_.maxHitCount) return;
 
     hitList_.push_back(id);
-    printfDx("Hit! id=%d\n", id); 
+	auto* target = dynamic_cast<IDamageable*>(context.otherActor);
+	if (!target) return;                        // ダメージを受けないもの（ステージなど）
+
+	DamageInfo info;
+	info.damage = param_.damage;
+	info.attackerId = ownerID_;
+	info.hitDir = dir_;
+
+	switch (target->TakeDamage(info))
+	{
+	case DamageResult::PARRIED:
+		if (ActorBase* owner = GetOwner()) //owner->OnAttackParried();
+		isDead_ = true;                         
+		break;
+	case DamageResult::HIT:
+		// 将来：ヒットストップなど
+		break;
+	case DamageResult::IGNORED:
+		break;
+	}
 }
 
 ActorBase* AttackObject::GetOwner(void) const

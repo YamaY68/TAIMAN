@@ -49,11 +49,7 @@ public:
 	BodyType GetBodyType(void) { return bodyType_; }
 	//移動処理クラスの取得
 	Movement& GetMoveMent(void) { return movement_; }
-	/// <summary>
-	/// コライダー登録
-	/// </summary>
-	/// <param name="collider">登録するコライダー</param>
-	void AddCollider(Collider collider);
+
 	//コライダー群の取得
 	std::vector<Collider>& GetColliders(void) { return colliders_; }
 	//エンティティ種類の取得
@@ -103,6 +99,12 @@ public:
 	void SetWorld(IActorWorld* world) { world_ = world; }
 	void SpawnAttack(const AttackParam& param, ColliderLayer layer);
 protected:
+	/// <summary>
+/// コライダー登録
+/// </summary>
+/// <param name="collider">登録するコライダー</param>
+	void AddCollider(Collider collider);
+
 	virtual void SubLoad(void) {};
 	virtual void SubInit(void) {};
 	virtual void SubUpdate(void) {};

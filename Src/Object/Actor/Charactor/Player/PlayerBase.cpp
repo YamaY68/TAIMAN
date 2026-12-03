@@ -143,6 +143,19 @@ void PlayerBase::RotateTowardsIntendInput(void)
 	}
 }
 
+DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
+{
+	if (IsInNotify("Parry"))return DamageResult::PARRIED;
+	if (IsInNotify("Evade"))return DamageResult::IGNORED;
+	if (IsInNotify("Guard"))
+	{
+		hp_ = -info.damage / 2;
+		return DamageResult::HIT;
+	}
+	hp_ -= info.damage;
+	return DamageResult::HIT;
+}
+
 void PlayerBase::IntendInputMoveDir(void)
 {
 	VECTOR dir = CalculateCameraRelativeMoveDir();
