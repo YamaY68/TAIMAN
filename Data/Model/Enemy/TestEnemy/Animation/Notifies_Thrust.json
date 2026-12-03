@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {
+      "name": "Thrust",
+      "duration": 2.6164,
+      "notifies": [
+        { "name": "Attack", "arg": "Thrust", "type": "range", "start": 0.9050, "end": 1.4740, "startRate": 0.3459, "endRate": 0.5634 }
+      ]
+    }
+  ]
+}

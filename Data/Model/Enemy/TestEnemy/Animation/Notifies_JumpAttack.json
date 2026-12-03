@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {
+      "name": "JumpAttack",
+      "duration": 3.8000,
+      "notifies": [
+        { "name": "Attack", "arg": "JumpAttack", "type": "range", "start": 1.7640, "end": 2.3200, "startRate": 0.4642, "endRate": 0.6105 }
+      ]
+    }
+  ]
+}
