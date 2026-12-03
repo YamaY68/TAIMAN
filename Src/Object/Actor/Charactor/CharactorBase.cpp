@@ -4,7 +4,7 @@
 
 DamageResult CharactorBase::TakeDamage(const DamageInfo& info)
 {
-	hp_ = std::max(0, hp_ - info.damage);
+	hp_ = (std::max)(0, hp_ - info.damage);
 	return DamageResult::HIT;
 }
 
