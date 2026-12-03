@@ -1,5 +1,9 @@
 #include "TestEnemy.h"
 #include"../CommonState/EnemyIdleState.h"
+#include"../CommonState/EnemyChaseState.h"
+#include"../CommonState/EnemyHitState.h"
+#include"../CommonState/EnemyAttackState.h"
+#include"../../../../../Utility/AsoUtility.h"
 #include"../../../../Common/AnimationController.h"
 #include"../../../../../Manager/Resource/ResourceManager.h"
 const std::string ANIM_PATH = "Data/Model/Enemy/TestEnemy/Animation/";
@@ -16,6 +20,8 @@ void TestEnemy::SubLoad(void)
 {
 	transform_.modelId = ResourceManager::GetInstance().LoadModelDuplicate(SRC::ENEMY_TEST);
 	transform_.scl = VGet(0.5f, 0.5f, 0.5f);
+	// モデルの正面合わせ（プレイヤーと同じくMixamo想定。向きが逆ならここを調整）
+	transform_.quaRotLocal = Quaternion::Euler(VGet(0, AsoUtility::Deg2RadF(180), 0));
 	transform_.pos = VGet(0.0f, 60.0f, 200.0f); // プレイヤーの前方に配置
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
 }
@@ -27,6 +33,16 @@ void TestEnemy::SubInit(void)
 	bodyType_ = BodyType::DYNAMIC;
 	canLockOn_ = true;
 	InitHp(100);
+
+	// 調整用パラメータ
+	param_.searchRange = 1500.0f;
+	param_.attackRange = 80.0f;
+	param_.moveSpeed = 2.0f;
+	param_.turnRate = 0.2f;
+	param_.attackCooldown = 60;
+	param_.canFlinch = true;
+	param_.faceAttacker = true;
+
 
 	ChangeState<EnemyIdleState>();
 
@@ -66,15 +82,31 @@ void TestEnemy::InitState(void)
 
 void TestEnemy::LoadAnimation(void)
 {
-	animationController_->Add((int)ANIMAITON_TYPE::IDLE, 15, ANIM_PATH + "Idle.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::IDLE, 15, ANIM_PATH + "Orc Idle.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::WALK, 15, ANIM_PATH + "Walking.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HIT, 30, ANIM_PATH + "LightHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::ATTACK, 30, ANIM_PATH + "Thrust.mv1");
+
+	// 攻撃判定はNotify("Attack", arg="Thrust")で出す
+	AddNotifies((int)ANIMATION_TYPE::ATTACK, ANIM_PATH + "Notifies_Thrust.json");
 
 }
 
 void TestEnemy::InitAnimation(void)
 {
+	// Notifyのargと名前を合わせる
+	AttackParam thrust;
+	thrust.radius = 40.0f;
+	thrust.forwardOffset = 40.0f;
+	thrust.height = 50.0f;
+	thrust.damage = 5;
+	RegisterAttack("Thrust", thrust);
 }
 
 void TestEnemy::CreateState(void)
 {
 	RegisterState<EnemyIdleState>();
+	RegisterState<EnemyChaseState>();
+	RegisterState<EnemyHitState>();
+	RegisterState<EnemyAttackState>();
 }

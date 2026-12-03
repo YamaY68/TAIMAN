@@ -141,6 +141,9 @@
   <ItemGroup>
     <ClCompile Include="Src\Object\Actor\AttackObject\AttackObject.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyChaseState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyHitState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyAttackState.cpp" />
     <ClCompile Include="Src\Manager\Event\Handler\BattleEventHandler.cpp" />
     <ClCompile Include="Src\Manager\Event\Handler\CameraEventHandler.cpp" />
     <ClCompile Include="Src\Object\Actor\Camera\VirtualCameraBase.cpp" />
@@ -209,6 +212,10 @@
     <ClInclude Include="Src\Object\Actor\AttackObject\AttackObject.h" />
     <ClInclude Include="Src\Object\Actor\AttackObject\AttackParam.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyChaseState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyHitState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyAttackState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyStateBase.h" />
     <ClInclude Include="Src\Manager\Event\Handler\BattleEventHandler.h" />
     <ClInclude Include="Src\Manager\Event\Handler\CameraEventHandler.h" />
     <ClInclude Include="Src\Manager\Event\Handler\Handlers.h" />

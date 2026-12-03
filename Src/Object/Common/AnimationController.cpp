@@ -37,9 +37,9 @@ void AnimationController::AddSpeedRange(int type, float startRate, float endRate
 		animations_[type].speedRanges.push_back(range);
 	}
 }
-void AnimationController::Play(int type, bool isloop)
+void AnimationController::Play(int type, bool isloop, bool restart)
 {
-	if (playType_ == type) return;
+	if (playType_ == type && !restart) return;
 
 	// ブレンドリストをクリアして単体に戻す
 	ClearBlendAnims();

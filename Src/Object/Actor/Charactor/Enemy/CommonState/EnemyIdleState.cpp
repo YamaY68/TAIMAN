@@ -1,23 +1,34 @@
 #include "EnemyIdleState.h"
-#include"../../../ActorBase.h"
 #include"../../../../Common/AnimationController.h"
-#include"../EnemyBase.h"
-void EnemyIdleState::Enter(ActorBase* owner)
+#include"EnemyChaseState.h"
+#include"EnemyAttackState.h"
+
+void EnemyIdleState::OnEnter(EnemyBase* enemy)
 {
 	isLoop_ = true;
-	stateFrame_ = 0;
-	auto* anim = owner->GetAnimationController();
-	if (anim)
+	if (auto* anim = enemy->GetAnimationController())
 	{
-		anim->Play((int)EnemyBase::ANIMAITON_TYPE::IDLE);
-
+		anim->Play((int)EnemyBase::ANIMATION_TYPE::IDLE);
 	}
 }
 
-void EnemyIdleState::Update(ActorBase* owner)
+void EnemyIdleState::OnUpdate(EnemyBase* enemy)
 {
-}
+	const float dist = enemy->GetTargetDistance();
+	if (dist < 0.0f) return;	// 対象なし
 
-void EnemyIdleState::Exit(ActorBase* owner)
-{
+	const EnemyParam& p = enemy->GetParam();
+	if (dist > p.searchRange) return;
+
+	if (dist <= p.attackRange)
+	{
+		// 攻撃範囲内：向きを合わせつつ、クールダウン明けなら攻撃
+		enemy->FaceTo(enemy->GetToTarget(), p.turnRate);
+		if (enemy->CanAttack())
+		{
+			enemy->ChangeState<EnemyAttackState>();
+		}
+		return;
+	}
+	enemy->ChangeState<EnemyChaseState>();
 }

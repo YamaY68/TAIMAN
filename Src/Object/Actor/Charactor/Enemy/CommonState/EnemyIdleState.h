@@ -1,11 +1,11 @@
 #pragma once
-#include "../../../Common/IState.h"
-class ActorBase;
-class EnemyIdleState :
-    public IState<ActorBase>
-{
-    void Enter(ActorBase* owner) override;
-    void Update(ActorBase* owner) override;
-    void Exit(ActorBase* owner) override;
-};
+#include "EnemyStateBase.h"
 
+//‘Ò‹@FUŒ‚”ÍˆÍ“à‚È‚çUŒ‚Aõ“G”ÍˆÍ“à‚È‚ç’ÇÕ‚Ö
+class EnemyIdleState :
+	public EnemyStateBase
+{
+protected:
+	void OnEnter(EnemyBase* enemy) override;
+	void OnUpdate(EnemyBase* enemy) override;
+};

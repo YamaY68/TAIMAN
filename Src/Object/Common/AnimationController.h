@@ -63,7 +63,8 @@ public:
 	/// </summary>
 	/// <param name="type">アニメーションタイプ</param>
 	/// <param name="isloop">ループするかどうか</param>
-	void Play(int type, bool isloop = true);
+	/// <param name="restart">同じアニメーション再生中でも最初から再生し直すか</param>
+	void Play(int type, bool isloop = true, bool restart = false);
 
 	/// <summary>
 	/// 指定したアニメーションをブレンドする

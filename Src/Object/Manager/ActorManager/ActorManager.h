@@ -58,7 +58,7 @@ public:
 	/// </summary>
 	/// <param name="kind"></param>
 	/// <returns></returns>
-	ActorBase* FindActorByKind(ENTITY_KIND kind)const;
+	ActorBase* FindActorByKind(ENTITY_KIND kind)const override;
 	/// <summary>
 	/// 指定種別のアクター群を取得
 	/// </summary>
