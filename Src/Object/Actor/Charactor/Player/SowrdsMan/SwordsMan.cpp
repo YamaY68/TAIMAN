@@ -67,8 +67,8 @@ void SwordsMan::InitCollider(void)
 {
 	Collider collider;
 	collider.shape = CollisionShape::CAPSULE;
-	collider.layer = ColliderLayer::ACTOR;
-	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::ACTOR,ColliderLayer::STAGE });
+	collider.layer = ColliderLayer::PLAYER;
+	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::ENEMY,ColliderLayer::STAGE });
 	collider.isActive = true;
 	collider.isTrigger = false;
 	collider.capsule.radius = 10.0f;

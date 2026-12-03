@@ -45,7 +45,19 @@ void AttackObject::InitCollider(void)
     c.shape = CollisionShape::SPHERE;
     c.sphere.radius = param_.radius;
     c.layer = layer_;
-    c.mask = ColliderFilter::MakeMask({ ColliderLayer::ACTOR });
+    // é©êwâcÇÃçUåÇÇÕñ°ï˚Ç…ìñÇΩÇÁÇ»Ç¢
+    switch (layer_)
+    {
+    case ColliderLayer::PLAYER_ATTACK:
+        c.mask = ColliderFilter::MakeMask({ ColliderLayer::ENEMY });
+        break;
+    case ColliderLayer::ENEMY_ATTACK:
+        c.mask = ColliderFilter::MakeMask({ ColliderLayer::PLAYER });
+        break;
+    default:
+        c.mask = ColliderFilter::MakeMask({ ColliderLayer::ACTOR, ColliderLayer::PLAYER, ColliderLayer::ENEMY });
+        break;
+    }
     c.isTrigger = true;
     c.isDebug = true;
     c.debugColor = GetColor(255, 128, 0);

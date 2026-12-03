@@ -34,7 +34,7 @@ void Floor::InitCollider(void)
 	Collider collider;
 	collider.shape = CollisionShape::CUBE;
 	collider.layer = ColliderLayer::STAGE;
-	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::ACTOR });
+	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::ACTOR,ColliderLayer::PLAYER,ColliderLayer::ENEMY });
 	collider.isTrigger = false;
 	collider.isActive = true;
 	collider.box.halfSize = VGet(1000.0f, 10.0f, 1000.0f);

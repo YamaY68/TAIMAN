@@ -45,8 +45,8 @@ void TestEnemy::InitCollider(void)
 {
 	Collider collider;
 	collider.shape = CollisionShape::CAPSULE;
-	collider.layer = ColliderLayer::ACTOR;
-	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::ACTOR,ColliderLayer::STAGE });
+	collider.layer = ColliderLayer::ENEMY;
+	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::PLAYER,ColliderLayer::ENEMY,ColliderLayer::STAGE });
 	collider.isActive = true;
 	collider.isTrigger = false;
 	collider.capsule.radius = 20.0f;
