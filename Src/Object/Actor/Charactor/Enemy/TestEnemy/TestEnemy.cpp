@@ -26,7 +26,7 @@ void TestEnemy::SubInit(void)
 	kind_ = ENTITY_KIND::ENEMY;
 	bodyType_ = BodyType::DYNAMIC;
 	canLockOn_ = true;
-	hp_ = 100;
+	InitHp(100);
 
 	ChangeState<EnemyIdleState>();
 

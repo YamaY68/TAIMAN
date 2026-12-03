@@ -161,11 +161,11 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	}
 	if (IsInNotify("Guard"))
 	{
-		hp_ -= info.damage / 2;
-		return DamageResult::HIT;
+		DamageInfo guarded = info;
+		guarded.damage /= 2;
+		return CharactorBase::TakeDamage(guarded);
 	}
-	hp_ -= info.damage;
-	return DamageResult::HIT;
+	return CharactorBase::TakeDamage(info);
 }
 
 void PlayerBase::IntendInputMoveDir(void)
@@ -177,33 +177,6 @@ void PlayerBase::IntendInputMoveDir(void)
 	}
 }
 
-void PlayerBase::OnNotify(const AnimNotify& n)
-{
-	if (n.name == "Attack")
-	{
-		SpawnAttackFromNotify(n);
-		return;
-	}
-}
 
-void PlayerBase::SpawnAttackFromNotify(const AnimNotify& n)
-{
-	AttackParam p = GetAttackParam(n.arg);
-	p.folowrOwner = true;
-	p.endRate = n.endRate;
-	p.animType = animationController_->GetPlayType();
-	SpawnAttack(p, ColliderLayer::PLAYER_ATTACK);
-}
-
-AttackParam PlayerBase::GetAttackParam(const std::string& name) const
-{
-	auto it = attackTable_.find(name);
-	if (it == attackTable_.end())
-	{
-		printfDx("–¢“o˜^‚ÌUŒ‚–¼:%s\n", name.c_str());
-		return AttackParam{};
-	}
-	return it->second;
-}
 
 

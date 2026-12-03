@@ -133,8 +133,8 @@ void SwordsMan::InitAnimation(void)
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
 
-	attackTable_["LightAttack"] = lightMeleeAttack;
-	attackTable_["HeavyAttack"] = heavyMeleeAttack;
+	RegisterAttack("LightAttack", lightMeleeAttack);
+	RegisterAttack("HeavyAttack", heavyMeleeAttack);
 
 }
 

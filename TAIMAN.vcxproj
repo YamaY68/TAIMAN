@@ -145,6 +145,7 @@
     <ClCompile Include="Src\Manager\Event\Handler\CameraEventHandler.cpp" />
     <ClCompile Include="Src\Object\Actor\Camera\VirtualCameraBase.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyBase.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\CharactorBase.cpp" />
     <ClCompile Include="Src\Manager\Event\EventManager.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\SwordsMan_FinishAttack.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\EvadeState.cpp" />
@@ -213,6 +214,7 @@
     <ClInclude Include="Src\Manager\Event\Handler\Handlers.h" />
     <ClInclude Include="Src\Manager\Event\Handler\IEventHandler.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\EnemyBase.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\CharactorBase.h" />
     <ClInclude Include="Src\Manager\Event\EventManager.h" />
     <ClInclude Include="Src\Manager\Event\Events.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\SwordsManAttackHeaders.h" />

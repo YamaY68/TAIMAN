@@ -1,13 +1,10 @@
 #pragma once
-#include "../../ActorBase.h"
-#include<unordered_map>
+#include "../CharactorBase.h"
 #include"../../Camera/PlayerFollowVirtualCamera.h"
 #include"../../Camera/LockOnVirtualCamera.h"
-#include"../../AttackObject/AttackParam.h"
-#include"../../Damage/IDamageable.h"
 class CameraManager;
 class PlayerBase :
-	public ActorBase, public IDamageable
+	public CharactorBase
 {
 public:
     enum class ANIMATION_TYPE
@@ -102,13 +99,12 @@ protected:
 	virtual void ReturnToIdle(void) {};
 	virtual void CreateAttack(void) {};
 	void IntendInputMoveDir(void);
-	void OnNotify(const AnimNotify& n)override;
-	std::unordered_map<std::string, AttackParam>attackTable_;
+	//é©ï™ÇÃçUåÇÇÃÉåÉCÉÑÅ[
+	ColliderLayer GetAttackLayer(void)const override { return ColliderLayer::PLAYER_ATTACK; }
 	CameraManager* cameraManager_ = nullptr;
 	std::unique_ptr<PlayerFollowVirtualCamera> followCamera_ = nullptr;
 	std::unique_ptr<LockOnVirtualCamera> lockOnCamera_ = nullptr;
 	int bufferTimer_ = 0;
-	int hp_ = 100;
 	bool isLightAttack_ = true;
 	float comboBufferTimer_ = 0.0f;
 	ATTACK_TYPE nextLightAttackType_ = ATTACK_TYPE::NONE;
@@ -116,7 +112,4 @@ protected:
 	VECTOR intendInputMoveDir_ = { 0.0f, 0.0f, 0.0f };
 	bool isLockon_ = false;
 
-	private:
-		void SpawnAttackFromNotify(const AnimNotify& n);
-		AttackParam GetAttackParam(const std::string& name)const;
 };

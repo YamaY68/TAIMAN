@@ -1,8 +1,8 @@
 #pragma once
-#include "../../ActorBase.h"
+#include "../CharactorBase.h"
 
 class EnemyBase :
-    public ActorBase
+    public CharactorBase
 {
 public:
     enum class ANIMAITON_TYPE
@@ -28,6 +28,7 @@ public:
 
 protected:
     virtual void InitState(void) {}
-    int hp_;
+    //©•ª‚ÌUŒ‚‚ÌƒŒƒCƒ„[
+    ColliderLayer GetAttackLayer(void)const override { return ColliderLayer::ENEMY_ATTACK; }
 };
 
