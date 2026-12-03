@@ -34,6 +34,7 @@ void TestEnemy::SubInit(void)
 
 void TestEnemy::SubDraw(void)
 {
+	DrawFormatString(0, 80, 0xffffff, "Enemy HP: %d", GetHp());
 }
 
 void TestEnemy::SubRelease(void)
