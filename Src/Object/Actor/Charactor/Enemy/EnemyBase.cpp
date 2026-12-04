@@ -84,16 +84,16 @@ bool EnemyBase::ApplyPosture(const DamageInfo& info)
 {
 	if (param_.maxPosture <= 0.0f) return false;
 
-	// ブレイク中：ブレイク攻撃なら大きく怯んで完全回復。それ以外は何もしない（スタン継続）
-	if (IsBreaking())
+	// ブレイク攻撃：ブレイク中かどうかに関係なく、大きく怯んで体幹を完全回復
+	// （ブレイクの時間切れ直後に当たった場合も同じ扱い）
+	if (info.isBreakAttack)
 	{
-		if (info.isBreakAttack)
-		{
-			RestorePosture();
-			ChangeState<EnemyBreakHitState>();
-		}
+		RestorePosture();
+		ChangeState<EnemyBreakHitState>();
 		return true;
 	}
+
+	// ブレイク中・ブレイク攻撃のリアクション中は何もしない（スタン継続）
 	if (IsInBreakSequence()) return true;
 
 	// 契機となる攻撃なら窓を開く

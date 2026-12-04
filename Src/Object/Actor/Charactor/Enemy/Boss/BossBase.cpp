@@ -102,17 +102,14 @@ void BossBase::DrawBossHud(void)
 	DrawBox(x - 2, hpY - 2, x + BAR_W + 2, hpY + HP_H + 2, GetColor(20, 20, 20), true);
 	DrawBox(x, hpY, x + (int)(BAR_W * hpRate), hpY + HP_H, GetColor(200, 40, 40), true);
 
-	// 体幹（窓が開いている間とブレイク中のみ表示）
+	// 体幹（窓が開いている間とブレイク中のみ表示）。満タンから減っていく表示（仮UI）
 	if (!IsPostureVisible() || GetMaxPosture() <= 0.0f) return;
 
-	// 体幹は「溜まったダメージ」を中央から左右に伸ばして見せる
-	const float damageRate = 1.0f - GetPosture() / GetMaxPosture();
+	const float postureRate = GetPosture() / GetMaxPosture();
 	const int postureY = hpY - GAP - POSTURE_H;
-	const int cx = x + BAR_W / 2;
-	const int half = (int)(BAR_W / 2 * damageRate);
 
 	unsigned int color = GetColor(230, 170, 40);			// 窓が開いている
 	if (IsBreaking()) color = GetColor(255, 60, 30);		// ブレイク中
 	DrawBox(x - 2, postureY - 2, x + BAR_W + 2, postureY + POSTURE_H + 2, GetColor(20, 20, 20), true);
-	DrawBox(cx - half, postureY, cx + half, postureY + POSTURE_H, color, true);
+	DrawBox(x, postureY, x + (int)(BAR_W * postureRate), postureY + POSTURE_H, color, true);
 }

@@ -89,6 +89,8 @@ public:
 	float GetProgressRate(void) const; 
 	//再生タイプの取得
 	int GetPlayType(void) const;
+	//アニメーションが登録されているか
+	bool Has(int type) const { return animations_.count(type) > 0; }
 	//再生終了判定
 	bool IsEnd(void) const;
 
