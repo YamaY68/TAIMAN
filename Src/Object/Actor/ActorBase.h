@@ -148,6 +148,10 @@ protected:
 	//通知が発生したとき
 	virtual void OnNotify(const AnimNotify& n) {};
 	bool IsInNotify(const std::string& name)const;
+	//今のアニメで指定名のNotify区間を取得（なければfalse）
+	bool GetNotifyRange(const std::string& name, float& startRate, float& endRate)const;
+	//ルートモーションのXZを座標に反映しない（補間移動中など）。見た目のアニメはそのまま
+	bool ignoreRootMotionXZ_ = false;
 	private:
 		void UpdateNotifies(void);
 		std::map<int, std::vector<AnimNotify>>notifies_;

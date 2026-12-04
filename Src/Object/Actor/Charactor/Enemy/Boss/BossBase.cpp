@@ -2,6 +2,11 @@
 #include<DxLib.h>
 #include"State/BossIdleState.h"
 #include"State/BossGuardState.h"
+#include"State/BossEvadeState.h"
+#include"State/BossAttackState.h"
+#include"../../../../Common/AnimationController.h"
+#include"../../../../../Manager/Event/EventManager.h"
+#include"../../../../../Manager/Event/Events.h"
 #include"../../../../../Application.h"
 
 BossBase::BossBase(void)
@@ -12,11 +17,12 @@ BossBase::~BossBase(void)
 {
 }
 
-void BossBase::AddAttack(const BossAttack& attack)
+int BossBase::AddAttack(const BossAttack& attack)
 {
-	if (attack.combo.empty()) return;
+	if (attack.combo.empty()) return -1;
 	attacks_.push_back(attack);
 	cooldownTimers_.push_back(0);
+	return (int)attacks_.size() - 1;
 }
 
 bool BossBase::SelectAttack(float distance)
@@ -116,6 +122,121 @@ void BossBase::EnemyUpdate(void)
 	{
 		if (t > 0) t--;
 	}
+
+	// 保険：回避・攻撃以外に移ったら反撃スローを解除（被弾・死亡などで中断）
+	auto* s = GetCurrentState();
+	if (isCounterBullet_ && s != GetState<BossEvadeState>() && s != GetState<BossAttackState>())
+	{
+		EndCounterBulletTime();
+	}
+}
+
+void BossBase::OnNotify(const AnimNotify& n)
+{
+	// 反撃スローの解除（ジャンプの頂点など）。"BulletTimeEnd" が無くても攻撃判定の開始で解除
+	if (n.name == "BulletTimeEnd" || n.name == "Attack")
+	{
+		EndCounterBulletTime();
+	}
+	if (n.name == "BulletTimeEnd") return;
+	CharactorBase::OnNotify(n);
+}
+
+bool BossBase::IsInvincible(void) const
+{
+	return GetCurrentState() != nullptr && GetCurrentState() == GetState<BossEvadeState>();
+}
+
+void BossBase::OnGuardHit(const DamageInfo& info)
+{
+	auto* s = GetCurrentState();
+	if (!s || counterAttack_ < 0 || GetMaxHp() <= 0 || !GetState<BossEvadeState>()) return;
+	// HPが半分以上はガードのみ
+	if ((float)GetHp() / (float)GetMaxHp() >= param_.counterHpRate) return;
+	// 構えた直後はガードのみ（理不尽にならないように）
+	if (s->GetStateFrame() < param_.guardOnlyFrames) return;
+	ChangeState<BossEvadeState>();
+}
+
+void BossBase::ForceCounterAttack(void)
+{
+	if (counterAttack_ < 0 || counterAttack_ >= (int)attacks_.size()) return;
+	currentAttack_ = counterAttack_;
+	isAttackCommitted_ = true;
+}
+
+void BossBase::StartCounterBulletTime(void)
+{
+	SetIgnoreTimeScale(true);	// 自分は等速
+	isCounterBullet_ = true;
+	BulletTimeEvent ev;
+	ev.timeScale_ = param_.counterBulletScale;
+	ev.duration_ = (float)param_.counterBulletMaxFrames;	// 保険の上限。通常はNotifyで解除
+	EventManager::GetInstance().Publish(ev);
+}
+
+void BossBase::EndCounterBulletTime(void)
+{
+	if (!isCounterBullet_) return;
+	isCounterBullet_ = false;
+	SetIgnoreTimeScale(false);
+	EventManager::GetInstance().Publish(BulletTimeEndEvent{});
+}
+
+void BossBase::UpdateJumpMove(void)
+{
+	if (!animationController_) return;
+
+	float ms = 0.0f, me = 0.0f;
+	if (!GetNotifyRange("JumpMove", ms, me) || me <= ms)
+	{
+		ResetJumpMove();	// JumpMoveが無いアニメはルートモーションのみ
+		return;
+	}
+
+	const float rate = animationController_->GetProgressRate();
+	if (rate < ms || rate >= me)
+	{
+		// 区間外はルートモーションで移動
+		isJumping_ = false;
+		ignoreRootMotionXZ_ = false;
+		return;
+	}
+	if (!isJumping_)
+	{
+		// 踏み切り：区間中のXZは補間（上下はアニメのまま）
+		isJumping_ = true;
+		ignoreRootMotionXZ_ = true;
+		jumpStartPos_ = transform_.pos;
+		jumpLandPos_ = transform_.pos;
+	}
+
+	// BulletTimeEnd（頂点）までプレイヤーを追尾して着地点を更新（無ければ着地まで追尾）
+	float bs = 0.0f, be = 0.0f;
+	const bool locked = GetNotifyRange("BulletTimeEnd", bs, be) && rate >= bs;
+	if (!locked)
+	{
+		if (ActorBase* t = GetTarget())
+		{
+			const VECTOR tp = t->GetTransform().pos;
+			VECTOR back = VSub(jumpStartPos_, tp);
+			back.y = 0.0f;
+			back = (VSquareSize(back) > 0.0001f) ? VNorm(back) : VScale(transform_.GetForward(), -1.0f);
+			jumpLandPos_ = VAdd(tp, VScale(back, GetBodyRadius() + param_.jumpLandOffset));
+		}
+	}
+
+	// 水平位置を補間（差分を移動量として渡すので押し戻しは通常通り）
+	const float k = (rate - ms) / (me - ms);
+	const VECTOR goal = VAdd(jumpStartPos_, VScale(VSub(jumpLandPos_, jumpStartPos_), k));
+	const VECTOR d = VSub(goal, transform_.pos);
+	movement_.AddFrameMovePow(VGet(d.x, 0.0f, d.z));
+}
+
+void BossBase::ResetJumpMove(void)
+{
+	isJumping_ = false;
+	ignoreRootMotionXZ_ = false;
 }
 
 void BossBase::ReturnToIdle(void)

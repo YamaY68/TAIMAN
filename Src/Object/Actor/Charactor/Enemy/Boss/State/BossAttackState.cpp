@@ -36,6 +36,7 @@ void BossAttackState::OnEnter(EnemyBase* enemy)
 void BossAttackState::OnUpdate(EnemyBase* enemy)
 {
 	auto* boss = static_cast<BossBase*>(enemy);
+	boss->UpdateJumpMove();	// ジャンプ攻撃の接近（JumpMove区間のみ）
 	const BossAttack* attack = boss->GetCurrentAttack();
 	auto* anim = boss->GetAnimationController();
 
@@ -54,5 +55,8 @@ void BossAttackState::OnUpdate(EnemyBase* enemy)
 void BossAttackState::OnExit(EnemyBase* enemy)
 {
 	// 最後まで出し切っても、被弾やブレイクで中断されても、ここでクールダウン開始
-	static_cast<BossBase*>(enemy)->FinishCurrentAttack();
+	auto* boss = static_cast<BossBase*>(enemy);
+	boss->ResetJumpMove();
+	boss->EndCounterBulletTime();	// 中断されてもスローを残さない
+	boss->FinishCurrentAttack();
 }

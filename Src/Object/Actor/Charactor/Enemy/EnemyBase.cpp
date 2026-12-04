@@ -53,8 +53,13 @@ void EnemyBase::SubRelease(void)
 
 DamageResult EnemyBase::TakeDamage(const DamageInfo& info)
 {
-	if (IsHpZero()) return DamageResult::IGNORED;
-	if (IsGuarding()) return DamageResult::IGNORED;	// ÉKÅ[ÉhíÜÇÕñhÇÆ
+	if (IsHpZero() || IsInvincible()) return DamageResult::IGNORED;
+	// ÉKÅ[ÉhíÜÇÕñhÇÆÅiîΩåÇÇ∑ÇÈÇ©ÇÕîhê∂Ç≈îªífÅj
+	if (IsGuarding())
+	{
+		OnGuardHit(info);
+		return DamageResult::IGNORED;
+	}
 
 	DamageResult result = CharactorBase::TakeDamage(info);
 	if (result != DamageResult::HIT) return result;

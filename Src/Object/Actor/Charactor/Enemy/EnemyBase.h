@@ -39,6 +39,13 @@ struct EnemyParam
 	int attackWindupFrames = 10;		// 射程に入ってから攻撃するまでの溜め（この後は射程外でも出す）
 	int guardMinFrames = 60;			// ガードの継続（最小）
 	int guardMaxFrames = 120;			// ガードの継続（最大）
+
+	// ガード反撃（HPが減ったらガード中の被弾で回避→スロー→反撃技）
+	float counterHpRate = 0.5f;			// HP割合がこれ未満でガード中の被弾を回避する
+	int guardOnlyFrames = 20;			// ガード開始からこのフレームまでは防ぐだけ
+	float counterBulletScale = 0.3f;	// 反撃スローの倍率
+	int counterBulletMaxFrames = 300;	// 反撃スローの上限（通常はNotify "BulletTimeEnd" で解除）
+	float jumpLandOffset = 30.0f;		// ジャンプの着地点（プレイヤーの手前：体の半径＋この値）
 };
 
 class EnemyBase :
@@ -61,6 +68,7 @@ public:
 		LEFT_WALK,	// 左横移動
 		RIGHT_WALK,	// 右横移動
 		BACK_WALK,	// 後ろ移動
+		EVADE,		// 回避（ガード反撃）
 
 		// ここから先は各敵が自由に使う（ボスの攻撃アニメなど）
 		EX_START = 100,
@@ -89,6 +97,10 @@ public:
 	bool IsDead(void)const override { return isDeathFinished_; }
 	//ガード中か（ガード中の被弾は無効）
 	virtual bool IsGuarding(void)const { return false; }
+	//無敵か（回避中など）
+	virtual bool IsInvincible(void)const { return false; }
+	//ガード中に被弾したとき（ガード反撃など）
+	virtual void OnGuardHit(const DamageInfo& info) {}
 	//死亡アニメ終了（EnemyDeathStateから）
 	void FinishDeath(void) { isDeathFinished_ = true; }
 

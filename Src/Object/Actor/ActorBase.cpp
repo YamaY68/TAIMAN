@@ -84,6 +84,7 @@ void ActorBase::ApplyRootMotion(void)
 
 	// モデルのローカル空間での移動量
 	VECTOR local = animationController_->ConsumeRootMotionDelta();
+	if (ignoreRootMotionXZ_)return;	// 取り出して捨てる（溜まらないように）
 	if (local.x == 0.0f && local.z == 0.0f)return;
 
 	// Transform::Update と同じ順番（回転→拡大）でワールド空間に変換
@@ -97,6 +98,23 @@ void ActorBase::AddNotifies(int animType, const std::string& jsonPath)
 {
 	std::vector<AnimNotify>list = LoadNotifes(jsonPath);
 	if (!list.empty())notifies_[animType] = std::move(list);
+}
+
+bool ActorBase::GetNotifyRange(const std::string& name, float& startRate, float& endRate) const
+{
+	if (!animationController_)return false;
+	auto it = notifies_.find(animationController_->GetPlayType());
+	if (it == notifies_.end())return false;
+	for (const AnimNotify& n : it->second)
+	{
+		if (n.name == name)
+		{
+			startRate = n.startRate;
+			endRate = n.endRate;
+			return true;
+		}
+	}
+	return false;
 }
 
 bool ActorBase::IsInNotify(const std::string& name) const

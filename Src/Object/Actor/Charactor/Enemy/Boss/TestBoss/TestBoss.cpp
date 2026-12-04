@@ -4,6 +4,7 @@
 #include"../State/BossAttackState.h"
 #include"../State/BossRepositionState.h"
 #include"../State/BossGuardState.h"
+#include"../State/BossEvadeState.h"
 #include"../../CommonState/EnemyHitState.h"
 #include"../../CommonState/EnemyBreakState.h"
 #include"../../CommonState/EnemyBreakHitState.h"
@@ -74,11 +75,20 @@ void TestBoss::SubInit(void)
 	param_.guardMinFrames = 120;
 	param_.guardMaxFrames = 240;
 
+	// ガード反撃（HP半分未満：ガード中の被弾で回避→スロー→ジャンプ攻撃）
+	param_.counterHpRate = 0.5f;
+	param_.guardOnlyFrames = 20;
+	param_.counterBulletScale = 0.3f;
+	param_.counterBulletMaxFrames = 300;
+	param_.jumpLandOffset = 30.0f;
+
 	// ===== 技の表 =====
 	//          combo                                               min    max   weight cooldown
 	AddAttack({ { (int)BOSS_ANIM::THRUST },                          0.0f, 150.0f, 3,   0 });
 	AddAttack({ { (int)BOSS_ANIM::HORIZON, (int)BOSS_ANIM::OVERHAND }, 0.0f, 150.0f, 2, 120 });
+	const int jumpAttack =
 	AddAttack({ { (int)BOSS_ANIM::JUMP_ATTACK },                   300.0f, 600.0f, 1, 300 });
+	SetCounterAttack(jumpAttack);	// ガード反撃で使う
 	// ガード（攻撃と同じく選ばれる。射程まで移動してから構える）
 	AddAttack({ { (int)ANIMATION_TYPE::GUARD },                     0.0f, 200.0f, 2, 300, BossAttack::TYPE::GUARD });
 
@@ -128,6 +138,7 @@ void TestBoss::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 30, ANIM_PATH + "LeftWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 30, ANIM_PATH + "RightWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::BACK_WALK, 30, ANIM_PATH + "BackWalk.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::EVADE, 45, ANIM_PATH + "Evade.mv1");
 
 	animationController_->Add((int)BOSS_ANIM::THRUST, 45, ANIM_PATH + "Thrust.mv1");
 	animationController_->Add((int)BOSS_ANIM::HORIZON, 60, ANIM_PATH + "HorizonAttackn.mv1");
@@ -147,7 +158,8 @@ void TestBoss::InitAnimation(void)
 	animationController_->SetRootMotion((int)BOSS_ANIM::THRUST, true);
 	animationController_->SetRootMotion((int)BOSS_ANIM::HORIZON, true);
 	animationController_->SetRootMotion((int)BOSS_ANIM::OVERHAND, true);
-	animationController_->SetRootMotion((int)BOSS_ANIM::JUMP_ATTACK, true);
+	animationController_->SetRootMotion((int)BOSS_ANIM::JUMP_ATTACK, true);	// JumpMove区間のXZは補間で上書き
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::EVADE, true);
 
 	AttackParam thrust;
 	thrust.radius = 50.0f;
@@ -185,6 +197,7 @@ void TestBoss::CreateState(void)
 	RegisterState<BossAttackState>();
 	RegisterState<BossRepositionState>();
 	RegisterState<BossGuardState>();
+	RegisterState<BossEvadeState>();
 	RegisterState<EnemyHitState>();
 	RegisterState<EnemyBreakState>();
 	RegisterState<EnemyBreakHitState>();
