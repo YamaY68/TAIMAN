@@ -1,10 +1,10 @@
 {
   "clips": [
     {
-      "name": "BackEvade",
+      "name": "Evade",
       "duration": 0.9667,
       "notifies": [
-        { "name": "Evade", "arg": "", "type": "range", "start": 0.1050, "end": 0.5270, "startRate": 0.1086, "endRate": 0.5452 }
+        { "name": "JustEvade", "arg": "", "type": "range", "start": 0.1520, "end": 0.4590, "startRate": 0.1572, "endRate": 0.4748 }
       ]
     }
   ]

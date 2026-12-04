@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {
+      "name": "Finish",
+      "duration": 3.8845,
+      "notifies": [
+        { "name": "Attack", "arg": "FinishAttack", "type": "range", "start": 1.5500, "end": 1.7140, "startRate": 0.3990, "endRate": 0.4412 }
+      ]
+    }
+  ]
+}
