@@ -100,6 +100,18 @@ void SceneGame::SubDraw(void)
 	DrawEffekseer3D();
 
 	DrawFormatString(0, 0, 0xffffff, "Game");
+
+#ifdef _DEBUG
+	if (timeManager_->IsBulletTime())
+	{
+		DrawFormatString(0, 240, GetColor(0, 220, 255), "BulletTime: ON  remain %.0ff  x%.2f",
+			timeManager_->GetBulletTimer(), timeManager_->GetTimeScale());
+	}
+	else
+	{
+		DrawFormatString(0, 240, 0xffffff, "BulletTime: OFF");
+	}
+#endif
 }
 
 void SceneGame::SubRelease(void)

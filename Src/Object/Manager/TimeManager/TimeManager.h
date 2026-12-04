@@ -29,6 +29,8 @@ public:
 	}
 
 	bool IsBulletTime(void)const { return isBulletTime_; }
+	//バレットタイムの残りフレーム
+	float GetBulletTimer(void)const { return bulletTimer_; }
 
 	float GetTimeScale(void);
 
