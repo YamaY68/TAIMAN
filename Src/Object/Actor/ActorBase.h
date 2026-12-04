@@ -96,6 +96,8 @@ public:
 	bool IsIgnoreTimeScale(void)const { return ignoreTimeScale_; }
 	//今フレームの時間倍率が1未満か（バレットタイム中。時間倍率を無視中は常にfalse）
 	bool IsBulletTime(void)const { return slowTime_ < 1.0f; }
+	//デバッグ：アニメ番号・進行率・今の区間にいるNotify名を描画
+	void DrawNotifyDebug(int x, int y, unsigned int color = 0xffffff) const;
 	bool CanLockOn(void)const { return canLockOn_; }
 	ENTITY_KIND GetKind(void)const { return kind_; }
 	int GetEntityID(void)const { return entityID_; }

@@ -116,5 +116,6 @@ protected:
 	ATTACK_TYPE nextHeavyAttackType_ = ATTACK_TYPE::NONE;
 	VECTOR intendInputMoveDir_ = { 0.0f, 0.0f, 0.0f };
 	bool isLockon_ = false;
+	int justEvadeDebugTimer_ = 0;	//デバッグ：ジャスト回避成立表示の残りフレーム
 
 };

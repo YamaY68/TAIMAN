@@ -58,6 +58,23 @@ void PlayerBase::SubUpdate(void)
 void PlayerBase::SubDraw(void)
 {
 	DrawFormatString(0, 40, 0xffffff, "ComboBuffer: %.0f", comboBufferTimer_);
+
+#ifdef _DEBUG
+	DrawNotifyDebug(0, 120);
+
+	const bool inJust = IsInNotify("JustEvade");
+	DrawFormatString(0, 140, inJust ? GetColor(255, 60, 60) : 0xffffff,
+		"JustEvade: %s", inJust ? "IN" : "OUT");
+
+	if (justEvadeDebugTimer_ > 0)
+	{
+		DrawString(0, 160, "JUST EVADE!", GetColor(255, 220, 0));
+		justEvadeDebugTimer_--;
+	}
+
+	const char* scale = IsIgnoreTimeScale() ? "Ignore(Rush)" : (IsBulletTime() ? "BulletTime" : "Normal");
+	DrawFormatString(0, 180, 0xffffff, "TimeScale: %s", scale);
+#endif
 }
 
 void PlayerBase::SubRelease(void)
@@ -158,6 +175,7 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 		ev.duration_ = 60.0f;	// フレーム
 		ev.timeScale_ = 0.3f;
 		EventManager::GetInstance().Publish(ev);
+		justEvadeDebugTimer_ = 60;
 		return DamageResult::IGNORED;
 	}
 	// 回避中は全区間無敵（バックステップ・前転）

@@ -153,3 +153,26 @@ void ActorBase::PostUpdate(void)
 		UpdateNotifies();
 	}
 }
+
+void ActorBase::DrawNotifyDebug(int x, int y, unsigned int color) const
+{
+	if (!animationController_) return;
+	const int type = animationController_->GetPlayType();
+	const float rate = animationController_->GetProgressRate();
+
+	std::string active;
+	auto it = notifies_.find(type);
+	if (it != notifies_.end())
+	{
+		for (const AnimNotify& n : it->second)
+		{
+			if (n.startRate <= rate && rate < n.endRate)
+			{
+				if (!active.empty()) active += ", ";
+				active += n.name;
+				if (!n.arg.empty()) active += "(" + n.arg + ")";
+			}
+		}
+	}
+	DrawFormatString(x, y, color, "Anim:%d Rate:%.2f Notify:[%s]", type, rate, active.c_str());
+}
