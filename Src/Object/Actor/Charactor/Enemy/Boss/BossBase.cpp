@@ -187,8 +187,15 @@ void BossBase::UpdateJumpMove(void)
 {
 	if (!animationController_) return;
 
+	// JumpMove：rangeならその区間。instant（一点）なら踏み切りとみなし、着地は攻撃判定（Attack）の開始
 	float ms = 0.0f, me = 0.0f;
-	if (!GetNotifyRange("JumpMove", ms, me) || me <= ms)
+	const bool hasMove = GetNotifyRange("JumpMove", ms, me);
+	if (hasMove && me <= ms)
+	{
+		float as = 0.0f, ae = 0.0f;
+		if (GetNotifyRange("Attack", as, ae)) me = as;
+	}
+	if (!hasMove || me <= ms)
 	{
 		ResetJumpMove();	// JumpMoveが無いアニメはルートモーションのみ
 		return;

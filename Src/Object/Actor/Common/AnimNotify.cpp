@@ -19,8 +19,17 @@ std::vector<AnimNotify>LoadNotifes(const std::string& path)
 			AnimNotify a;
 			a.name = n.value("name", "");
 			a.arg = n.value("arg", "");
-			a.startRate = n.value("startRate", 0.0f);
-			a.endRate = n.value("endRate", a.startRate);
+			if (n.contains("timeRate"))
+			{
+				// instant：開始＝終了の一点
+				a.startRate = n.value("timeRate", 0.0f);
+				a.endRate = a.startRate;
+			}
+			else
+			{
+				a.startRate = n.value("startRate", 0.0f);
+				a.endRate = n.value("endRate", a.startRate);
+			}
 			out.push_back(a);
 		}
 	}
