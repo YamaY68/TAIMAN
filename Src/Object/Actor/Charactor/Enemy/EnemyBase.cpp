@@ -54,6 +54,7 @@ void EnemyBase::SubRelease(void)
 DamageResult EnemyBase::TakeDamage(const DamageInfo& info)
 {
 	if (IsHpZero()) return DamageResult::IGNORED;
+	if (IsGuarding()) return DamageResult::IGNORED;	// ガード中は防ぐ
 
 	DamageResult result = CharactorBase::TakeDamage(info);
 	if (result != DamageResult::HIT) return result;
@@ -253,6 +254,9 @@ ActorBase* EnemyBase::GetTarget(void)
 		target = world_->FindActorByKind(ENTITY_KIND::PLAYER);
 		targetId_ = target ? (EntityID)target->GetEntityID() : NO_TARGET;
 	}
+	// HP0（死亡中）のプレイヤーは対象にしない＝敵は止まる
+	auto* chara = dynamic_cast<CharactorBase*>(target);
+	if (chara && chara->IsHpZero()) return nullptr;
 	return target;
 }
 

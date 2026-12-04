@@ -26,6 +26,18 @@ struct EnemyParam
 	int postureWindowFrames = 180;		// 契機で開く窓の長さ
 	int breakFrames = 300;				// ブレイク（スタン）の長さ。この間ブレイク攻撃を受け付ける
 	float breakTimeoutRestoreRate = 1.0f;// ブレイク攻撃を受けずに時間切れしたときの回復率（1で完全回復）
+
+	// 行動の間合い（ボス）
+	int idleMinFrames = 20;				// Idleの待ち（最小）。攻撃前の溜めも兼ねる
+	int idleMaxFrames = 40;				// Idleの待ち（最大）
+	float strafeSpeed = 2.0f;			// 横移動の速さ
+	float backSpeed = 2.0f;				// 後ろ移動の速さ
+	int repositionMinFrames = 40;		// 位置取り（攻撃後など）の移動時間（最小）
+	int repositionMaxFrames = 90;		// 位置取りの移動時間（最大）
+	float backOffDistance = 120.0f;		// これより近いと位置取りで後ろに下がりやすい
+	int approachTimeoutFrames = 180;	// 技の射程に入れないとき選び直すまでのフレーム
+	int guardMinFrames = 60;			// ガードの継続（最小）
+	int guardMaxFrames = 120;			// ガードの継続（最大）
 };
 
 class EnemyBase :
@@ -44,6 +56,10 @@ public:
 		STUN,		// ブレイク中のスタン（ループ）。未登録ならBREAKの最後で止まる
 		PARRIED,	// パリィされたときのよろけ。未登録なら演出なし
 		DEATH,		// 死亡。未登録なら即終了扱い
+		GUARD,		// ガード（ループ）
+		LEFT_WALK,	// 左横移動
+		RIGHT_WALK,	// 右横移動
+		BACK_WALK,	// 後ろ移動
 
 		// ここから先は各敵が自由に使う（ボスの攻撃アニメなど）
 		EX_START = 100,
@@ -70,6 +86,8 @@ public:
 	//死亡判定（死亡演出は未実装のため、HP0で即削除）
 	//死亡アニメ終了で除去（HP0の時点ではまだ残る）
 	bool IsDead(void)const override { return isDeathFinished_; }
+	//ガード中か（ガード中の被弾は無効）
+	virtual bool IsGuarding(void)const { return false; }
 	//死亡アニメ終了（EnemyDeathStateから）
 	void FinishDeath(void) { isDeathFinished_ = true; }
 
