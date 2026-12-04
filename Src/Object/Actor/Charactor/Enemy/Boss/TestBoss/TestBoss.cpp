@@ -70,8 +70,9 @@ void TestBoss::SubInit(void)
 	param_.repositionMaxFrames = 90;
 	param_.backOffDistance = 120.0f;
 	param_.approachTimeoutFrames = 180;
-	param_.guardMinFrames = 60;
-	param_.guardMaxFrames = 120;
+	param_.attackWindupFrames = 10;
+	param_.guardMinFrames = 120;
+	param_.guardMaxFrames = 240;
 
 	// ===== ‹Z‚Ì•\ =====
 	//          combo                                               min    max   weight cooldown

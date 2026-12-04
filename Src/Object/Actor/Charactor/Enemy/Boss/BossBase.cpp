@@ -106,6 +106,7 @@ void BossBase::FinishCurrentAttack(void)
 		cooldownTimers_[currentAttack_] = a->cooldown;
 	}
 	currentAttack_ = -1;
+	isAttackCommitted_ = false;
 	StartAttackCooldown();
 }
 
@@ -119,6 +120,8 @@ void BossBase::EnemyUpdate(void)
 
 void BossBase::ReturnToIdle(void)
 {
+	// 被弾等で中断：射程の確認からやり直す（予約は残す）
+	isAttackCommitted_ = false;
 	ChangeState<BossIdleState>();
 }
 

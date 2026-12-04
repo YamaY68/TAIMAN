@@ -21,9 +21,16 @@ void BossChaseState::OnUpdate(EnemyBase* enemy)
 	const EnemyParam& p = boss->GetParam();
 	const BossAttack* a = boss->GetCurrentAttack();
 
-	// 対象なし・予約なし・射程内 → Idle（射程内ならIdleの待ちが攻撃前の溜めになる）
-	if (dist < 0.0f || dist > p.searchRange || !a || boss->IsInAttackRange(dist))
+	// 対象なし・予約なし → Idle
+	if (dist < 0.0f || dist > p.searchRange || !a)
 	{
+		boss->ChangeState<BossIdleState>();
+		return;
+	}
+	// 射程に入った：技を確定してIdle（短い溜め）へ。確定後は射程外に出ても出す
+	if (boss->IsInAttackRange(dist))
+	{
+		boss->SetAttackCommitted(true);
 		boss->ChangeState<BossIdleState>();
 		return;
 	}

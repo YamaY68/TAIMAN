@@ -36,6 +36,7 @@ struct EnemyParam
 	int repositionMaxFrames = 90;		// 位置取りの移動時間（最大）
 	float backOffDistance = 120.0f;		// これより近いと位置取りで後ろに下がりやすい
 	int approachTimeoutFrames = 180;	// 技の射程に入れないとき選び直すまでのフレーム
+	int attackWindupFrames = 10;		// 射程に入ってから攻撃するまでの溜め（この後は射程外でも出す）
 	int guardMinFrames = 60;			// ガードの継続（最小）
 	int guardMaxFrames = 120;			// ガードの継続（最大）
 };

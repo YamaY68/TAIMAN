@@ -46,7 +46,10 @@ public:
 	//予約中の技の射程内か
 	bool IsInAttackRange(float distance)const;
 	//予約を取り消す（クールダウンなし。射程に入れなかったときなど）
-	void CancelCurrentAttack(void) { currentAttack_ = -1; }
+	void CancelCurrentAttack(void) { currentAttack_ = -1; isAttackCommitted_ = false; }
+	//射程に入って技を確定したか（確定後は射程外に出ても出す）
+	void SetAttackCommitted(bool flag) { isAttackCommitted_ = flag; }
+	bool IsAttackCommitted(void)const { return isAttackCommitted_; }
 	//ガード中か
 	bool IsGuarding(void)const override;
 
@@ -68,4 +71,5 @@ private:
 	std::vector<BossAttack> attacks_;
 	std::vector<int> cooldownTimers_;	// 技ごとのクールダウン
 	int currentAttack_ = -1;
+	bool isAttackCommitted_ = false;	// 射程に入って技を確定したか
 };
