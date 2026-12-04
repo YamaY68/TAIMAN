@@ -3,6 +3,7 @@
 #include"../../Camera/PlayerFollowVirtualCamera.h"
 #include"../../Camera/LockOnVirtualCamera.h"
 class CameraManager;
+class EnemyBase;
 class PlayerBase :
 	public CharactorBase
 {
@@ -95,6 +96,10 @@ public:
 	void SetLockonFlag(bool flag) { isLockon_ = flag; }
 	bool IsLockon(void) { return isLockon_; }
 	DamageResult TakeDamage(const DamageInfo& info)override;
+	//ラッシュ・ブレイク攻撃の対象（range以内で一番近い敵）。いなければnullptr
+	EnemyBase* FindRushTarget(float range);
+	//IDからアクターを取得
+	ActorBase* GetActorById(EntityID id) { return world_ ? world_->GetActor(id) : nullptr; }
 protected:
 	virtual void ReturnToIdle(void) {};
 	virtual void CreateAttack(void) {};

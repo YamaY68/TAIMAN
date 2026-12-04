@@ -3,6 +3,7 @@
 #include"../../../../Manager/Event/EventManager.h"
 #include"../../../../Manager/Event/Events.h"
 #include"../../../Common/AnimationController.h"
+#include"../Enemy/EnemyBase.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -51,8 +52,6 @@ void PlayerBase::SubUpdate(void)
 		ev.playerPos_ = transform_.pos;
 		EventManager::GetInstance().Publish(ev);
 	}
-	DamageInfo a;
-	TakeDamage(a);
 }
 
 void PlayerBase::SubDraw(void)
@@ -151,17 +150,18 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	{
 		return DamageResult::PARRIED;
 	} 
-	if (IsInNotify("Dive"))
+	// ジャスト回避（回避の中のタイミングが良い区間）→ バレットタイム
+	if (IsInNotify("JustEvade"))
 	{
-		return DamageResult::IGNORED;
-	}
-	if (IsInNotify("Evade"))
-	{
-		// ジャスト回避 → バレットタイム（値は仮）
 		BulletTimeEvent ev;
 		ev.duration_ = 60.0f;	// フレーム
 		ev.timeScale_ = 0.3f;
 		EventManager::GetInstance().Publish(ev);
+		return DamageResult::IGNORED;
+	}
+	// 回避中は無敵（バックステップ・前転）
+	if (IsInNotify("Evade") || IsInNotify("Dive"))
+	{
 		return DamageResult::IGNORED;
 	}
 	if (IsInNotify("Guard"))
@@ -182,6 +182,9 @@ void PlayerBase::IntendInputMoveDir(void)
 	}
 }
 
-
-
-
+EnemyBase* PlayerBase::FindRushTarget(float range)
+{
+	if (!world_) return nullptr;
+	// ロックオン中の敵を優先したい場合は、ロックオン処理から対象を取る形に変える
+	return dynamic_cast<EnemyBase*>(world_->FindNearestActor(ENTITY_KIND::ENEMY, transform_.pos, range));
+}

@@ -9,6 +9,7 @@
 #include"../../../../../Manager/Event/Events.h"
 #include"../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../Application.h"
+#include"../../Enemy/EnemyBase.h"
 
 const std::string ANIM_PATH = "Data/Model/Player/SowrdMan/";
 
@@ -109,6 +110,7 @@ void SwordsMan::LoadAnimation(void)
 	AddNotifies((int)ANIMATION_TYPE::DIVE, ANIM_PATH + "Notifies_Dive.json");
 	AddNotifies((int)ANIMATION_TYPE::EVADE, ANIM_PATH + "Notifies_Evade.json");
 	AddNotifies((int)ANIMATION_TYPE::PARRY, ANIM_PATH + "Notifies_Parry.json");
+	AddNotifies((int)ANIMATION_TYPE::FINISH, ANIM_PATH + "FinishAttack/Notifies_Finish.json");
 }
 
 void SwordsMan::InitAnimation(void)
@@ -138,6 +140,14 @@ void SwordsMan::InitAnimation(void)
 	RegisterAttack("LightAttack", lightMeleeAttack);
 	RegisterAttack("HeavyAttack", heavyMeleeAttack);
 
+	AttackParam finish;
+	finish.radius = 80.0f;
+	finish.forwardOffset = 50.0f;
+	finish.height = 50.0f;
+	finish.damage = 10;
+	finish.opensPostureWindow = true;	// 通常コンボのフィニッシュは体幹の窓を開く
+	RegisterAttack("FinishAttack", finish);
+
 }
 
 void SwordsMan::CreateAttack(void)
@@ -161,11 +171,27 @@ void SwordsMan::CreateAttack(void)
 
 	RegisterState<SwordsMan_BreakAttack>();
 	RegisterState<SwordsMan_FinishAttack>();
+	RegisterState<SwordsMan_Rush>();
 }
 
 
 void SwordsMan::RequestAttack(void)
 {
+	// バレットタイム中の攻撃 → ラッシュ
+	if (IsBulletTime() && !IsIgnoreTimeScale())
+	{
+		ChangeState<SwordsMan_Rush>();
+		ClearCombo();
+		return;
+	}
+	// 近くにブレイク中の敵 → ブレイク攻撃
+	if (EnemyBase* enemy = FindRushTarget(300.0f); enemy && enemy->IsBreaking())
+	{
+		ChangeState<SwordsMan_BreakAttack>();
+		ClearCombo();
+		return;
+	}
+
 	// コンボ受付切れの場合は初段へ遷移して早期終了
 	if (comboBufferTimer_ <= 0.0f)
 	{
@@ -193,4 +219,24 @@ void SwordsMan::RequestAttack(void)
 	else if (nextHeavyAttackType_ == ATTACK_TYPE::FINISH)         ChangeState<SwordsMan_FinishAttack>();
 
 	ClearCombo();
+}
+
+void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)
+{
+	auto* state = GetCurrentState();
+
+	// ラッシュ中のFinishは体幹の窓を開かない
+	if (state == GetState<SwordsMan_Rush>())
+	{
+		param.opensPostureWindow = false;
+		return;
+	}
+
+	// ブレイク攻撃（専用アニメができるまではFINISHを流用）
+	if (state == GetState<SwordsMan_BreakAttack>())
+	{
+		param.opensPostureWindow = false;
+		param.isBreakAttack = true;
+		param.damage = BREAK_ATTACK_DAMAGE;
+	}
 }
