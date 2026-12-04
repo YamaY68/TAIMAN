@@ -129,17 +129,33 @@ void PlayerBase::SubRelease(void)
 	followCamera_.reset();
 	lockOnCamera_.reset();
 
-	if (attackSe_ != -1)
-	{
-		DeleteSoundMem(attackSe_);
-		attackSe_ = -1;
-	}
+	ReleaseSe(attackSe_);
+	ReleaseSe(parrySe_);
+	ReleaseSe(justEvadeSe_);
 }
 
 void PlayerBase::OnAttackSpawned(const AttackParam& param)
 {
-	if (attackSe_ == -1) return;
-	PlaySoundMem(attackSe_, DX_PLAYTYPE_BACK);
+	PlaySe(attackSe_);
+}
+
+void PlayerBase::OnParrySucceeded(void)
+{
+	parryDebugTimer_ = 60;
+	PlaySe(parrySe_);
+}
+
+void PlayerBase::PlaySe(int handle)
+{
+	if (handle == -1) return;
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK);
+}
+
+void PlayerBase::ReleaseSe(int& handle)
+{
+	if (handle == -1) return;
+	DeleteSoundMem(handle);
+	handle = -1;
 }
 
 void PlayerBase::SetNextComboChoices(ATTACK_TYPE lightType, ATTACK_TYPE heavyType)
@@ -233,6 +249,7 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 	if (IsInNotify("Parry"))
 	{
 		parryDebugTimer_ = 60;
+		PlaySe(parrySe_);
 		return CounterResult::PARRY;
 	}
 	if (IsInNotify("JustEvade"))
@@ -242,6 +259,7 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 		ev.duration_ = 120.0f;	// ÉtÉåÅ[ÉÄ
 		ev.timeScale_ = 0.2f;
 		EventManager::GetInstance().Publish(ev);
+		PlaySe(justEvadeSe_);
 		justEvadeDebugTimer_ = 60;
 		return CounterResult::JUST_EVADE;
 	}

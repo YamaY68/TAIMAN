@@ -107,7 +107,7 @@ public:
 	void StartPostHitInvincible(void) { postHitInvincibleTimer_ = POST_HIT_INVINCIBLE_FRAMES; }
 	//カウンターセンサー（ジャスト回避・パリィ）の判定
 	CounterResult OnCounterSensor(void)override;
-	void OnParrySucceeded(void)override { parryDebugTimer_ = 60; }
+	void OnParrySucceeded(void)override;
 	void OnAttackSpawned(const AttackParam& param)override;
 	//ラッシュ・ブレイク攻撃の対象（range以内で一番近い敵）。いなければnullptr
 	EnemyBase* FindRushTarget(float range);
@@ -142,6 +142,10 @@ protected:
 	int counterSensorIndex_ = -1;	//カウンターセンサーのコライダー番号
 	// サウンド（仮：後でSoundManagerへ移行）
 	int attackSe_ = -1;
+	int parrySe_ = -1;
+	int justEvadeSe_ = -1;
+	static void PlaySe(int handle);
+	static void ReleaseSe(int& handle);
 	int parryDebugTimer_ = 0;		//デバッグ：パリィ成立表示の残りフレーム
 
 };

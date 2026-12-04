@@ -36,6 +36,8 @@ void SwordsMan::SubInit(void)
 {
 	PlayerBase::SubInit();
 	attackSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
+	parrySe_ = LoadSoundMem((Application::PATH_SOUND + "Parry.mp3").c_str());
+	justEvadeSe_ = LoadSoundMem((Application::PATH_SOUND + "JustEvade.mp3").c_str());
 
 	InitAnimation();
 	kind_ = ENTITY_KIND::PLAYER;
