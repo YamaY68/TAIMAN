@@ -29,6 +29,8 @@ private:
 	float timer_ = 0.0f;
 	VECTOR dir_ = VGet(0, 0, 0);
 	std::vector<EntityID>hitList_;
+	std::vector<EntityID>damagedList_;	//実際にダメージを与えた相手
+	std::vector<EntityID>evadedList_;	//ジャスト回避された相手
 	bool isDead_ = false;
 };
 

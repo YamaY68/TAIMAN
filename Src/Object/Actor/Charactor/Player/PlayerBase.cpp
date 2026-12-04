@@ -5,7 +5,6 @@
 #include"../../../Common/AnimationController.h"
 #include"../Enemy/EnemyBase.h"
 #include"State/EvadeState.h"
-#include<algorithm>
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -25,12 +24,15 @@ void PlayerBase::SubUpdate(void)
 {
 	IntendInputMoveDir();
 
-	// ジャスト回避センサーはJustEvade区間のみ有効
-	if (justEvadeSensorIndex_ >= 0)
+	// カウンターセンサー：JustEvade/Parry区間のみ有効。区間に応じて半径・色を切り替え
+	if (counterSensorIndex_ >= 0)
 	{
-		const bool inJust = IsInNotify("JustEvade");
-		colliders_[justEvadeSensorIndex_].isActive = inJust;
-		if (!inJust) justEvadedAttackIds_.clear();
+		Collider& s = colliders_[counterSensorIndex_];
+		const bool just = IsInNotify("JustEvade");
+		const bool parry = IsInNotify("Parry");
+		s.isActive = just || parry;
+		s.sphere.radius = parry ? PARRY_SENSOR_RADIUS : JUST_EVADE_SENSOR_RADIUS;
+		s.debugColor = parry ? GetColor(255, 220, 0) : GetColor(0, 200, 255);
 	}
 
 	auto* curState = GetCurrentState();
@@ -79,6 +81,11 @@ void PlayerBase::SubDraw(void)
 	{
 		DrawString(0, 160, "JUST EVADE!", GetColor(255, 220, 0));
 		justEvadeDebugTimer_--;
+	}
+	if (parryDebugTimer_ > 0)
+	{
+		DrawString(120, 160, "PARRY!", GetColor(255, 220, 0));
+		parryDebugTimer_--;
 	}
 
 	const char* scale = IsIgnoreTimeScale() ? "Ignore(Rush)" : (IsBulletTime() ? "BulletTime" : "Normal");
@@ -178,39 +185,41 @@ void PlayerBase::RotateTowardsIntendInput(void)
 	}
 }
 
-void PlayerBase::AddJustEvadeSensor(float radius, float height)
+void PlayerBase::AddCounterSensor(float height)
 {
 	Collider c;
 	c.shape = CollisionShape::SPHERE;
-	c.layer = ColliderLayer::JUST_EVADE;
+	c.layer = ColliderLayer::COUNTER;
 	c.mask = ColliderFilter::MakeMask({ ColliderLayer::ENEMY_ATTACK });
 	c.isTrigger = true;
 	c.isActive = false;
-	c.sphere.radius = radius;
+	c.sphere.radius = JUST_EVADE_SENSOR_RADIUS;
 	c.offset = VGet(0.0f, height, 0.0f);
 	c.isDebug = true;
 	c.debugColor = GetColor(0, 200, 255);
-	justEvadeSensorIndex_ = (int)colliders_.size();
+	counterSensorIndex_ = (int)colliders_.size();
 	AddCollider(c);
 }
 
-void PlayerBase::OnHit(const HitContext& context)
+CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 {
-	if (!context.myCollider || !context.otherCollider || !context.otherActor) return;
-	if (context.myCollider->layer != ColliderLayer::JUST_EVADE) return;
-	if (context.otherCollider->layer != ColliderLayer::ENEMY_ATTACK) return;
-
-	EntityID id = context.otherActor->GetEntityID();
-	if (std::find(justEvadedAttackIds_.begin(), justEvadedAttackIds_.end(), id)
-		!= justEvadedAttackIds_.end()) return;
-	justEvadedAttackIds_.push_back(id);
-
-	// ジャスト回避成立 → バレットタイム
-	BulletTimeEvent ev;
-	ev.duration_ = 60.0f;	// フレーム
-	ev.timeScale_ = 0.3f;
-	EventManager::GetInstance().Publish(ev);
-	justEvadeDebugTimer_ = 60;
+	// 区間が重なった場合はパリィ優先
+	if (IsInNotify("Parry"))
+	{
+		parryDebugTimer_ = 60;
+		return CounterResult::PARRY;
+	}
+	if (IsInNotify("JustEvade"))
+	{
+		// ジャスト回避成立 → バレットタイム
+		BulletTimeEvent ev;
+		ev.duration_ = 60.0f;	// フレーム
+		ev.timeScale_ = 0.3f;
+		EventManager::GetInstance().Publish(ev);
+		justEvadeDebugTimer_ = 60;
+		return CounterResult::JUST_EVADE;
+	}
+	return CounterResult::NONE;
 }
 
 DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
