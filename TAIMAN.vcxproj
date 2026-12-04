@@ -166,6 +166,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\ItemState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\MoveState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\ParryState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Player\State\HitState.cpp" />
     <ClCompile Include="Src\Object\Actor\Common\AnimNotify.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\SkyDome\SkyDome.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\Floor\Floor.cpp" />
@@ -250,6 +251,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\ItemState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\MoveState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\ParryState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Player\State\HitState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\CommonStates.h" />
     <ClInclude Include="Src\Object\Actor\Common\AnimNotify.h" />
     <ClInclude Include="Src\Object\Actor\Damage\DamageInfo.h" />

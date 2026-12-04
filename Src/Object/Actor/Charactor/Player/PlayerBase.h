@@ -33,6 +33,8 @@ public:
 		HEAVY_ATTACK_4,
 
 		FINISH,
+
+		HIT,
     };
 
 	enum class ATTACK_TYPE
@@ -96,6 +98,12 @@ public:
 	void SetLockonFlag(bool flag) { isLockon_ = flag; }
 	bool IsLockon(void) { return isLockon_; }
 	DamageResult TakeDamage(const DamageInfo& info)override;
+	//怯み（被弾ステートへの移行）
+	void ApplyHitReaction(const DamageInfo& info);
+	//ノックバック方向（被弾時の攻撃の向き）
+	VECTOR GetKnockbackDir(void)const { return knockbackDir_; }
+	//被弾後の無敵を開始（HitState終了時）
+	void StartPostHitInvincible(void) { postHitInvincibleTimer_ = POST_HIT_INVINCIBLE_FRAMES; }
 	//カウンターセンサー（ジャスト回避・パリィ）の判定
 	CounterResult OnCounterSensor(void)override;
 	void OnParrySucceeded(void)override { parryDebugTimer_ = 60; }
@@ -126,6 +134,9 @@ protected:
 	int justEvadeDebugTimer_ = 0;	//デバッグ：ジャスト回避成立表示の残りフレーム
 	int hitDebugTimer_ = 0;			//デバッグ：被弾表示の残りフレーム
 	int lastDamage_ = 0;			//デバッグ：最後に受けたダメージ
+	static constexpr int POST_HIT_INVINCIBLE_FRAMES = 15;	//被弾後の無敵フレーム
+	int postHitInvincibleTimer_ = 0;
+	VECTOR knockbackDir_ = { 0.0f, 0.0f, 0.0f };
 	int counterSensorIndex_ = -1;	//カウンターセンサーのコライダー番号
 	int parryDebugTimer_ = 0;		//デバッグ：パリィ成立表示の残りフレーム
 

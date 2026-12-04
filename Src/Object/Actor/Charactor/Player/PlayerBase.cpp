@@ -5,6 +5,7 @@
 #include"../../../Common/AnimationController.h"
 #include"../Enemy/EnemyBase.h"
 #include"State/EvadeState.h"
+#include"State/HitState.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -23,6 +24,8 @@ void PlayerBase::SubInit(void)
 void PlayerBase::SubUpdate(void)
 {
 	IntendInputMoveDir();
+
+	if (postHitInvincibleTimer_ > 0) postHitInvincibleTimer_--;
 
 	// カウンターセンサー：JustEvade/Parry区間のみ有効。区間に応じて半径・色を切り替え
 	if (counterSensorIndex_ >= 0)
@@ -137,6 +140,7 @@ void PlayerBase::ClearCombo(void)
 
 void PlayerBase::SetAttackType(bool isLight)
 {
+	postHitInvincibleTimer_ = 0;	// 攻撃したら被弾後の無敵は打ち切り
 	isLightAttack_ = isLight;
 }
 
@@ -228,6 +232,11 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	{
 		return DamageResult::PARRIED;
 	} 
+	// 被弾中・被弾直後は無敵
+	if (GetCurrentState() == GetState<HitState>() || postHitInvincibleTimer_ > 0)
+	{
+		return DamageResult::IGNORED;
+	}
 	// 回避中は全区間無敵（バックステップ・前転）
 	if (GetCurrentState() == GetState<EvadeState>())
 	{
@@ -243,7 +252,20 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	}
 	lastDamage_ = info.damage;
 	hitDebugTimer_ = 60;
-	return CharactorBase::TakeDamage(info);
+	DamageResult result = CharactorBase::TakeDamage(info);
+	if (result == DamageResult::HIT) ApplyHitReaction(info);
+	return result;
+}
+
+void PlayerBase::ApplyHitReaction(const DamageInfo& info)
+{
+	// HP0（死亡は後で実装）・被弾ステート未登録なら怯まない
+	if (IsHpZero() || !GetState<HitState>()) return;
+
+	knockbackDir_ = VGet(info.hitDir.x, 0.0f, info.hitDir.z);
+	if (VSquareSize(knockbackDir_) > 0.0001f) knockbackDir_ = VNorm(knockbackDir_);
+	ClearCombo();
+	ChangeState<HitState>();
 }
 
 void PlayerBase::IntendInputMoveDir(void)

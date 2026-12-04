@@ -93,6 +93,7 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::EVADE, 90, ANIM_PATH + "Evade.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::DIVE, 90, ANIM_PATH + "Dive.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::PARRY, 45, ANIM_PATH + "Parry.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HIT, 30, ANIM_PATH + "Hit.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 20, ANIM_PATH + "RightWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 20, ANIM_PATH + "LeftWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 70, ANIM_PATH + "LightAttack/LightAttack1.mv1");
@@ -163,6 +164,7 @@ void SwordsMan::CreateAttack(void)
 	RegisterState<GuardState>();
 	RegisterState<EvadeState>();
 	RegisterState<ParryState>();
+	RegisterState<HitState>();
 
 	// çUåÇÉXÉeÅ[Égìoò^
 	RegisterState<SwordsMan_LightAttack1>();
