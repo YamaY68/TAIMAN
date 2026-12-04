@@ -1,7 +1,7 @@
 #include "BossAttackState.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../BossBase.h"
-#include"BossIdleState.h"
+#include"BossRepositionState.h"
 
 namespace
 {
@@ -47,7 +47,8 @@ void BossAttackState::OnUpdate(EnemyBase* enemy)
 		PlayStep(boss, attack->combo[comboIndex_]);
 		return;
 	}
-	boss->ChangeState<BossIdleState>();
+	// UŒ‚Œã‚Í•K‚¸ˆÊ’uŽæ‚è‚ð‹²‚ÞiUŒ‚¨UŒ‚‚ð–h‚®j
+	boss->ChangeState<BossRepositionState>();
 }
 
 void BossAttackState::OnExit(EnemyBase* enemy)

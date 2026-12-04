@@ -1,6 +1,7 @@
 #include "BossBase.h"
 #include<DxLib.h>
 #include"State/BossIdleState.h"
+#include"State/BossGuardState.h"
 #include"../../../../../Application.h"
 
 BossBase::BossBase(void)
@@ -49,6 +50,47 @@ bool BossBase::SelectAttack(float distance)
 	}
 	currentAttack_ = candidates.back();
 	return true;
+}
+
+bool BossBase::SelectNextAttack(void)
+{
+	if (!CanAttack()) return false;
+
+	// クールダウンのみで候補を絞る（距離は見ない：選んだ技の射程へ移動する）
+	std::vector<int> candidates;
+	int totalWeight = 0;
+	for (int i = 0; i < (int)attacks_.size(); ++i)
+	{
+		if (cooldownTimers_[i] > 0 || attacks_[i].weight <= 0) continue;
+		candidates.push_back(i);
+		totalWeight += attacks_[i].weight;
+	}
+	if (candidates.empty()) return false;
+
+	// 重み付きランダム
+	int r = GetRand(totalWeight - 1);
+	for (int i : candidates)
+	{
+		r -= attacks_[i].weight;
+		if (r < 0)
+		{
+			currentAttack_ = i;
+			return true;
+		}
+	}
+	currentAttack_ = candidates.back();
+	return true;
+}
+
+bool BossBase::IsInAttackRange(float distance) const
+{
+	const BossAttack* a = GetCurrentAttack();
+	return a && distance >= a->minRange && distance <= a->maxRange;
+}
+
+bool BossBase::IsGuarding(void) const
+{
+	return GetCurrentState() != nullptr && GetCurrentState() == GetState<BossGuardState>();
 }
 
 const BossAttack* BossBase::GetCurrentAttack(void) const

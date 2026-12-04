@@ -2,6 +2,8 @@
 #include"../State/BossIdleState.h"
 #include"../State/BossChaseState.h"
 #include"../State/BossAttackState.h"
+#include"../State/BossRepositionState.h"
+#include"../State/BossGuardState.h"
 #include"../../CommonState/EnemyHitState.h"
 #include"../../CommonState/EnemyBreakState.h"
 #include"../../CommonState/EnemyBreakHitState.h"
@@ -59,11 +61,25 @@ void TestBoss::SubInit(void)
 	param_.breakFrames = 300;
 	param_.breakTimeoutRestoreRate = 1.0f;
 
+	// 行動の間合い（移動→Idle→攻撃。攻撃後は位置取りを挟む）
+	param_.idleMinFrames = 20;
+	param_.idleMaxFrames = 40;
+	param_.strafeSpeed = 2.0f;
+	param_.backSpeed = 2.0f;
+	param_.repositionMinFrames = 40;
+	param_.repositionMaxFrames = 90;
+	param_.backOffDistance = 120.0f;
+	param_.approachTimeoutFrames = 180;
+	param_.guardMinFrames = 60;
+	param_.guardMaxFrames = 120;
+
 	// ===== 技の表 =====
 	//          combo                                               min    max   weight cooldown
 	AddAttack({ { (int)BOSS_ANIM::THRUST },                          0.0f, 150.0f, 3,   0 });
 	AddAttack({ { (int)BOSS_ANIM::HORIZON, (int)BOSS_ANIM::OVERHAND }, 0.0f, 150.0f, 2, 120 });
 	AddAttack({ { (int)BOSS_ANIM::JUMP_ATTACK },                   300.0f, 600.0f, 1, 300 });
+	// ガード（攻撃と同じく選ばれる。射程まで移動してから構える）
+	AddAttack({ { (int)ANIMATION_TYPE::GUARD },                     0.0f, 200.0f, 2, 300, BossAttack::TYPE::GUARD });
 
 	ChangeState<BossIdleState>();
 }
@@ -107,6 +123,10 @@ void TestBoss::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::PARRIED, 45, ANIM_PATH + "HeavyHit.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::BREAK_HIT, 45, ANIM_PATH + "HeavyHit_2.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::DEATH, 30, ANIM_PATH + "Death.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::GUARD, 30, ANIM_PATH + "Guard.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 30, ANIM_PATH + "LeftWalk.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 30, ANIM_PATH + "RightWalk.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BACK_WALK, 30, ANIM_PATH + "BackWalk.mv1");
 
 	animationController_->Add((int)BOSS_ANIM::THRUST, 45, ANIM_PATH + "Thrust.mv1");
 	animationController_->Add((int)BOSS_ANIM::HORIZON, 60, ANIM_PATH + "HorizonAttackn.mv1");
@@ -162,6 +182,8 @@ void TestBoss::CreateState(void)
 	RegisterState<BossIdleState>();
 	RegisterState<BossChaseState>();
 	RegisterState<BossAttackState>();
+	RegisterState<BossRepositionState>();
+	RegisterState<BossGuardState>();
 	RegisterState<EnemyHitState>();
 	RegisterState<EnemyBreakState>();
 	RegisterState<EnemyBreakHitState>();

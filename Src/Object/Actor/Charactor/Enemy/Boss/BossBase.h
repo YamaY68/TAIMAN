@@ -12,6 +12,9 @@ struct BossAttack
 	float maxRange = 100.0f;	// この距離以下で候補になる
 	int weight = 1;				// 候補が複数あるときの選ばれやすさ
 	int cooldown = 0;			// この技を使った後、再使用できるまでのフレーム
+
+	enum class TYPE { ATTACK, GUARD };
+	TYPE type = TYPE::ATTACK;	// 攻撃かガードか（ガードはcomboにループアニメ1つ）
 };
 
 /// <summary>
@@ -37,6 +40,15 @@ public:
 
 	//次に使う（使用中の）技。なければnullptr
 	const BossAttack* GetCurrentAttack(void)const;
+
+	//次の技を予約（距離は見ない。全体・個別クールダウンのみ）。選べたらtrue
+	bool SelectNextAttack(void);
+	//予約中の技の射程内か
+	bool IsInAttackRange(float distance)const;
+	//予約を取り消す（クールダウンなし。射程に入れなかったときなど）
+	void CancelCurrentAttack(void) { currentAttack_ = -1; }
+	//ガード中か
+	bool IsGuarding(void)const override;
 
 	//使用中の技を使い終えた（個別・全体クールダウンを開始）
 	void FinishCurrentAttack(void);
