@@ -47,6 +47,8 @@ void SceneGame::SubLoad(void)
 void SceneGame::SubInit(void)
 {
 	cameraManager_->ApplyDxLib();
+	SceneManager::GetInstance().SetGameResult(SceneManager::GameResult::NONE);
+	isResultShown_ = false;
 	for (auto& handler : eventHandlers_)
 	{
 		handler->Init(nullptr);
@@ -77,9 +79,15 @@ void SceneGame::SubUpdate(void)
 	{
 		currentMode_->Update();
 
-		if (currentMode_->IsCleared())
+		// 決着したらポーズ画面をリザルトとして出す（ゲームは止まる）
+		if (currentMode_->IsFinished() && !isResultShown_)
 		{
-			//ChangeMode(std::make_unique<GameModeBoss>(this));
+			isResultShown_ = true;
+			auto& sm = SceneManager::GetInstance();
+			sm.SetGameResult(currentMode_->IsCleared()
+				? SceneManager::GameResult::CLEAR : SceneManager::GameResult::FAILED);
+			sm.PushScene(SCENE_ID::PAUSE);
+			return;
 		}
 	}
 
@@ -88,6 +96,9 @@ void SceneGame::SubUpdate(void)
 	{
 		SceneManager::GetInstance().ChangeScene(SCENE_ID::GAMEOVER);
 	}
+
+	// 溜めたイベント（死亡アニメ終了など）を最後に発行
+	EventManager::GetInstance().Flush();
 }
 
 void SceneGame::SubDraw(void)
@@ -116,6 +127,8 @@ void SceneGame::SubDraw(void)
 
 void SceneGame::SubRelease(void)
 {
+	// 溜まったイベントは破棄（解放済みの相手に届かないように）
+	EventManager::GetInstance().ClearQueue();
 	for (auto& handler : eventHandlers_)
 	{
 		handler->Release();

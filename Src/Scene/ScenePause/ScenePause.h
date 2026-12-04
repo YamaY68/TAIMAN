@@ -47,6 +47,8 @@ private:
 
 	//タイトル用：終了確認のみ
 	bool exitOnly_ = false;
+	//決着後のリザルト表示（ゲームに戻る・Escで閉じるは無し、確認なし）
+	bool isResult_ = false;
 
 	void AppearUpdate(void);
 	void NormalUpdate(void);

@@ -8,7 +8,7 @@ void HitState::Enter(ActorBase* owner)
 {
     isLoop_ = false;
     stateFrame_ = 0;
-    knockback_ = KNOCKBACK_SPEED;
+    knockback_ = KNOCKBACK_SPEED * (isGuardHit_ ? GUARD_KNOCKBACK_RATE : 1.0f);
     if (auto* anim = owner->GetAnimationController())
     {
         anim->Play((int)PlayerBase::ANIMATION_TYPE::HIT, false, true);
@@ -17,7 +17,7 @@ void HitState::Enter(ActorBase* owner)
 
 void HitState::HandleInput(ActorBase* owner)
 {
-    if (stateFrame_ < EVADE_CANCEL_FRAME) return;
+    if (stateFrame_ < (isGuardHit_ ? GUARD_CANCEL_FRAME : EVADE_CANCEL_FRAME)) return;
     auto* player = dynamic_cast<PlayerBase*>(owner);
     if (!player) return;
 
@@ -28,6 +28,20 @@ void HitState::HandleInput(ActorBase* owner)
         if (VSquareSize(dir) < 0.0001f) dir = VScale(player->GetTransform().GetForward(), -1.0f);
         if (auto* evade = player->GetState<EvadeState>()) evade->SetEvadeDirection(dir);
         player->ChangeState<EvadeState>();
+        return;
+    }
+
+    // 攻撃キャンセル（ガードで受けた被弾のみ）
+    if (!isGuardHit_) return;
+    if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LIGHTATTACK).down)
+    {
+        player->SetAttackType(true);
+        player->RequestAttack();
+    }
+    else if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::HEAVYATTACK).down)
+    {
+        player->SetAttackType(false);
+        player->RequestAttack();
     }
 }
 
@@ -53,6 +67,7 @@ void HitState::Update(ActorBase* owner)
 void HitState::Exit(ActorBase* owner)
 {
     stateFrame_ = 0;
+    isGuardHit_ = false;
     // 被弾後の短い無敵（回避キャンセル時も付与。回避自体も無敵）
     if (auto* player = dynamic_cast<PlayerBase*>(owner))
     {

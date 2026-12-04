@@ -35,6 +35,7 @@ public:
 		FINISH,
 
 		HIT,
+		DEATH,
     };
 
 	enum class ATTACK_TYPE
@@ -99,7 +100,7 @@ public:
 	bool IsLockon(void) { return isLockon_; }
 	DamageResult TakeDamage(const DamageInfo& info)override;
 	//怯み（被弾ステートへの移行）
-	void ApplyHitReaction(const DamageInfo& info);
+	void ApplyHitReaction(const DamageInfo& info, bool isGuardHit = false);
 	//ノックバック方向（被弾時の攻撃の向き）
 	VECTOR GetKnockbackDir(void)const { return knockbackDir_; }
 	//被弾後の無敵を開始（HitState終了時）

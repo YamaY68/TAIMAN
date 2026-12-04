@@ -72,6 +72,11 @@ public:
 	//ポーズ等で積まれたシーンの1つ下のシーンID（なければIDLE）
 	SCENE_ID GetUnderSceneID(void)const;
 
+	//ゲームの決着（ポーズ画面のリザルト表示用）
+	enum class GameResult { NONE, CLEAR, FAILED };
+	void SetGameResult(GameResult result) { gameResult_ = result; }
+	GameResult GetGameResult(void)const { return gameResult_; }
+
 private:
 	// 静的インスタンス
 	static SceneManager* instance_;
@@ -92,6 +97,8 @@ private:
 	bool isChangeRequested_ = false;
 	//PopSceneの予約（実行中のシーン自身から呼ばれるため次フレーム頭で適用）
 	bool isPopRequested_ = false;
+	//ゲームの決着
+	GameResult gameResult_ = GameResult::NONE;
 	SCENE_ID sceneID_;
 	//ゲームの総時間
 	float totalGameTime_;

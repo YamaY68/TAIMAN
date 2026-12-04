@@ -1,5 +1,6 @@
 #include "SwordsMan.h"
 #include<memory>
+#include<filesystem>
 #include"../../../../Common/AnimationController.h"
 #include"../../../../../Utility/AsoUtility.h"
 #include"../State/CommonStates.h"
@@ -94,6 +95,11 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::DIVE, 90, ANIM_PATH + "Dive.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::PARRY, 45, ANIM_PATH + "Parry.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HIT, 30, ANIM_PATH + "Hit.mv1");
+	// éÄñSÅiÉtÉ@ÉCÉãñ¢í«â¡Ç»ÇÁìoò^ÇµÇ»Ç¢ÅÅë¶èIóπàµÇ¢Åj
+	if (std::filesystem::exists(ANIM_PATH + "Death.mv1"))
+	{
+		animationController_->Add((int)ANIMATION_TYPE::DEATH, 30, ANIM_PATH + "Death.mv1");
+	}
 	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 20, ANIM_PATH + "RightWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 20, ANIM_PATH + "LeftWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 70, ANIM_PATH + "LightAttack/LightAttack1.mv1");
@@ -165,6 +171,7 @@ void SwordsMan::CreateAttack(void)
 	RegisterState<EvadeState>();
 	RegisterState<ParryState>();
 	RegisterState<HitState>();
+	RegisterState<DeathState>();
 
 	// çUåÇÉXÉeÅ[Égìoò^
 	RegisterState<SwordsMan_LightAttack1>();

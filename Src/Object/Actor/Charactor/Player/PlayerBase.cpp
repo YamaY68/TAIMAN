@@ -6,6 +6,7 @@
 #include"../Enemy/EnemyBase.h"
 #include"State/EvadeState.h"
 #include"State/HitState.h"
+#include"State/DeathState.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -61,7 +62,8 @@ void PlayerBase::SubUpdate(void)
 	// カメラマネージャーが存在しない場合は早期終了
 	if (!cameraManager_) return;
 
-	if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LOCKON).down)
+	// 死亡中はロックオン切り替え不可
+	if (!IsHpZero() && KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LOCKON).down)
 	{
 		LockonToggleEvent ev;
 		ev.playerPos_ = transform_.pos;
@@ -71,6 +73,14 @@ void PlayerBase::SubUpdate(void)
 
 void PlayerBase::SubDraw(void)
 {
+	// HPバー（左上・仮UI）
+	{
+		constexpr int X = 20, Y = 20, W = 300, H = 14;
+		const float rate = GetMaxHp() > 0 ? (float)GetHp() / GetMaxHp() : 0.0f;
+		DrawBox(X - 2, Y - 2, X + W + 2, Y + H + 2, GetColor(20, 20, 20), true);
+		DrawBox(X, Y, X + (int)(W * rate), Y + H, GetColor(60, 200, 80), true);
+	}
+
 	DrawFormatString(0, 40, 0xffffff, "ComboBuffer: %.0f", comboBufferTimer_);
 
 #ifdef _DEBUG
@@ -228,6 +238,11 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 
 DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 {
+	// 死亡中はダメージを受けない
+	if (IsHpZero() || GetCurrentState() == GetState<DeathState>())
+	{
+		return DamageResult::IGNORED;
+	}
 	if (IsInNotify("Parry"))
 	{
 		return DamageResult::PARRIED;
@@ -248,7 +263,9 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 		guarded.damage /= 2;
 		lastDamage_ = guarded.damage;
 		hitDebugTimer_ = 60;
-		return CharactorBase::TakeDamage(guarded);
+		DamageResult result = CharactorBase::TakeDamage(guarded);
+		if (result == DamageResult::HIT) ApplyHitReaction(guarded, true);
+		return result;
 	}
 	lastDamage_ = info.damage;
 	hitDebugTimer_ = 60;
@@ -257,14 +274,22 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	return result;
 }
 
-void PlayerBase::ApplyHitReaction(const DamageInfo& info)
+void PlayerBase::ApplyHitReaction(const DamageInfo& info, bool isGuardHit)
 {
-	// HP0（死亡は後で実装）・被弾ステート未登録なら怯まない
-	if (IsHpZero() || !GetState<HitState>()) return;
+	// HP0なら死亡へ（操作不可）
+	if (IsHpZero())
+	{
+		if (GetState<DeathState>()) ChangeState<DeathState>();
+		return;
+	}
+	// 被弾ステート未登録なら怯まない
+	auto* hit = GetState<HitState>();
+	if (!hit) return;
 
 	knockbackDir_ = VGet(info.hitDir.x, 0.0f, info.hitDir.z);
 	if (VSquareSize(knockbackDir_) > 0.0001f) knockbackDir_ = VNorm(knockbackDir_);
 	ClearCombo();
+	hit->SetGuardHit(isGuardHit);
 	ChangeState<HitState>();
 }
 
@@ -281,5 +306,7 @@ EnemyBase* PlayerBase::FindRushTarget(float range)
 {
 	if (!world_) return nullptr;
 	// ロックオン中の敵を優先したい場合は、ロックオン処理から対象を取る形に変える
-	return dynamic_cast<EnemyBase*>(world_->FindNearestActor(ENTITY_KIND::ENEMY, transform_.pos, range));
+	auto* enemy = dynamic_cast<EnemyBase*>(world_->FindNearestActor(ENTITY_KIND::ENEMY, transform_.pos, range));
+	// 死亡中（HP0）の敵は対象外
+	return (enemy && !enemy->IsHpZero()) ? enemy : nullptr;
 }

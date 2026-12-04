@@ -43,6 +43,7 @@ public:
 		BREAK_HIT,	// ブレイク攻撃を受けた
 		STUN,		// ブレイク中のスタン（ループ）。未登録ならBREAKの最後で止まる
 		PARRIED,	// パリィされたときのよろけ。未登録なら演出なし
+		DEATH,		// 死亡。未登録なら即終了扱い
 
 		// ここから先は各敵が自由に使う（ボスの攻撃アニメなど）
 		EX_START = 100,
@@ -67,7 +68,10 @@ public:
 	//自分の攻撃がパリィされた
 	void OnAttackParried(void)override;
 	//死亡判定（死亡演出は未実装のため、HP0で即削除）
-	bool IsDead(void)const override { return IsHpZero(); }
+	//死亡アニメ終了で除去（HP0の時点ではまだ残る）
+	bool IsDead(void)const override { return isDeathFinished_; }
+	//死亡アニメ終了（EnemyDeathStateから）
+	void FinishDeath(void) { isDeathFinished_ = true; }
 
 	//調整用パラメータ
 	const EnemyParam& GetParam(void)const { return param_; }
@@ -137,6 +141,7 @@ private:
 	EntityID targetId_ = NO_TARGET;
 	int attackCooldownTimer_ = 0;
 	int flinchGuardTimer_ = 0;
+	bool isDeathFinished_ = false;	//死亡アニメ終了済み
 	float posture_ = -1.0f;	// 負なら未初期化（最初の更新で最大値にする）
 	int postureWindowTimer_ = 0;
 };

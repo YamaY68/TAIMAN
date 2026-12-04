@@ -148,6 +148,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\TestBoss\TestBoss.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyBreakHitState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyParriedState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyDeathState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\SwordsMan_Rush.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyChaseState.cpp" />
@@ -167,6 +168,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\MoveState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\ParryState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\HitState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Player\State\DeathState.cpp" />
     <ClCompile Include="Src\Object\Actor\Common\AnimNotify.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\SkyDome\SkyDome.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\Floor\Floor.cpp" />
@@ -230,6 +232,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\TestBoss\TestBoss.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyBreakHitState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyParriedState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyDeathState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\SwordsMan_Rush.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyChaseState.h" />
@@ -253,6 +256,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\MoveState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\ParryState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\HitState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Player\State\DeathState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\State\CommonStates.h" />
     <ClInclude Include="Src\Object\Actor\Common\AnimNotify.h" />
     <ClInclude Include="Src\Object\Actor\Damage\DamageInfo.h" />

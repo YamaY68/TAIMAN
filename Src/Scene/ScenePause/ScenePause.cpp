@@ -32,6 +32,17 @@ void ScenePause::SubInit(void)
 	update_ = &ScenePause::AppearUpdate;
 	draw_ = &ScenePause::ExpandDraw;
 
+	// 決着後のリザルト：確認なしで即実行
+	isResult_ = (under == SCENE_ID::GAME
+		&& SceneManager::GetInstance().GetGameResult() != SceneManager::GameResult::NONE);
+	if (isResult_)
+	{
+		menuItems_.push_back({ "リトライ", []() { SceneManager::GetInstance().ChangeScene(SCENE_ID::GAME); } });
+		menuItems_.push_back({ "セレクトに戻る", []() { SceneManager::GetInstance().ChangeScene(SCENE_ID::SELECT); } });
+		menuItems_.push_back({ "タイトルに戻る", []() { SceneManager::GetInstance().ChangeScene(SCENE_ID::TITLE); } });
+		return;
+	}
+
 	menuItems_.push_back({ under == SCENE_ID::GAME ? "ゲームに戻る" : "戻る", [this]() { Close(); } });
 	if (under == SCENE_ID::GAME)
 	{
@@ -45,8 +56,7 @@ void ScenePause::SubInit(void)
 	}
 	menuItems_.push_back({ "タイトルに戻る", [this]() {
 		OpenYesNo("タイトルに戻りますか？", []() { SceneManager::GetInstance().ChangeScene(SCENE_ID::TITLE); }); } });
-	menuItems_.push_back({ "終了", [this]() {
-		OpenYesNo("ゲームを終了しますか？", []() { Application::GetInstance().RequestExit(); }); } });
+	// 「終了」はタイトルのみ（上の終了確認）
 }
 
 void ScenePause::SubUpdate(void)
@@ -74,8 +84,8 @@ void ScenePause::NormalUpdate(void)
 {
 	auto& key = KEY::GetInstance();
 
-	// PAUSEキーで閉じる
-	if (key.GetInfo(KEY_TYPE::PAUSE).down)
+	// PAUSEキーで閉じる（リザルトは閉じない）
+	if (!isResult_ && key.GetInfo(KEY_TYPE::PAUSE).down)
 	{
 		Close();
 		return;
@@ -90,6 +100,7 @@ void ScenePause::NormalUpdate(void)
 	// 決定
 	if (key.GetInfo(KEY_TYPE::ENTER).down)
 	{
+		if (isResult_) update_ = &ScenePause::WaitUpdate;	// 遷移予約の二重実行防止
 		menuItems_[selectedIndex_].action();
 	}
 }
@@ -149,6 +160,14 @@ void ScenePause::ExpandDraw(void)
 void ScenePause::NormalDraw(void)
 {
 	DrawFrame(1.0f);
+
+	// リザルトの見出し
+	if (isResult_)
+	{
+		const bool clear = SceneManager::GetInstance().GetGameResult() == SceneManager::GameResult::CLEAR;
+		DrawString(Application::SCREEN_WIDTH / 2 - 60, 150, clear ? "GAME CLEAR" : "GAME OVER",
+			clear ? GetColor(255, 220, 0) : GetColor(255, 60, 60));
+	}
 	DrawMenu();
 }
 

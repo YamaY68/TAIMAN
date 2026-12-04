@@ -1,6 +1,7 @@
 #pragma once
 #include<DxLib.h>
 #include<cstdint>
+#include"../../Object/Actor/EntityKind.h"
 using EntityID = uint32_t;
 
 struct LockonToggleEvent
@@ -29,4 +30,11 @@ struct BulletTimeExtendEvent
 //バレットタイムを即時終了（ラッシュ終了時など）
 struct BulletTimeEndEvent
 {
+};
+
+//死亡アニメーション終了（Enqueueで通知）
+struct ActorDeathEndEvent
+{
+	EntityID id_ = 0xffffffff;
+	ENTITY_KIND kind_ = ENTITY_KIND::NONE;
 };

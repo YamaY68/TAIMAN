@@ -50,5 +50,8 @@ private:
 	std::unique_ptr<PlayerFollowVirtualCamera>followCamera_;
 
 	std::vector<std::unique_ptr<IEventHandler>>eventHandlers_;
+
+	//決着してリザルト（ポーズ画面）を出したか
+	bool isResultShown_ = false;
 };
 

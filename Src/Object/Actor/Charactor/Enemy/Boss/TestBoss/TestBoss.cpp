@@ -6,6 +6,7 @@
 #include"../../CommonState/EnemyBreakState.h"
 #include"../../CommonState/EnemyBreakHitState.h"
 #include"../../CommonState/EnemyParriedState.h"
+#include"../../CommonState/EnemyDeathState.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../../Utility/AsoUtility.h"
@@ -105,6 +106,7 @@ void TestBoss::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::STUN, 30, ANIM_PATH + "Stun.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::PARRIED, 45, ANIM_PATH + "HeavyHit.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::BREAK_HIT, 45, ANIM_PATH + "HeavyHit_2.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::DEATH, 30, ANIM_PATH + "Death.mv1");
 
 	animationController_->Add((int)BOSS_ANIM::THRUST, 45, ANIM_PATH + "Thrust.mv1");
 	animationController_->Add((int)BOSS_ANIM::HORIZON, 60, ANIM_PATH + "HorizonAttackn.mv1");
@@ -164,4 +166,5 @@ void TestBoss::CreateState(void)
 	RegisterState<EnemyBreakState>();
 	RegisterState<EnemyBreakHitState>();
 	RegisterState<EnemyParriedState>();
+	RegisterState<EnemyDeathState>();
 }

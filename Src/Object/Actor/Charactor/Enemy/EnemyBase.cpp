@@ -10,6 +10,9 @@
 #include"CommonState/EnemyBreakState.h"
 #include"CommonState/EnemyBreakHitState.h"
 #include"CommonState/EnemyParriedState.h"
+#include"CommonState/EnemyDeathState.h"
+#include"../../../../Manager/Event/EventManager.h"
+#include"../../../../Manager/Event/Events.h"
 #include"../../../Common/AnimationController.h"
 
 EnemyBase::EnemyBase(void)
@@ -53,7 +56,26 @@ DamageResult EnemyBase::TakeDamage(const DamageInfo& info)
 	if (IsHpZero()) return DamageResult::IGNORED;
 
 	DamageResult result = CharactorBase::TakeDamage(info);
-	if (result != DamageResult::HIT || IsHpZero()) return result;
+	if (result != DamageResult::HIT) return result;
+
+	// HP0：死亡へ（体幹・怯みは見ない）
+	if (IsHpZero())
+	{
+		if (GetState<EnemyDeathState>())
+		{
+			ChangeState<EnemyDeathState>();
+		}
+		else
+		{
+			// 死亡ステート未登録なら即終了扱い
+			ActorDeathEndEvent ev;
+			ev.id_ = GetEntityID();
+			ev.kind_ = ENTITY_KIND::ENEMY;
+			EventManager::GetInstance().Enqueue(ev);
+			FinishDeath();
+		}
+		return result;
+	}
 
 	// 体幹（ブレイク関連で遷移したら怯みは見ない）
 	if (ApplyPosture(info)) return result;
@@ -76,7 +98,7 @@ void EnemyBase::ReturnToIdle(void)
 
 void EnemyBase::OnAttackParried(void)
 {
-	if (IsInBreakSequence()) return;
+	if (IsHpZero() || IsInBreakSequence()) return;
 
 	// パリィ成功は契機：窓を開いて削る（体幹のある敵のみ）
 	if (param_.maxPosture > 0.0f)

@@ -91,11 +91,11 @@ void BossBase::DrawBossHud(void)
 	constexpr int BAR_W = 600;
 	constexpr int HP_H = 14;
 	constexpr int POSTURE_H = 8;
-	constexpr int MARGIN_BOTTOM = 50;
+	constexpr int MARGIN_TOP = 30;
 	constexpr int GAP = 6;
 
 	const int x = (Application::SCREEN_WIDTH - BAR_W) / 2;
-	const int hpY = Application::SCREEN_HEIGHT - MARGIN_BOTTOM;
+	const int hpY = MARGIN_TOP;	// 画面上部
 
 	// HP
 	const float hpRate = GetMaxHp() > 0 ? (float)GetHp() / GetMaxHp() : 0.0f;
@@ -106,7 +106,7 @@ void BossBase::DrawBossHud(void)
 	if (!IsPostureVisible() || GetMaxPosture() <= 0.0f) return;
 
 	const float postureRate = GetPosture() / GetMaxPosture();
-	const int postureY = hpY - GAP - POSTURE_H;
+	const int postureY = hpY + HP_H + GAP;	// HPの下
 
 	unsigned int color = GetColor(230, 170, 40);			// 窓が開いている
 	if (IsBreaking()) color = GetColor(255, 60, 30);		// ブレイク中
