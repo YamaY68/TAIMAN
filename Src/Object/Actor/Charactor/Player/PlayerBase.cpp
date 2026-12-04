@@ -74,6 +74,13 @@ void PlayerBase::SubDraw(void)
 
 	const char* scale = IsIgnoreTimeScale() ? "Ignore(Rush)" : (IsBulletTime() ? "BulletTime" : "Normal");
 	DrawFormatString(0, 180, 0xffffff, "TimeScale: %s", scale);
+
+	DrawFormatString(0, 200, 0xffffff, "Player HP: %d", GetHp());
+	if (hitDebugTimer_ > 0)
+	{
+		DrawFormatString(0, 220, GetColor(255, 60, 60), "HIT -%d", lastDamage_);
+		hitDebugTimer_--;
+	}
 #endif
 }
 
@@ -187,8 +194,12 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	{
 		DamageInfo guarded = info;
 		guarded.damage /= 2;
+		lastDamage_ = guarded.damage;
+		hitDebugTimer_ = 60;
 		return CharactorBase::TakeDamage(guarded);
 	}
+	lastDamage_ = info.damage;
+	hitDebugTimer_ = 60;
 	return CharactorBase::TakeDamage(info);
 }
 

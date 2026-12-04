@@ -117,5 +117,7 @@ protected:
 	VECTOR intendInputMoveDir_ = { 0.0f, 0.0f, 0.0f };
 	bool isLockon_ = false;
 	int justEvadeDebugTimer_ = 0;	//デバッグ：ジャスト回避成立表示の残りフレーム
+	int hitDebugTimer_ = 0;			//デバッグ：被弾表示の残りフレーム
+	int lastDamage_ = 0;			//デバッグ：最後に受けたダメージ
 
 };
