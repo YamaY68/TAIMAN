@@ -10,6 +10,7 @@
 #include"Scene/SceneTitle/SceneTIile.h"
 #include"Scene/SceneSelect/SceneSelect.h"
 #include"Scene/SceneGame/SceneGame.h"
+#include"Scene/ScenePause/ScenePause.h"
 
 Application* Application::instance_ = nullptr;
 
@@ -88,6 +89,7 @@ void Application::Init(void)
     SceneManager::GetInstance().SetSceneFactory(SCENE_ID::TITLE, []() { return std::make_shared<SceneTitle>(); });
     SceneManager::GetInstance().SetSceneFactory(SCENE_ID::SELECT, []() { return std::make_shared<SceneSelect>(); });
     SceneManager::GetInstance().SetSceneFactory(SCENE_ID::GAME, []() { return std::make_shared<SceneGame>(); });
+    SceneManager::GetInstance().SetSceneFactory(SCENE_ID::PAUSE, []() { return std::make_shared<ScenePause>(); });
     SceneManager::GetInstance().Init();
 }
 

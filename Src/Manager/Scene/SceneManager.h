@@ -69,6 +69,8 @@ public:
 
 	// シーンIDの取得
 	SCENE_ID GetSceneID(void) { return sceneID_; }
+	//ポーズ等で積まれたシーンの1つ下のシーンID（なければIDLE）
+	SCENE_ID GetUnderSceneID(void)const;
 
 private:
 	// 静的インスタンス
@@ -88,6 +90,8 @@ private:
 	std::list<std::shared_ptr<SceneBase>> scenes_;
 	SCENE_ID nextSceneID_;
 	bool isChangeRequested_ = false;
+	//PopSceneの予約（実行中のシーン自身から呼ばれるため次フレーム頭で適用）
+	bool isPopRequested_ = false;
 	SCENE_ID sceneID_;
 	//ゲームの総時間
 	float totalGameTime_;

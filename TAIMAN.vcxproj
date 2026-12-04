@@ -181,6 +181,7 @@
     <ClCompile Include="Src\Object\Actor\Camera\LockOnVirtualCamera.cpp" />
     <ClCompile Include="Src\Scene\SceneGame\SceneGame.cpp" />
     <ClCompile Include="Src\Scene\SceneSelect\SceneSelect.cpp" />
+    <ClCompile Include="Src\Scene\ScenePause\ScenePause.cpp" />
     <ClCompile Include="Src\Scene\SceneTitle\SceneTIile.cpp" />
     <ClCompile Include="Src\Manager\Collision\CollisionLogic.cpp" />
     <ClCompile Include="Src\Manager\Collision\CollisionManager.cpp" />
@@ -273,6 +274,7 @@
     <ClInclude Include="Src\Object\Actor\Camera\CameraState.h" />
     <ClInclude Include="Src\Scene\SceneGame\SceneGame.h" />
     <ClInclude Include="Src\Scene\SceneSelect\SceneSelect.h" />
+    <ClInclude Include="Src\Scene\ScenePause\ScenePause.h" />
     <ClInclude Include="Src\Scene\SceneTitle\SceneTIile.h" />
     <ClInclude Include="Src\Manager\Collision\CollisionInfo.h" />
     <ClInclude Include="Src\Manager\Collision\CollisionLogic.h" />
