@@ -5,6 +5,7 @@
 #include"../../../Common/AnimationController.h"
 #include"../Enemy/EnemyBase.h"
 #include"State/EvadeState.h"
+#include<algorithm>
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -23,6 +24,14 @@ void PlayerBase::SubInit(void)
 void PlayerBase::SubUpdate(void)
 {
 	IntendInputMoveDir();
+
+	// ジャスト回避センサーはJustEvade区間のみ有効
+	if (justEvadeSensorIndex_ >= 0)
+	{
+		const bool inJust = IsInNotify("JustEvade");
+		colliders_[justEvadeSensorIndex_].isActive = inJust;
+		if (!inJust) justEvadedAttackIds_.clear();
+	}
 
 	auto* curState = GetCurrentState();
 	if (curState)
@@ -169,22 +178,47 @@ void PlayerBase::RotateTowardsIntendInput(void)
 	}
 }
 
+void PlayerBase::AddJustEvadeSensor(float radius, float height)
+{
+	Collider c;
+	c.shape = CollisionShape::SPHERE;
+	c.layer = ColliderLayer::JUST_EVADE;
+	c.mask = ColliderFilter::MakeMask({ ColliderLayer::ENEMY_ATTACK });
+	c.isTrigger = true;
+	c.isActive = false;
+	c.sphere.radius = radius;
+	c.offset = VGet(0.0f, height, 0.0f);
+	c.isDebug = true;
+	c.debugColor = GetColor(0, 200, 255);
+	justEvadeSensorIndex_ = (int)colliders_.size();
+	AddCollider(c);
+}
+
+void PlayerBase::OnHit(const HitContext& context)
+{
+	if (!context.myCollider || !context.otherCollider || !context.otherActor) return;
+	if (context.myCollider->layer != ColliderLayer::JUST_EVADE) return;
+	if (context.otherCollider->layer != ColliderLayer::ENEMY_ATTACK) return;
+
+	EntityID id = context.otherActor->GetEntityID();
+	if (std::find(justEvadedAttackIds_.begin(), justEvadedAttackIds_.end(), id)
+		!= justEvadedAttackIds_.end()) return;
+	justEvadedAttackIds_.push_back(id);
+
+	// ジャスト回避成立 → バレットタイム
+	BulletTimeEvent ev;
+	ev.duration_ = 60.0f;	// フレーム
+	ev.timeScale_ = 0.3f;
+	EventManager::GetInstance().Publish(ev);
+	justEvadeDebugTimer_ = 60;
+}
+
 DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 {
 	if (IsInNotify("Parry"))
 	{
 		return DamageResult::PARRIED;
 	} 
-	// ジャスト回避（回避アニメのNotify区間）→ バレットタイム
-	if (IsInNotify("JustEvade"))
-	{
-		BulletTimeEvent ev;
-		ev.duration_ = 60.0f;	// フレーム
-		ev.timeScale_ = 0.3f;
-		EventManager::GetInstance().Publish(ev);
-		justEvadeDebugTimer_ = 60;
-		return DamageResult::IGNORED;
-	}
 	// 回避中は全区間無敵（バックステップ・前転）
 	if (GetCurrentState() == GetState<EvadeState>())
 	{

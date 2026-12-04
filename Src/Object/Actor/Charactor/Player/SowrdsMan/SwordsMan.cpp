@@ -79,6 +79,9 @@ void SwordsMan::InitCollider(void)
 	collider.isDebug = true;
 	collider.debugColor = GetColor(0, 255, 0);
 	AddCollider(collider);
+
+	// ジャスト回避センサー（半径・高さは調整用）
+	AddJustEvadeSensor(60.0f, 45.0f);
 }
 
 void SwordsMan::LoadAnimation(void)

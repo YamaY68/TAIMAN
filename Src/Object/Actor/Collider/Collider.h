@@ -15,6 +15,7 @@ enum class ColliderLayer :uint8_t
 	ENEMY_ATTACK,
 	PLAYER,		//プレイヤー本体
 	ENEMY,		//敵本体
+	JUST_EVADE,	//ジャスト回避センサー
 
 	MAX,
 };

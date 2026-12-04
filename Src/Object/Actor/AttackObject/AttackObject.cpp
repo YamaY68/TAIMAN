@@ -68,6 +68,10 @@ void AttackObject::InitCollider(void)
 void AttackObject::OnHit(const HitContext& context)
 {
 	if (isDead_ || !context.otherActor) return;
+    // 本体コライダー以外（センサー等）にはダメージ処理しない
+    if (!context.otherCollider ||
+        (context.otherCollider->layer != ColliderLayer::PLAYER &&
+         context.otherCollider->layer != ColliderLayer::ENEMY)) return;
     EntityID id = context.otherActor->GetEntityID();
     if (id == ownerID_) return;
     if (std::find(hitList_.begin(), hitList_.end(), id) != hitList_.end()) return;

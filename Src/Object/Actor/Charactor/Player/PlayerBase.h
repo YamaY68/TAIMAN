@@ -104,6 +104,10 @@ protected:
 	virtual void ReturnToIdle(void) {};
 	virtual void CreateAttack(void) {};
 	void IntendInputMoveDir(void);
+	//ジャスト回避センサーの追加（InitColliderで呼ぶこと）
+	void AddJustEvadeSensor(float radius, float height);
+	//センサーが敵の攻撃に触れたらジャスト回避成立
+	void OnHit(const HitContext& context)override;
 	//自分の攻撃のレイヤー
 	ColliderLayer GetAttackLayer(void)const override { return ColliderLayer::PLAYER_ATTACK; }
 	CameraManager* cameraManager_ = nullptr;
@@ -119,5 +123,7 @@ protected:
 	int justEvadeDebugTimer_ = 0;	//デバッグ：ジャスト回避成立表示の残りフレーム
 	int hitDebugTimer_ = 0;			//デバッグ：被弾表示の残りフレーム
 	int lastDamage_ = 0;			//デバッグ：最後に受けたダメージ
+	int justEvadeSensorIndex_ = -1;	//ジャスト回避センサーのコライダー番号
+	std::vector<EntityID> justEvadedAttackIds_;	//今の区間で成立済みの攻撃
 
 };
