@@ -4,7 +4,9 @@
       "name": "JumpAttack",
       "duration": 3.8000,
       "notifies": [
-        { "name": "Attack", "arg": "JumpAttack", "type": "range", "start": 1.7650, "end": 1.9300, "startRate": 0.4645, "endRate": 0.5079 }
+        { "name": "JumpMove", "arg": "", "type": "instant", "time": 0.4740, "timeRate": 0.1247 },
+        { "name": "BulletTimeEnd", "arg": "", "type": "instant", "time": 1.6000, "timeRate": 0.4211 },
+        { "name": "Attack", "arg": "JumpAttack", "type": "range", "start": 1.7470, "end": 2.0090, "startRate": 0.4597, "endRate": 0.5287 }
       ]
     }
   ]
