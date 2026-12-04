@@ -77,6 +77,7 @@ struct Collider
 	VECTOR GetWorldPos(void)const { return VAdd(*parentPos_, offset); }
 	void DrawDebug(void)const
 	{
+#ifdef _DEBUG
 		if (!isDebug || !isActive)return;
 		VECTOR pos = GetWorldPos();
 		switch (shape)
@@ -100,6 +101,7 @@ struct Collider
 		default:
 			break;
 		}
+#endif
 	}
 
 };

@@ -29,7 +29,9 @@ void SceneSelect::SubUpdate(void)
 
 void SceneSelect::SubDraw(void)
 {
+#ifdef _DEBUG
 	DrawFormatString(0, 0, 0xffffff, "Select");
+#endif
 }
 
 void SceneSelect::SubRelease(void)

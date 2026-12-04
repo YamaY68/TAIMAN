@@ -67,6 +67,7 @@ void FPS::CalcFrameRate(void)
 
 void FPS::DrawFrameRate(void)
 {
+#ifdef _DEBUG
 	DrawFormatString(
 		Application::SCREEN_WIDTH - 90,
 		Application::SCREEN_HEIGHT - 20,
@@ -74,4 +75,5 @@ void FPS::DrawFrameRate(void)
 		"FPS[%.2d]",
 		frameRate
 		);
+#endif
 }

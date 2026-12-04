@@ -56,9 +56,11 @@ void SwordsMan::SubInit(void)
 
 void SwordsMan::SubDraw(void)
 {
+#ifdef _DEBUG
 	DrawFormatString(0, 10, 0xffffff, "State:%s", GetCurrentState()->GetName());
 	DrawFormatString(0, 20, 0xffffff, "frame:%d", GetCurrentState()->GetStateFrame());
 	DrawFormatString(0, 60, 0xffffff, "pos:[%.2f, %.2f, %.2f]", transform_.pos.x, transform_.pos.y, transform_.pos.z);
+#endif
 	PlayerBase::SubDraw();
 }
 

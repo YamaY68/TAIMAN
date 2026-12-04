@@ -81,9 +81,9 @@ void PlayerBase::SubDraw(void)
 		DrawBox(X, Y, X + (int)(W * rate), Y + H, GetColor(60, 200, 80), true);
 	}
 
+#ifdef _DEBUG
 	DrawFormatString(0, 40, 0xffffff, "ComboBuffer: %.0f", comboBufferTimer_);
 
-#ifdef _DEBUG
 	DrawNotifyDebug(0, 120);
 
 	const bool inJust = IsInNotify("JustEvade");

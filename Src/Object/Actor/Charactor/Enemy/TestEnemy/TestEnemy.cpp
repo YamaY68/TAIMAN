@@ -51,7 +51,9 @@ void TestEnemy::SubInit(void)
 
 void TestEnemy::SubDraw(void)
 {
+#ifdef _DEBUG
 	DrawFormatString(0, 80, 0xffffff, "Enemy HP: %d", GetHp());
+#endif
 }
 
 void TestEnemy::SubRelease(void)

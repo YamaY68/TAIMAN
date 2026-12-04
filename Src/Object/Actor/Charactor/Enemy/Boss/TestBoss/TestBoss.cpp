@@ -98,8 +98,10 @@ void TestBoss::SubInit(void)
 void TestBoss::SubDraw(void)
 {
 	BossBase::SubDraw();	// HPÅEëÃä≤ÉQÅ[ÉW
+#ifdef _DEBUG
 	DrawFormatString(0, 100, 0xffffff, "Boss HP: %d  Posture: %.0f  Window: %d  State: %s",
 		GetHp(), GetPosture(), IsPostureWindowOpen() ? 1 : 0, GetCurrentStateName());
+#endif
 }
 
 void TestBoss::SubRelease(void)

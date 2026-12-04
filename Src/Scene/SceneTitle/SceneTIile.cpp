@@ -28,7 +28,9 @@ void SceneTitle::SubUpdate(void)
 
 void SceneTitle::SubDraw(void)
 {
+#ifdef _DEBUG
 	DrawString(0, 0, "title", 0xffffff);
+#endif
 }
 
 void SceneTitle::SubRelease(void)
