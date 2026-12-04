@@ -115,6 +115,11 @@ void PlayerFollowVirtualCamera::ProcessRotation(void)
 	if (key.GetInfo(KEY::KEY_TYPE::CAMERA_ROTATE_UP).now)    angles_.x -= rotSpeed;
 	if (key.GetInfo(KEY::KEY_TYPE::CAMERA_ROTATE_DOWN).now)  angles_.x += rotSpeed;
 
+	// 右スティック：倒し具合に比例して回転
+	const Vector2F stick = key.GetStickAnalog(true);
+	angles_.y += stick.x * rotSpeed;
+	angles_.x -= stick.y * rotSpeed;
+
 	const float limitUp = 50.0f * (DX_PI_F / 180.0f);
 	const float limitDown = -10.0f * (DX_PI_F / 180.0f);
 	angles_.x = std::clamp(angles_.x, limitDown, limitUp);

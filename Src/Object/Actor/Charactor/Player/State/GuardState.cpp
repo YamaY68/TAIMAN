@@ -74,11 +74,7 @@ void GuardState::Update(ActorBase* owner)
     }
 
     // 2. ˆÚ“®“ü—Í‚Ìæ“¾
-    VECTOR inputDir = { 0.0f, 0.0f, 0.0f };
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_FRONT).now) inputDir.z += 1.0f;
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_BACK).now)  inputDir.z -= 1.0f;
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_RIGHT).now) inputDir.x += 1.0f;
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_LEFT).now)  inputDir.x -= 1.0f;
+    VECTOR inputDir = PlayerBase::GetMoveInput();
 
     // ˆÚ“®“ü—Í‚ª‚È‚¢ê‡
     if (VSquareSize(inputDir) <= 0.0001f)

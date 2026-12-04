@@ -93,6 +93,8 @@ public:
 	CameraManager* GetCameraManager(void) { return cameraManager_; }
 	//カメラ向きを反映した入力方向ベクトルを取得
 	VECTOR CalculateCameraRelativeMoveDir(void)const;
+	// 移動入力（左スティック優先、無ければWASD）。カメラ基準変換前のローカル方向
+	static VECTOR GetMoveInput(void);
 	//入力方向へアクターを即座に向ける
 	void RotateTowardsIntendInput(void);
 

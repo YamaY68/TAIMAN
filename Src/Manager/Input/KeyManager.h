@@ -91,6 +91,9 @@ public:
 
 	const Vector2F GetRightStickVec(int controllerIdx = 0);
 
+	// スティックのアナログ値（-1～1、上が+y）。isRight=falseで左スティック
+	const Vector2F GetStickAnalog(bool isRight, int controllerIdx = 0);
+
 private:
 	void Init(void);
 	void Release(void);

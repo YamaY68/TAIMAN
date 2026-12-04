@@ -182,14 +182,25 @@ void PlayerBase::SetAttackType(bool isLight)
 	isLightAttack_ = isLight;
 }
 
-VECTOR PlayerBase::CalculateCameraRelativeMoveDir(void) const
+VECTOR PlayerBase::GetMoveInput(void)
 {
 	auto& key = KEY::GetInstance();
+	const Vector2F stick = key.GetStickAnalog(false);
+	if (stick.x != 0.0f || stick.y != 0.0f)
+	{
+		return VGet(stick.x, 0.0f, stick.y);
+	}
 	VECTOR inputDir = { 0.0f, 0.0f, 0.0f };
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_FRONT).now) inputDir.z += 1.0f;
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_BACK).now)  inputDir.z -= 1.0f;
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_RIGHT).now) inputDir.x += 1.0f;
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_LEFT).now)  inputDir.x -= 1.0f;
+	return inputDir;
+}
+
+VECTOR PlayerBase::CalculateCameraRelativeMoveDir(void) const
+{
+	VECTOR inputDir = GetMoveInput();
 
 	if (VSquareSize(inputDir) <= 0.0001f)
 	{

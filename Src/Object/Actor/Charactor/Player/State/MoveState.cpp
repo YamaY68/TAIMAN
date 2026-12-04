@@ -75,13 +75,8 @@ void MoveState::HandleInput(ActorBase* owner)
 void MoveState::Update(ActorBase* owner)
 {
     auto& key = KeyManager::GetInstance();
-    VECTOR inputDir = { 0.0f, 0.0f, 0.0f };
     auto* player = static_cast<PlayerBase*>(owner);
-
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_FRONT).now) inputDir.z += 1.0f;
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_BACK).now)  inputDir.z -= 1.0f;
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_RIGHT).now) inputDir.x += 1.0f;
-    if (key.GetInfo(KEY::KEY_TYPE::MOVE_LEFT).now)  inputDir.x -= 1.0f;
+    VECTOR inputDir = PlayerBase::GetMoveInput();
 
     if (VSquareSize(inputDir) > 0.0001f)
     {
