@@ -1,6 +1,7 @@
 #include "SceneGame.h"
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Manager/Input/KeyManager.h"
+#include"../../Application.h"
 
 #include"../../Manager/Collision/CollisionManager.h"
 #include"../../Manager/Event/EventManager.h"
@@ -57,6 +58,12 @@ void SceneGame::SubInit(void)
 
 void SceneGame::SubUpdate(void)
 {
+	// 操作方法の表示切替
+	if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::TAB).down)
+	{
+		isShowControls_ = !isShowControls_;
+	}
+
 	timeManager_->Update();
 	float timeScale = timeManager_->GetTimeScale();
 	actorManager_->Update(timeScale);
@@ -123,6 +130,48 @@ void SceneGame::SubDraw(void)
 		DrawFormatString(0, 240, 0xffffff, "BulletTime: OFF");
 	}
 #endif
+
+	DrawControls();
+}
+
+void SceneGame::DrawControls(void)
+{
+	if (!isShowControls_) return;
+
+	static const char* LINES[] =
+	{
+		"操作方法（TABで表示切替）",
+		"移動        : W A S D",
+		"カメラ      : ← ↑ → ↓",
+		"弱攻撃      : J",
+		"強攻撃      : H",
+		"回避        : K（タイミングよく回避でスロー）",
+		"ガード      : L（押し続け）",
+		"パリィ      : ガード中に J",
+		"ロックオン  : I",
+		"ラッシュ    : スロー中に J",
+		"ブレイク攻撃: ブレイク中の敵の近くで J",
+		"ポーズ      : ESC",
+	};
+	constexpr int LINE_H = 20;
+	constexpr int MARGIN = 20;
+	constexpr int PAD = 8;
+	constexpr int WIDTH = 380;
+	const int count = (int)(sizeof(LINES) / sizeof(LINES[0]));
+	const int height = count * LINE_H + PAD * 2;
+	const int left = MARGIN;
+	const int top = Application::SCREEN_HEIGHT - MARGIN - height;
+
+	// 半透明の背景
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 150);
+	DrawBox(left, top, left + WIDTH, top + height, GetColor(0, 0, 0), true);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+	for (int i = 0; i < count; i++)
+	{
+		const unsigned int color = (i == 0) ? GetColor(255, 220, 0) : GetColor(255, 255, 255);
+		DrawString(left + PAD, top + PAD + i * LINE_H, LINES[i], color);
+	}
 }
 
 void SceneGame::SubRelease(void)
