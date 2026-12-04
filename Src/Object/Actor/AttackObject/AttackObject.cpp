@@ -37,7 +37,7 @@ if (isDead_) return;
 
 void AttackObject::SubDraw(void)
 {
-	for (const auto& c : colliders_) c.DrawDebug();
+	// コライダーの描画はActorBase::Drawで行う
 }
 
 void AttackObject::InitCollider(void)

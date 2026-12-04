@@ -46,6 +46,8 @@ void ActorBase::Draw(void)
 {
 	SubDraw();
 	MV1DrawModel(transform_.modelId);
+	// コライダーのデバッグ描画（isDebugが立っているものだけ）
+	for (const auto& c : colliders_) c.DrawDebug();
 }
 //解放
 //解放

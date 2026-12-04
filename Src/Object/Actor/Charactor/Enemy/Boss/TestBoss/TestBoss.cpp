@@ -89,6 +89,8 @@ void TestBoss::InitCollider(void)
 	collider.capsule.localTop = VGet(0.0f, 40.0f, 0.0f);
 	collider.capsule.localDown = VGet(0.0f, 0.0f, 0.0f);
 	collider.penetrationRatio = 0;
+	collider.isDebug = true;
+	collider.debugColor = GetColor(0, 255, 0);
 	AddCollider(collider);
 }
 

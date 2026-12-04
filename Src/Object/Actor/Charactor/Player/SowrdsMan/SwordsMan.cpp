@@ -76,6 +76,8 @@ void SwordsMan::InitCollider(void)
 	collider.capsule.radius = 10.0f;
 	collider.capsule.localTop = VGet(0.0f, 10.0f, 0.0f);
 	collider.capsule.localDown = VGet(0.0f, -10.0f, 0.0f);
+	collider.isDebug = true;
+	collider.debugColor = GetColor(0, 255, 0);
 	AddCollider(collider);
 }
 
