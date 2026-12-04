@@ -2,9 +2,9 @@
   "clips": [
     {
       "name": "HorizonAttackn",
-      "duration": 2.4980,
+      "duration": 2.3455,
       "notifies": [
-        { "name": "Attack", "arg": "HorizonAttack", "type": "range", "start": 0.8160, "end": 1.3410, "startRate": 0.3267, "endRate": 0.5368 }
+        { "name": "Attack", "arg": "HorizonAttack", "type": "range", "start": 0.9080, "end": 1.1660, "startRate": 0.3871, "endRate": 0.4971 }
       ]
     }
   ]

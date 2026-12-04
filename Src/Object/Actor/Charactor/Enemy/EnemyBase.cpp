@@ -10,6 +10,7 @@
 #include"CommonState/EnemyBreakState.h"
 #include"CommonState/EnemyBreakHitState.h"
 #include"CommonState/EnemyParriedState.h"
+#include"../../../Common/AnimationController.h"
 
 EnemyBase::EnemyBase(void)
 {

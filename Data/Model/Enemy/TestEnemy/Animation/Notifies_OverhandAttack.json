@@ -4,7 +4,7 @@
       "name": "OverhandAttack",
       "duration": 2.6667,
       "notifies": [
-        { "name": "Attack", "arg": "OverhandAttack", "type": "range", "start": 1.2450, "end": 1.5640, "startRate": 0.4669, "endRate": 0.5865 }
+        { "name": "Attack", "arg": "OverhandAttack", "type": "range", "start": 1.2930, "end": 1.4990, "startRate": 0.4849, "endRate": 0.5621 }
       ]
     }
   ]
