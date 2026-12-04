@@ -34,6 +34,7 @@ void SwordsMan::SubLoad(void)
 
 void SwordsMan::SubInit(void)
 {
+	PlayerBase::SubInit();
 	InitAnimation();
 	kind_ = ENTITY_KIND::PLAYER;
 	bodyType_ = BodyType::DYNAMIC;
@@ -66,6 +67,7 @@ void SwordsMan::SubDraw(void)
 
 void SwordsMan::SubRelease(void)
 {
+	PlayerBase::SubRelease();
 }
 
 void SwordsMan::InitCollider(void)

@@ -7,6 +7,7 @@
 #include"State/EvadeState.h"
 #include"State/HitState.h"
 #include"State/DeathState.h"
+#include"../../../../Application.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -19,7 +20,7 @@ PlayerBase::~PlayerBase(void)
 
 void PlayerBase::SubInit(void)
 {
-
+	attackHitSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
 }
 
 void PlayerBase::SubUpdate(void)
@@ -128,6 +129,18 @@ void PlayerBase::SubRelease(void)
 	}
 	followCamera_.reset();
 	lockOnCamera_.reset();
+
+	if (attackHitSe_ != -1)
+	{
+		DeleteSoundMem(attackHitSe_);
+		attackHitSe_ = -1;
+	}
+}
+
+void PlayerBase::OnAttackHit(void)
+{
+	if (attackHitSe_ == -1) return;
+	PlaySoundMem(attackHitSe_, DX_PLAYTYPE_BACK);
 }
 
 void PlayerBase::SetNextComboChoices(ATTACK_TYPE lightType, ATTACK_TYPE heavyType)

@@ -31,6 +31,8 @@ public:
 	bool IsHpZero(void)const { return hp_ <= 0; }
 	//自分の攻撃がパリィされたとき（AttackObjectから呼ばれる）
 	virtual void OnAttackParried(void) {}
+	//自分の攻撃がダメージを与えたとき（ヒットSE・ヒットストップ等の受け皿）
+	virtual void OnAttackHit(void) {}
 	//カウンターセンサーの成立種別
 	enum class CounterResult { NONE, JUST_EVADE, PARRY };
 	//カウンターセンサーに攻撃が触れたとき。成立した種類を返す

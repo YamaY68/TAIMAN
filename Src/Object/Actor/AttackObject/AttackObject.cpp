@@ -134,7 +134,10 @@ void AttackObject::OnHit(const HitContext& context)
 		break;
 	case DamageResult::HIT:
 		damagedList_.push_back(id);
-		// 将来：ヒットストップなど
+		if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner()))
+		{
+			owner->OnAttackHit();
+		}
 		break;
 	case DamageResult::IGNORED:
 		break;

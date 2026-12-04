@@ -108,6 +108,7 @@ public:
 	//カウンターセンサー（ジャスト回避・パリィ）の判定
 	CounterResult OnCounterSensor(void)override;
 	void OnParrySucceeded(void)override { parryDebugTimer_ = 60; }
+	void OnAttackHit(void)override;
 	//ラッシュ・ブレイク攻撃の対象（range以内で一番近い敵）。いなければnullptr
 	EnemyBase* FindRushTarget(float range);
 	//IDからアクターを取得
@@ -139,6 +140,8 @@ protected:
 	int postHitInvincibleTimer_ = 0;
 	VECTOR knockbackDir_ = { 0.0f, 0.0f, 0.0f };
 	int counterSensorIndex_ = -1;	//カウンターセンサーのコライダー番号
+	// サウンド（仮：後でSoundManagerへ移行）
+	int attackHitSe_ = -1;
 	int parryDebugTimer_ = 0;		//デバッグ：パリィ成立表示の残りフレーム
 
 };
