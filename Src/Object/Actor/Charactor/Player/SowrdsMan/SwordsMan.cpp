@@ -142,13 +142,13 @@ void SwordsMan::InitAnimation(void)
 	lightMeleeAttack.radius = 60.0f;
 	lightMeleeAttack.forwardOffset = 40.0f;
 	lightMeleeAttack.height = 50.0f;
-	lightMeleeAttack.damage = 2;
+	lightMeleeAttack.damage = 5;
 
 	AttackParam heavyMeleeAttack;
 	heavyMeleeAttack.radius = 60.0f;
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
-	heavyMeleeAttack.damage = 5;
+	heavyMeleeAttack.damage = 20;
 
 	RegisterAttack("LightAttack", lightMeleeAttack);
 	RegisterAttack("HeavyAttack", heavyMeleeAttack);
