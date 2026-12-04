@@ -116,31 +116,37 @@ void TestBoss::LoadAnimation(void)
 
 void TestBoss::InitAnimation(void)
 {
+	// 攻撃の踏み込みに合わせて座標（カプセル）も動かす
+	animationController_->SetRootMotion((int)BOSS_ANIM::THRUST, true);
+	animationController_->SetRootMotion((int)BOSS_ANIM::HORIZON, true);
+	animationController_->SetRootMotion((int)BOSS_ANIM::OVERHAND, true);
+	animationController_->SetRootMotion((int)BOSS_ANIM::JUMP_ATTACK, true);
+
 	AttackParam thrust;
 	thrust.radius = 50.0f;
 	thrust.forwardOffset = 60.0f;
-	thrust.height = 60.0f;
+	thrust.height = 40.0f;
 	thrust.damage = 10;
 	RegisterAttack("Thrust", thrust);
 
 	AttackParam horizon;
 	horizon.radius = 90.0f;
 	horizon.forwardOffset = 50.0f;
-	horizon.height = 60.0f;
+	horizon.height = 30.0f;
 	horizon.damage = 8;
 	RegisterAttack("HorizonAttack", horizon);
 
 	AttackParam overhand;
 	overhand.radius = 60.0f;
 	overhand.forwardOffset = 70.0f;
-	overhand.height = 60.0f;
+	overhand.height = 40.0f;
 	overhand.damage = 15;
 	RegisterAttack("OverhandAttack", overhand);
 
 	AttackParam jump;
 	jump.radius = 100.0f;
 	jump.forwardOffset = 40.0f;
-	jump.height = 30.0f;
+	jump.height = 20.0f;
 	jump.damage = 20;
 	RegisterAttack("JumpAttack", jump);
 }

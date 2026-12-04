@@ -73,9 +73,9 @@ void SwordsMan::InitCollider(void)
 	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::ENEMY,ColliderLayer::STAGE });
 	collider.isActive = true;
 	collider.isTrigger = false;
-	collider.capsule.radius = 10.0f;
-	collider.capsule.localTop = VGet(0.0f, 10.0f, 0.0f);
-	collider.capsule.localDown = VGet(0.0f, -10.0f, 0.0f);
+	collider.capsule.radius = 20.0f;
+	collider.capsule.localTop = VGet(0.0f, 70.0f, 0.0f);
+	collider.capsule.localDown = VGet(0.0f, 20.0f, 0.0f);
 	collider.isDebug = true;
 	collider.debugColor = GetColor(0, 255, 0);
 	AddCollider(collider);
