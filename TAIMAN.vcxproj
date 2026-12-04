@@ -147,6 +147,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossAttackState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\TestBoss\TestBoss.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyBreakHitState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyParriedState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\SwordsMan_Rush.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyChaseState.cpp" />
@@ -226,6 +227,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossAttackState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\TestBoss\TestBoss.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyBreakHitState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyParriedState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\SwordsMan_Rush.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyIdleState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyChaseState.h" />

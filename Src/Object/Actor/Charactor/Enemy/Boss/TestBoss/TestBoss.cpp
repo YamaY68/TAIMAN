@@ -5,6 +5,7 @@
 #include"../../CommonState/EnemyHitState.h"
 #include"../../CommonState/EnemyBreakState.h"
 #include"../../CommonState/EnemyBreakHitState.h"
+#include"../../CommonState/EnemyParriedState.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../../Utility/AsoUtility.h"
@@ -100,7 +101,9 @@ void TestBoss::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::IDLE, 30, ANIM_PATH + "Orc Idle.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::WALK, 30, ANIM_PATH + "Walking.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HIT, 45, ANIM_PATH + "LightHit.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::BREAK, 45, ANIM_PATH + "HeavyHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BREAK, 45, ANIM_PATH + "HeavyHit_3.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::STUN, 30, ANIM_PATH + "Stun.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::PARRIED, 45, ANIM_PATH + "HeavyHit.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::BREAK_HIT, 45, ANIM_PATH + "HeavyHit_2.mv1");
 
 	animationController_->Add((int)BOSS_ANIM::THRUST, 45, ANIM_PATH + "Thrust.mv1");
@@ -160,4 +163,5 @@ void TestBoss::CreateState(void)
 	RegisterState<EnemyHitState>();
 	RegisterState<EnemyBreakState>();
 	RegisterState<EnemyBreakHitState>();
+	RegisterState<EnemyParriedState>();
 }

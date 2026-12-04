@@ -9,6 +9,7 @@
 #include"CommonState/EnemyHitState.h"
 #include"CommonState/EnemyBreakState.h"
 #include"CommonState/EnemyBreakHitState.h"
+#include"CommonState/EnemyParriedState.h"
 
 EnemyBase::EnemyBase(void)
 {
@@ -74,10 +75,21 @@ void EnemyBase::ReturnToIdle(void)
 
 void EnemyBase::OnAttackParried(void)
 {
-	// パリィ成功は契機：窓を開いて削る
-	if (param_.maxPosture <= 0.0f || IsInBreakSequence()) return;
-	OpenPostureWindow();
-	DamagePosture(param_.parryPostureDamage);
+	if (IsInBreakSequence()) return;
+
+	// パリィ成功は契機：窓を開いて削る（体幹のある敵のみ）
+	if (param_.maxPosture > 0.0f)
+	{
+		OpenPostureWindow();
+		if (DamagePosture(param_.parryPostureDamage)) return;	// ブレイク優先
+	}
+
+	// パリィされ演出（アニメとステートを登録している敵のみ）
+	if (animationController_ && animationController_->Has((int)ANIMATION_TYPE::PARRIED)
+		&& GetState<EnemyParriedState>())
+	{
+		ChangeState<EnemyParriedState>();
+	}
 }
 
 bool EnemyBase::ApplyPosture(const DamageInfo& info)
