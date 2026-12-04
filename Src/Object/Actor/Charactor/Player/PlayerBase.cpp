@@ -4,6 +4,7 @@
 #include"../../../../Manager/Event/Events.h"
 #include"../../../Common/AnimationController.h"
 #include"../Enemy/EnemyBase.h"
+#include"State/EvadeState.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -150,7 +151,7 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	{
 		return DamageResult::PARRIED;
 	} 
-	// ジャスト回避（回避の中のタイミングが良い区間）→ バレットタイム
+	// ジャスト回避（回避アニメのNotify区間）→ バレットタイム
 	if (IsInNotify("JustEvade"))
 	{
 		BulletTimeEvent ev;
@@ -159,8 +160,8 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 		EventManager::GetInstance().Publish(ev);
 		return DamageResult::IGNORED;
 	}
-	// 回避中は無敵（バックステップ・前転）
-	if (IsInNotify("Evade") || IsInNotify("Dive"))
+	// 回避中は全区間無敵（バックステップ・前転）
+	if (GetCurrentState() == GetState<EvadeState>())
 	{
 		return DamageResult::IGNORED;
 	}
