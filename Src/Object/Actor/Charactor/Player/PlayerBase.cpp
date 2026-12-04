@@ -227,8 +227,8 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 	{
 		// ジャスト回避成立 → バレットタイム
 		BulletTimeEvent ev;
-		ev.duration_ = 60.0f;	// フレーム
-		ev.timeScale_ = 0.3f;
+		ev.duration_ = 120.0f;	// フレーム
+		ev.timeScale_ = 0.2f;
 		EventManager::GetInstance().Publish(ev);
 		justEvadeDebugTimer_ = 60;
 		return CounterResult::JUST_EVADE;

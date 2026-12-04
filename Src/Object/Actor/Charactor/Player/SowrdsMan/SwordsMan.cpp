@@ -157,7 +157,7 @@ void SwordsMan::InitAnimation(void)
 	finish.radius = 80.0f;
 	finish.forwardOffset = 50.0f;
 	finish.height = 50.0f;
-	finish.damage = 10;
+	finish.damage = 50;
 	finish.opensPostureWindow = true;	// 通常コンボのフィニッシュは体幹の窓を開く
 	RegisterAttack("FinishAttack", finish);
 

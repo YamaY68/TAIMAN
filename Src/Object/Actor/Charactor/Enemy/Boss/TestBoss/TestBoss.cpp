@@ -132,7 +132,7 @@ void TestBoss::InitAnimation(void)
 	thrust.radius = 50.0f;
 	thrust.forwardOffset = 60.0f;
 	thrust.height = 40.0f;
-	thrust.damage = 10;
+	thrust.damage = 5;
 	RegisterAttack("Thrust", thrust);
 
 	AttackParam horizon;
@@ -153,7 +153,7 @@ void TestBoss::InitAnimation(void)
 	jump.radius = 100.0f;
 	jump.forwardOffset = 40.0f;
 	jump.height = 20.0f;
-	jump.damage = 20;
+	jump.damage = 15;
 	RegisterAttack("JumpAttack", jump);
 }
 
