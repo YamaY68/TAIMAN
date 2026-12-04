@@ -20,7 +20,6 @@ PlayerBase::~PlayerBase(void)
 
 void PlayerBase::SubInit(void)
 {
-	attackSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
 }
 
 void PlayerBase::SubUpdate(void)

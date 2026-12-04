@@ -35,6 +35,8 @@ void SwordsMan::SubLoad(void)
 void SwordsMan::SubInit(void)
 {
 	PlayerBase::SubInit();
+	attackSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
+
 	InitAnimation();
 	kind_ = ENTITY_KIND::PLAYER;
 	bodyType_ = BodyType::DYNAMIC;
