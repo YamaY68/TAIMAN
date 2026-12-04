@@ -4,7 +4,7 @@
       "name": "Sprinting Forward Roll",
       "duration": 1.1667,
       "notifies": [
-        { "name": "JustEvade", "arg": "", "type": "range", "start": 0.1440, "end": 0.5930, "startRate": 0.1234, "endRate": 0.5083 }
+        { "name": "JustEvade", "arg": "", "type": "range", "start": 0.1380, "end": 0.6930, "startRate": 0.1183, "endRate": 0.5940 }
       ]
     }
   ]

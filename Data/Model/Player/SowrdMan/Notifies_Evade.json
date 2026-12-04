@@ -4,7 +4,7 @@
       "name": "Evade",
       "duration": 0.9667,
       "notifies": [
-        { "name": "JustEvade", "arg": "", "type": "range", "start": 0.1590, "end": 0.4380, "startRate": 0.1645, "endRate": 0.4531 }
+        { "name": "JustEvade", "arg": "", "type": "range", "start": 0.1040, "end": 0.5340, "startRate": 0.1076, "endRate": 0.5524 }
       ]
     }
   ]
