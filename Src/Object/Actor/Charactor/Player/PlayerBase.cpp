@@ -20,7 +20,7 @@ PlayerBase::~PlayerBase(void)
 
 void PlayerBase::SubInit(void)
 {
-	attackHitSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
+	attackSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
 }
 
 void PlayerBase::SubUpdate(void)
@@ -130,17 +130,17 @@ void PlayerBase::SubRelease(void)
 	followCamera_.reset();
 	lockOnCamera_.reset();
 
-	if (attackHitSe_ != -1)
+	if (attackSe_ != -1)
 	{
-		DeleteSoundMem(attackHitSe_);
-		attackHitSe_ = -1;
+		DeleteSoundMem(attackSe_);
+		attackSe_ = -1;
 	}
 }
 
-void PlayerBase::OnAttackHit(void)
+void PlayerBase::OnAttackSpawned(const AttackParam& param)
 {
-	if (attackHitSe_ == -1) return;
-	PlaySoundMem(attackHitSe_, DX_PLAYTYPE_BACK);
+	if (attackSe_ == -1) return;
+	PlaySoundMem(attackSe_, DX_PLAYTYPE_BACK);
 }
 
 void PlayerBase::SetNextComboChoices(ATTACK_TYPE lightType, ATTACK_TYPE heavyType)

@@ -33,6 +33,7 @@ void CharactorBase::SpawnAttackFromNotify(const AnimNotify& n)
 	p.animType = animationController_->GetPlayType();
 	OnBeforeSpawnAttack(p, n);
 	SpawnAttack(p, GetAttackLayer());
+	OnAttackSpawned(p);
 }
 
 AttackParam CharactorBase::GetAttackParam(const std::string& name) const

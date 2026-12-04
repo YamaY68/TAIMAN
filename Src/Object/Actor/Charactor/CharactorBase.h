@@ -33,6 +33,8 @@ public:
 	virtual void OnAttackParried(void) {}
 	//自分の攻撃がダメージを与えたとき（ヒットSE・ヒットストップ等の受け皿）
 	virtual void OnAttackHit(void) {}
+	//Attack Notifyで攻撃判定を出した直後（攻撃SE等の受け皿）
+	virtual void OnAttackSpawned(const AttackParam& param) {}
 	//カウンターセンサーの成立種別
 	enum class CounterResult { NONE, JUST_EVADE, PARRY };
 	//カウンターセンサーに攻撃が触れたとき。成立した種類を返す
