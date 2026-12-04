@@ -260,7 +260,7 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	if (IsInNotify("Guard"))
 	{
 		DamageInfo guarded = info;
-		guarded.damage /= 2;
+		guarded.damage = 0;;
 		lastDamage_ = guarded.damage;
 		hitDebugTimer_ = 60;
 		DamageResult result = CharactorBase::TakeDamage(guarded);

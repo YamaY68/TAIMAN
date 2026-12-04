@@ -42,7 +42,7 @@ void TestBoss::SubInit(void)
 	kind_ = ENTITY_KIND::ENEMY;
 	bodyType_ = BodyType::DYNAMIC;
 	canLockOn_ = true;
-	InitHp(1000);
+	InitHp(500);
 
 	// ===== 調整用パラメータ =====
 	param_.searchRange = 3000.0f;
