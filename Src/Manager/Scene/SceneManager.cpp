@@ -69,7 +69,11 @@ void SceneManager::Init(void)
 	desc.screenHeight = Application::SCREEN_HEIGHT;
 	desc.shaderDir = "Data/Shader/";
 	renderer_.Init(desc);
-	renderer_.Light().direction = { 0.0f, -1.0f, 1.0f };	// Init3D の ChangeLightTypeDir と同じ向き
+
+	// ライト（明るさの調整はここで）
+	renderer_.Light().direction = { 0.5f, -1.0f, 0.5f };	// 斜め上からの光
+	renderer_.Light().color = { 1.1f, 1.1f, 1.1f };			// 太陽の光の強さ
+	renderer_.Light().ambient = { 0.45f, 0.45f, 0.45f };	// 環境光（光が当たらない面の明るさ）
 	renderer_.Shadow().size = 3000.0f;						// 仮（段階5でプレイヤーの足元に合わせて調整）
 
 	// マテリアル（全種類をここで作る）
@@ -182,6 +186,23 @@ void SceneManager::Draw(void)
 	{
 		UpdateEffekseer3D();
 	}
+
+#ifdef _DEBUG
+	// F1：ShaderKit の確認用の表示を切り替える（通常 → 色 → 法線 → 影 → 通常）
+	{
+		static bool prev = false;
+		const bool now = CheckHitKey(KEY_INPUT_F1) != 0;
+		if (now && !prev)
+		{
+			using DV = sk::DebugView;
+			static const DV ORDER[] = { DV::None, DV::Albedo, DV::Normal, DV::ShadowMap };
+			static int idx = 0;
+			idx = (idx + 1) % (int)std::size(ORDER);
+			renderer_.SetDebugView(ORDER[idx]);
+		}
+		prev = now;
+	}
+#endif
 
 	if (Loading::GetInstance()->IsLoading()) {
 		Loading::GetInstance()->Draw();
