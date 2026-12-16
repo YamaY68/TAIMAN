@@ -120,6 +120,14 @@ void SceneGame::SubDraw3D(void)
 	actorManager_->Draw3D();
 }
 
+bool SceneGame::SubGetShadowCenter(VECTOR& center)
+{
+	ActorBase* player = actorManager_->FindActorByKind(ENTITY_KIND::PLAYER);
+	if (!player) return false;
+	center = player->GetTransform().pos;
+	return true;
+}
+
 #ifdef _DEBUG
 void SceneGame::SubDrawDebug3D(void)
 {

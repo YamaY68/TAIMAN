@@ -26,6 +26,7 @@ public:
 	void SubUpdate(void)override;
 	bool SubPrepare3D(VECTOR& camPos)override;
 	void SubDraw3D(void)override;
+	bool SubGetShadowCenter(VECTOR& center)override;
 #ifdef _DEBUG
 	void SubDrawDebug3D(void)override;
 #endif

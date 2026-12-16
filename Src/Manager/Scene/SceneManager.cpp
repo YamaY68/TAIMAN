@@ -74,7 +74,8 @@ void SceneManager::Init(void)
 	renderer_.Light().direction = { 0.5f, -1.0f, 0.5f };	// 斜め上からの光
 	renderer_.Light().color = { 1.1f, 1.1f, 1.1f };			// 太陽の光の強さ
 	renderer_.Light().ambient = { 0.45f, 0.45f, 0.45f };	// 環境光（光が当たらない面の明るさ）
-	renderer_.Shadow().size = 3000.0f;						// 仮（段階5でプレイヤーの足元に合わせて調整）
+	renderer_.Shadow().size = 1200.0f;		// 影を作る範囲の広さ（中心は毎フレームプレイヤーに合わせる。小さいほどくっきり）
+	renderer_.Shadow().bias = 0.0005f;		// 手前にずらす量（範囲×2 の割合。大きいと足元の影が消える）
 
 	// マテリアル（全種類をここで作る）
 	MaterialManager::CreateInstance(renderer_);
@@ -217,6 +218,13 @@ void SceneManager::Draw(void)
 	}
 
 	if (has3D) {
+		// 影の範囲の中心を、追う物（プレイヤー）に合わせる
+		for (auto& scene : scenes_) {
+			VECTOR center;
+			if (scene->GetShadowCenter(center)) {
+				renderer_.Shadow().center = { center.x, center.y, center.z };
+			}
+		}
 		renderer_.BeginFrame({ camPos.x, camPos.y, camPos.z });
 		for (auto& scene : scenes_) {
 			scene->Draw3D();

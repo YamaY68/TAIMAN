@@ -29,6 +29,8 @@ public:
 #endif
 	// UIの描画（3Dの後に描く）
 	void DrawUI(void);
+	// 影の範囲の中心（3Dのあるシーンで、追う物がいるとき true）
+	bool GetShadowCenter(VECTOR& center) { return SubGetShadowCenter(center); }
 	// 解放処理
 	void Release(void);
 
@@ -52,6 +54,8 @@ protected:
 	virtual bool SubPrepare3D(VECTOR& camPos) { return false; }
 	//3Dの描画処理
 	virtual void SubDraw3D(void) {}
+	//影の範囲の中心
+	virtual bool SubGetShadowCenter(VECTOR& center) { return false; }
 #ifdef _DEBUG
 	//デバッグ用の3D表示
 	virtual void SubDrawDebug3D(void) {}
