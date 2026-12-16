@@ -116,6 +116,8 @@ public:
 	//IDからアクターを取得
 	ActorBase* GetActorById(EntityID id) { return world_ ? world_->GetActor(id) : nullptr; }
 protected:
+	// 描くときのマテリアル（プレイヤーは少し明るくする）
+	MATERIAL GetMaterialType(void) const override { return MATERIAL::PLAYER; }
 	virtual void ReturnToIdle(void) {};
 	virtual void CreateAttack(void) {};
 	void IntendInputMoveDir(void);

@@ -24,6 +24,7 @@ namespace
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, true  },	// STANDARD
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false },	// STAGE
 		{ "StdModelVS", "UnlitPS.cso",   sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false },	// SKYDOME
+		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true  },	// PLAYERÅiñæÇÈÇ≥ÇÕÇ±Ç±ÇÃ 1.4 Ç≈í≤êÆÅj
 	};
 }
 
