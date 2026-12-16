@@ -363,3 +363,6 @@ MigrationBackup/
 FodyWeavers.xsd
 
 Log.txt
+# ShaderKit のライブラリは追跡する（[Dd]ebug/ [Rr]elease/ の例外）
+!ShaderKit/lib/Debug/
+!ShaderKit/lib/Release/
