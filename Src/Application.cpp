@@ -59,8 +59,8 @@ void Application::Init(void)
     ChangeWindowMode(TRUE);
     SetGraphMode(SCREEN_WIDTH, SCREEN_HEIGHT, 32);
 
-    // ★ 安定して動作する Direct3D 9Ex を明示
-    SetUseDirect3DVersion(DX_DIRECT3D_9EX);
+    // ShaderKit（ディファード描画）は Direct3D 11 が前提
+    SetUseDirect3DVersion(DX_DIRECT3D_11);
 
     // 安定化フラグ
     SetWaitVSyncFlag(FALSE);

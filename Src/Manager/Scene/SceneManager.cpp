@@ -5,6 +5,7 @@
 #include"../Resource/ResourceManager.h"
 #include"../Input/KeyManager.h"
 #include"../Event/EventManager.h"
+#include"../Material/MaterialManager.h"
 
 #include"../../Scene/SceneBase.h"
 #include<iterator>
@@ -62,13 +63,35 @@ void SceneManager::Init(void)
 	//３Dの設定
 	Init3D();
 
+	// ShaderKit の初期化（DxLib_Init の後）
+	sk::RendererDesc desc;
+	desc.screenWidth = Application::SCREEN_WIDTH;
+	desc.screenHeight = Application::SCREEN_HEIGHT;
+	desc.shaderDir = "Data/Shader/";
+	renderer_.Init(desc);
+	renderer_.Light().direction = { 0.0f, -1.0f, 1.0f };	// Init3D の ChangeLightTypeDir と同じ向き
+	renderer_.Shadow().size = 3000.0f;						// 仮（段階5でプレイヤーの足元に合わせて調整）
+
+	// マテリアル（全種類をここで作る）
+	MaterialManager::CreateInstance(renderer_);
+
+	// 半透明の直後に呼ぶ（ShaderKit を通さない3D：Effekseer、デバッグ用の3D表示）
+	renderer_.SetAfterTransparent([this]()
+		{
+			DrawEffekseer3D();
+#ifdef _DEBUG
+			for (auto& scene : scenes_) {
+				scene->DrawDebug3D();
+			}
+#endif
+		});
+
 	//デルタタイム
 	preTime_ = std::chrono::system_clock::now();
 
 	//シーンの初期化
 	ChangeScene(SCENE_ID::TITLE);
 
-	mainScreen_ = MakeScreen(Application::SCREEN_WIDTH, Application::SCREEN_HEIGHT, true);
 }
 
 // ChangeScene は即座に実体化せず「予約」だけにする
@@ -149,10 +172,8 @@ void SceneManager::Update(void)
 
 void SceneManager::Draw(void)
 {
-	//描画先の指定
-	SetDrawScreen(mainScreen_);
-
-	//画面を初期化
+	// 描き先をバックバッファにして消す（EndFrame がバックバッファに直接書くので、別スクリーンは使わない）
+	SetDrawScreen(DX_SCREEN_BACK);
 	ClearDrawScreen();
 
 	//エフェクシアの更新
@@ -164,40 +185,29 @@ void SceneManager::Draw(void)
 
 	if (Loading::GetInstance()->IsLoading()) {
 		Loading::GetInstance()->Draw();
+		return;
 	}
-	else{
-		// 3Dの準備（カメラ反映）。3Dのあるシーンが無ければ3Dの処理は飛ばす
-		VECTOR camPos = { 0.0f, 0.0f, 0.0f };
-		bool has3D = false;
-		for (auto& scene : scenes_) {
-			if (scene->Prepare3D(camPos)) has3D = true;
-		}
 
-		if (has3D) {
-			// 3D（段階4：BeginFrame～EndFrame に置き換わる）
-			for (auto& scene : scenes_) {
-				scene->Draw3D();
-			}
-			// ShaderKit を通さない3D（段階4：EndFrame に登録する関数に移る）
-			DrawEffekseer3D();
-#ifdef _DEBUG
-			for (auto& scene : scenes_) {
-				scene->DrawDebug3D();
-			}
-#endif
-		}
-
-		// UI（3Dの後）
-		for (auto& scene : scenes_) {
-			scene->DrawUI();
-		}
+	// 3Dの準備（カメラ反映）。3Dのあるシーンが無ければ ShaderKit は使わない
+	VECTOR camPos = { 0.0f, 0.0f, 0.0f };
+	bool has3D = false;
+	for (auto& scene : scenes_) {
+		if (scene->Prepare3D(camPos)) has3D = true;
 	}
-	//UI
-	//UIManager::GetInstance().Draw();
-	
-	SetDrawScreen(DX_SCREEN_BACK);
-	ClearDrawScreen();
-	DrawRotaGraph(Application::SCREEN_WIDTH / 2, Application::SCREEN_HEIGHT / 2, 1, 0, mainScreen_, true);
+
+	if (has3D) {
+		renderer_.BeginFrame({ camPos.x, camPos.y, camPos.z });
+		for (auto& scene : scenes_) {
+			scene->Draw3D();
+		}
+		// 影・ライティング・半透明・登録した関数（Effekseer等）・ブルーム・ポストエフェクトまで描いてバックバッファへ
+		renderer_.EndFrame();
+	}
+
+	// UI（EndFrame の後）
+	for (auto& scene : scenes_) {
+		scene->DrawUI();
+	}
 }
 
 void SceneManager::Destroy(void)
@@ -206,7 +216,10 @@ void SceneManager::Destroy(void)
 	for (auto& scene : scenes_) { scene->Release(); }
 	scenes_.clear();
 
-	DeleteGraph(mainScreen_);
+	// マテリアル → ShaderKit の順に終わる（DxLib_End より前）
+	MaterialManager::DeleteInstance();
+	renderer_.SetAfterTransparent(nullptr);
+	renderer_.Shutdown();
 
 	//ロード画面の削除
 	Loading::GetInstance()->Release();

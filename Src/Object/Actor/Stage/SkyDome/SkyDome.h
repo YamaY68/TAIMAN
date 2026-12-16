@@ -12,5 +12,7 @@ public:
     void SubUpdate(void) override;
     void SubDraw(void) override;
     void SubRelease(void) override;
+protected:
+    MATERIAL GetMaterialType(void) const override { return MATERIAL::SKYDOME; }
 };
 

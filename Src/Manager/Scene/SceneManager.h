@@ -10,6 +10,7 @@
 #include"../../Scene/SceneID.h"
 
 #include"../../Object/Actor/Camera/CameraManager.h"
+#include<ShaderKit/ShaderKit.h>
 
 class SceneBase;
 class Fader;
@@ -77,6 +78,9 @@ public:
 	void SetGameResult(GameResult result) { gameResult_ = result; }
 	GameResult GetGameResult(void)const { return gameResult_; }
 
+	// ShaderKit の描画の窓口（アクターの Submit などで使う）
+	sk::Renderer& GetRenderer(void) { return renderer_; }
+
 private:
 	// 静的インスタンス
 	static SceneManager* instance_;
@@ -106,7 +110,8 @@ private:
 	std::chrono::system_clock::time_point preTime_;
 	float deltaTime_ = 0.0f;
 
-	int mainScreen_ = -1;
+	// ShaderKit（ゲーム全体で1つ）
+	sk::Renderer renderer_;
 
 	// デルタタイムをリセットする
 	void ResetDeltaTime(void);

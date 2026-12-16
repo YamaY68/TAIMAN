@@ -13,5 +13,7 @@ public :
     void SubDraw(void)override;
     void SubRelease(void)override;
     void InitCollider(void)override;
+protected:
+    MATERIAL GetMaterialType(void) const override { return MATERIAL::STAGE; }
 };
 

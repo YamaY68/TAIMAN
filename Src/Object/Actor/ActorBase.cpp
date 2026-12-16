@@ -4,6 +4,7 @@
 #include "../Manager/ActorManager/ActorManager.h"
 #include"Collider/Collider.h"
 #include"AttackObject/AttackObject.h"
+#include"../../Manager/Scene/SceneManager.h"
 ActorBase::ActorBase(void)
 {
 }
@@ -24,6 +25,7 @@ void ActorBase::Load(void)
 //初期化
 void ActorBase::Init(void)
 {
+	material_ = &MaterialManager::GetInstance().Get(GetMaterialType());
 	SubInit();
 	InitCollider();
 	InitAnimation();
@@ -41,10 +43,11 @@ void ActorBase::Update(float timeScale)
 	}
 	transform_.Update();
 }
-//3Dの描画
+//3Dの描画（ShaderKit に登録するだけ。実際に描くのは EndFrame）
 void ActorBase::Draw3D(void)
 {
-	MV1DrawModel(transform_.modelId);
+	if (transform_.modelId == -1 || material_ == nullptr) return;	// モデルの無い物（攻撃判定など）
+	SceneManager::GetInstance().GetRenderer().Submit(transform_.modelId, *material_);
 }
 #ifdef _DEBUG
 //デバッグ用の3D表示（isDebugが立っているコライダーだけ）

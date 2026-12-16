@@ -13,6 +13,7 @@
 #include"AttackObject/AttackParam.h"
 #include"IActorWorld.h"
 #include"Common/AnimNotify.h"
+#include"../../Manager/Material/MaterialManager.h"
 
 using EntityID = uint32_t;
 class AnimationController;
@@ -131,6 +132,11 @@ protected:
 	virtual void OnHit(const HitContext& context) {};
 	// アニメーションのルートモーション移動量を座標に反映
 	void ApplyRootMotion(void);
+
+	// 使うマテリアルの種類（特別な物は派生で上書き）
+	virtual MATERIAL GetMaterialType(void) const { return MATERIAL::STANDARD; }
+	// MaterialManager から受け取ったマテリアル（作らない・消さない）
+	const sk::Material* material_ = nullptr;
 
 	BodyType bodyType_ = BodyType::STATIC;
 	Movement movement_;
