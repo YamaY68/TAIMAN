@@ -18,7 +18,12 @@ public:
     void SubDraw(void)override;
     //解放
     void SubRelease(void)override;
+
+    //ブレイク攻撃の固定ダメージ
+    static constexpr int BREAK_ATTACK_DAMAGE = 50;
 private:
+    //Notifyから攻撃を生成する直前（ラッシュ・ブレイク攻撃でパラメータを上書き）
+    void OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n) override;
     void InitCollider(void)override;
     void LoadAnimation(void)override;
     void InitAnimation(void)override;

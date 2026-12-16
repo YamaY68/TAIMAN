@@ -4,7 +4,7 @@
       "name": "Parry",
       "duration": 0.4855,
       "notifies": [
-        { "name": "Parry", "arg": "", "type": "range", "start": 0.0800, "end": 0.2670, "startRate": 0.1648, "endRate": 0.5499 }
+        { "name": "Parry", "arg": "", "type": "range", "start": 0.0460, "end": 0.2440, "startRate": 0.0947, "endRate": 0.5026 }
       ]
     }
   ]

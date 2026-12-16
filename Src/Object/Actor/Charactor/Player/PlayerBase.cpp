@@ -3,6 +3,11 @@
 #include"../../../../Manager/Event/EventManager.h"
 #include"../../../../Manager/Event/Events.h"
 #include"../../../Common/AnimationController.h"
+#include"../Enemy/EnemyBase.h"
+#include"State/EvadeState.h"
+#include"State/HitState.h"
+#include"State/DeathState.h"
+#include"../../../../Application.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -15,12 +20,24 @@ PlayerBase::~PlayerBase(void)
 
 void PlayerBase::SubInit(void)
 {
-
 }
 
 void PlayerBase::SubUpdate(void)
 {
 	IntendInputMoveDir();
+
+	if (postHitInvincibleTimer_ > 0) postHitInvincibleTimer_--;
+
+	// カウンターセンサー：JustEvade/Parry区間のみ有効。区間に応じて半径・色を切り替え
+	if (counterSensorIndex_ >= 0)
+	{
+		Collider& s = colliders_[counterSensorIndex_];
+		const bool just = IsInNotify("JustEvade");
+		const bool parry = IsInNotify("Parry");
+		s.isActive = just || parry;
+		s.sphere.radius = parry ? PARRY_SENSOR_RADIUS : JUST_EVADE_SENSOR_RADIUS;
+		s.debugColor = parry ? GetColor(255, 220, 0) : GetColor(0, 200, 255);
+	}
 
 	auto* curState = GetCurrentState();
 	if (curState)
@@ -45,19 +62,55 @@ void PlayerBase::SubUpdate(void)
 	// カメラマネージャーが存在しない場合は早期終了
 	if (!cameraManager_) return;
 
-	if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LOCKON).down)
+	// 死亡中はロックオン切り替え不可
+	if (!IsHpZero() && KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LOCKON).down)
 	{
 		LockonToggleEvent ev;
 		ev.playerPos_ = transform_.pos;
 		EventManager::GetInstance().Publish(ev);
 	}
-	DamageInfo a;
-	TakeDamage(a);
 }
 
 void PlayerBase::SubDraw(void)
 {
+	// HPバー（左上・仮UI）
+	{
+		constexpr int X = 20, Y = 20, W = 300, H = 14;
+		const float rate = GetMaxHp() > 0 ? (float)GetHp() / GetMaxHp() : 0.0f;
+		DrawBox(X - 2, Y - 2, X + W + 2, Y + H + 2, GetColor(20, 20, 20), true);
+		DrawBox(X, Y, X + (int)(W * rate), Y + H, GetColor(60, 200, 80), true);
+	}
+
+#ifdef _DEBUG
 	DrawFormatString(0, 40, 0xffffff, "ComboBuffer: %.0f", comboBufferTimer_);
+
+	DrawNotifyDebug(0, 120);
+
+	const bool inJust = IsInNotify("JustEvade");
+	DrawFormatString(0, 140, inJust ? GetColor(255, 60, 60) : 0xffffff,
+		"JustEvade: %s", inJust ? "IN" : "OUT");
+
+	if (justEvadeDebugTimer_ > 0)
+	{
+		DrawString(0, 160, "JUST EVADE!", GetColor(255, 220, 0));
+		justEvadeDebugTimer_--;
+	}
+	if (parryDebugTimer_ > 0)
+	{
+		DrawString(120, 160, "PARRY!", GetColor(255, 220, 0));
+		parryDebugTimer_--;
+	}
+
+	const char* scale = IsIgnoreTimeScale() ? "Ignore(Rush)" : (IsBulletTime() ? "BulletTime" : "Normal");
+	DrawFormatString(0, 180, 0xffffff, "TimeScale: %s", scale);
+
+	DrawFormatString(0, 200, 0xffffff, "Player HP: %d", GetHp());
+	if (hitDebugTimer_ > 0)
+	{
+		DrawFormatString(0, 220, GetColor(255, 60, 60), "HIT -%d", lastDamage_);
+		hitDebugTimer_--;
+	}
+#endif
 }
 
 void PlayerBase::SubRelease(void)
@@ -75,6 +128,34 @@ void PlayerBase::SubRelease(void)
 	}
 	followCamera_.reset();
 	lockOnCamera_.reset();
+
+	ReleaseSe(attackSe_);
+	ReleaseSe(parrySe_);
+	ReleaseSe(justEvadeSe_);
+}
+
+void PlayerBase::OnAttackSpawned(const AttackParam& param)
+{
+	PlaySe(attackSe_);
+}
+
+void PlayerBase::OnParrySucceeded(void)
+{
+	parryDebugTimer_ = 60;
+	PlaySe(parrySe_);
+}
+
+void PlayerBase::PlaySe(int handle)
+{
+	if (handle == -1) return;
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK);
+}
+
+void PlayerBase::ReleaseSe(int& handle)
+{
+	if (handle == -1) return;
+	DeleteSoundMem(handle);
+	handle = -1;
 }
 
 void PlayerBase::SetNextComboChoices(ATTACK_TYPE lightType, ATTACK_TYPE heavyType)
@@ -97,17 +178,29 @@ void PlayerBase::ClearCombo(void)
 
 void PlayerBase::SetAttackType(bool isLight)
 {
+	postHitInvincibleTimer_ = 0;	// 攻撃したら被弾後の無敵は打ち切り
 	isLightAttack_ = isLight;
 }
 
-VECTOR PlayerBase::CalculateCameraRelativeMoveDir(void) const
+VECTOR PlayerBase::GetMoveInput(void)
 {
 	auto& key = KEY::GetInstance();
+	const Vector2F stick = key.GetStickAnalog(false);
+	if (stick.x != 0.0f || stick.y != 0.0f)
+	{
+		return VGet(stick.x, 0.0f, stick.y);
+	}
 	VECTOR inputDir = { 0.0f, 0.0f, 0.0f };
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_FRONT).now) inputDir.z += 1.0f;
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_BACK).now)  inputDir.z -= 1.0f;
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_RIGHT).now) inputDir.x += 1.0f;
 	if (key.GetInfo(KEY::KEY_TYPE::MOVE_LEFT).now)  inputDir.x -= 1.0f;
+	return inputDir;
+}
+
+VECTOR PlayerBase::CalculateCameraRelativeMoveDir(void) const
+{
+	VECTOR inputDir = GetMoveInput();
 
 	if (VSquareSize(inputDir) <= 0.0001f)
 	{
@@ -145,32 +238,100 @@ void PlayerBase::RotateTowardsIntendInput(void)
 	}
 }
 
+void PlayerBase::AddCounterSensor(float height)
+{
+	Collider c;
+	c.shape = CollisionShape::SPHERE;
+	c.layer = ColliderLayer::COUNTER;
+	c.mask = ColliderFilter::MakeMask({ ColliderLayer::ENEMY_ATTACK });
+	c.isTrigger = true;
+	c.isActive = false;
+	c.sphere.radius = JUST_EVADE_SENSOR_RADIUS;
+	c.offset = VGet(0.0f, height, 0.0f);
+	c.isDebug = true;
+	c.debugColor = GetColor(0, 200, 255);
+	counterSensorIndex_ = (int)colliders_.size();
+	AddCollider(c);
+}
+
+CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
+{
+	// 区間が重なった場合はパリィ優先
+	if (IsInNotify("Parry"))
+	{
+		parryDebugTimer_ = 60;
+		PlaySe(parrySe_);
+		return CounterResult::PARRY;
+	}
+	if (IsInNotify("JustEvade"))
+	{
+		// ジャスト回避成立 → バレットタイム
+		BulletTimeEvent ev;
+		ev.duration_ = 120.0f;	// フレーム
+		ev.timeScale_ = 0.2f;
+		EventManager::GetInstance().Publish(ev);
+		PlaySe(justEvadeSe_);
+		justEvadeDebugTimer_ = 60;
+		return CounterResult::JUST_EVADE;
+	}
+	return CounterResult::NONE;
+}
+
 DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 {
+	// 死亡中はダメージを受けない
+	if (IsHpZero() || GetCurrentState() == GetState<DeathState>())
+	{
+		return DamageResult::IGNORED;
+	}
 	if (IsInNotify("Parry"))
 	{
 		return DamageResult::PARRIED;
 	} 
-	if (IsInNotify("Dive"))
+	// 被弾中・被弾直後は無敵
+	if (GetCurrentState() == GetState<HitState>() || postHitInvincibleTimer_ > 0)
 	{
 		return DamageResult::IGNORED;
 	}
-	if (IsInNotify("Evade"))
+	// 回避中は全区間無敵（バックステップ・前転）
+	if (GetCurrentState() == GetState<EvadeState>())
 	{
-		// ジャスト回避 → バレットタイム（値は仮）
-		BulletTimeEvent ev;
-		ev.duration_ = 60.0f;	// フレーム
-		ev.timeScale_ = 0.3f;
-		EventManager::GetInstance().Publish(ev);
 		return DamageResult::IGNORED;
 	}
 	if (IsInNotify("Guard"))
 	{
 		DamageInfo guarded = info;
-		guarded.damage /= 2;
-		return CharactorBase::TakeDamage(guarded);
+		guarded.damage = 0;;
+		lastDamage_ = guarded.damage;
+		hitDebugTimer_ = 60;
+		DamageResult result = CharactorBase::TakeDamage(guarded);
+		if (result == DamageResult::HIT) ApplyHitReaction(guarded, true);
+		return result;
 	}
-	return CharactorBase::TakeDamage(info);
+	lastDamage_ = info.damage;
+	hitDebugTimer_ = 60;
+	DamageResult result = CharactorBase::TakeDamage(info);
+	if (result == DamageResult::HIT) ApplyHitReaction(info);
+	return result;
+}
+
+void PlayerBase::ApplyHitReaction(const DamageInfo& info, bool isGuardHit)
+{
+	// HP0なら死亡へ（操作不可）
+	if (IsHpZero())
+	{
+		if (GetState<DeathState>()) ChangeState<DeathState>();
+		return;
+	}
+	// 被弾ステート未登録なら怯まない
+	auto* hit = GetState<HitState>();
+	if (!hit) return;
+
+	knockbackDir_ = VGet(info.hitDir.x, 0.0f, info.hitDir.z);
+	if (VSquareSize(knockbackDir_) > 0.0001f) knockbackDir_ = VNorm(knockbackDir_);
+	ClearCombo();
+	hit->SetGuardHit(isGuardHit);
+	ChangeState<HitState>();
 }
 
 void PlayerBase::IntendInputMoveDir(void)
@@ -182,6 +343,11 @@ void PlayerBase::IntendInputMoveDir(void)
 	}
 }
 
-
-
-
+EnemyBase* PlayerBase::FindRushTarget(float range)
+{
+	if (!world_) return nullptr;
+	// ロックオン中の敵を優先したい場合は、ロックオン処理から対象を取る形に変える
+	auto* enemy = dynamic_cast<EnemyBase*>(world_->FindNearestActor(ENTITY_KIND::ENEMY, transform_.pos, range));
+	// 死亡中（HP0）の敵は対象外
+	return (enemy && !enemy->IsHpZero()) ? enemy : nullptr;
+}

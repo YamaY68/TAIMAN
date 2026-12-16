@@ -50,5 +50,12 @@ private:
 	std::unique_ptr<PlayerFollowVirtualCamera>followCamera_;
 
 	std::vector<std::unique_ptr<IEventHandler>>eventHandlers_;
+
+	//決着してリザルト（ポーズ画面）を出したか
+	bool isResultShown_ = false;
+
+	//操作方法の表示（TABで切替。リトライしても状態を保つ）
+	static inline bool isShowControls_ = true;
+	void DrawControls(void);
 };
 

@@ -38,5 +38,7 @@ void Floor::InitCollider(void)
 	collider.isTrigger = false;
 	collider.isActive = true;
 	collider.box.halfSize = VGet(1000.0f, 10.0f, 1000.0f);
+	// “–‚½‚è”»’è‚Ìã–Ê‚ğŒ©‚½–Ú‚Ì’n–Ê‚É‡‚í‚¹‚éiã–Ê = offset.y + halfSize.yj
+	collider.offset = VGet(0.0f, 20.0f, 0.0f);
 	AddCollider(collider);
 }

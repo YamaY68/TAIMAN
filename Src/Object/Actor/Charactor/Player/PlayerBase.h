@@ -3,6 +3,7 @@
 #include"../../Camera/PlayerFollowVirtualCamera.h"
 #include"../../Camera/LockOnVirtualCamera.h"
 class CameraManager;
+class EnemyBase;
 class PlayerBase :
 	public CharactorBase
 {
@@ -32,6 +33,9 @@ public:
 		HEAVY_ATTACK_4,
 
 		FINISH,
+
+		HIT,
+		DEATH,
     };
 
 	enum class ATTACK_TYPE
@@ -89,16 +93,36 @@ public:
 	CameraManager* GetCameraManager(void) { return cameraManager_; }
 	//カメラ向きを反映した入力方向ベクトルを取得
 	VECTOR CalculateCameraRelativeMoveDir(void)const;
+	// 移動入力（左スティック優先、無ければWASD）。カメラ基準変換前のローカル方向
+	static VECTOR GetMoveInput(void);
 	//入力方向へアクターを即座に向ける
 	void RotateTowardsIntendInput(void);
 
 	void SetLockonFlag(bool flag) { isLockon_ = flag; }
 	bool IsLockon(void) { return isLockon_; }
 	DamageResult TakeDamage(const DamageInfo& info)override;
+	//怯み（被弾ステートへの移行）
+	void ApplyHitReaction(const DamageInfo& info, bool isGuardHit = false);
+	//ノックバック方向（被弾時の攻撃の向き）
+	VECTOR GetKnockbackDir(void)const { return knockbackDir_; }
+	//被弾後の無敵を開始（HitState終了時）
+	void StartPostHitInvincible(void) { postHitInvincibleTimer_ = POST_HIT_INVINCIBLE_FRAMES; }
+	//カウンターセンサー（ジャスト回避・パリィ）の判定
+	CounterResult OnCounterSensor(void)override;
+	void OnParrySucceeded(void)override;
+	void OnAttackSpawned(const AttackParam& param)override;
+	//ラッシュ・ブレイク攻撃の対象（range以内で一番近い敵）。いなければnullptr
+	EnemyBase* FindRushTarget(float range);
+	//IDからアクターを取得
+	ActorBase* GetActorById(EntityID id) { return world_ ? world_->GetActor(id) : nullptr; }
 protected:
 	virtual void ReturnToIdle(void) {};
 	virtual void CreateAttack(void) {};
 	void IntendInputMoveDir(void);
+	//カウンターセンサーの追加（InitColliderで呼ぶこと）
+	void AddCounterSensor(float height);
+	static constexpr float JUST_EVADE_SENSOR_RADIUS = 60.0f;
+	static constexpr float PARRY_SENSOR_RADIUS = 50.0f;
 	//自分の攻撃のレイヤー
 	ColliderLayer GetAttackLayer(void)const override { return ColliderLayer::PLAYER_ATTACK; }
 	CameraManager* cameraManager_ = nullptr;
@@ -111,5 +135,19 @@ protected:
 	ATTACK_TYPE nextHeavyAttackType_ = ATTACK_TYPE::NONE;
 	VECTOR intendInputMoveDir_ = { 0.0f, 0.0f, 0.0f };
 	bool isLockon_ = false;
+	int justEvadeDebugTimer_ = 0;	//デバッグ：ジャスト回避成立表示の残りフレーム
+	int hitDebugTimer_ = 0;			//デバッグ：被弾表示の残りフレーム
+	int lastDamage_ = 0;			//デバッグ：最後に受けたダメージ
+	static constexpr int POST_HIT_INVINCIBLE_FRAMES = 15;	//被弾後の無敵フレーム
+	int postHitInvincibleTimer_ = 0;
+	VECTOR knockbackDir_ = { 0.0f, 0.0f, 0.0f };
+	int counterSensorIndex_ = -1;	//カウンターセンサーのコライダー番号
+	// サウンド（仮：後でSoundManagerへ移行）
+	int attackSe_ = -1;
+	int parrySe_ = -1;
+	int justEvadeSe_ = -1;
+	static void PlaySe(int handle);
+	static void ReleaseSe(int& handle);
+	int parryDebugTimer_ = 0;		//デバッグ：パリィ成立表示の残りフレーム
 
 };

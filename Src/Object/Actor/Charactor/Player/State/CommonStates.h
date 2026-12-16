@@ -4,4 +4,6 @@
 #include "GuardState.h"
 #include "EvadeState.h"
 #include "ParryState.h"
+#include "HitState.h"
+#include "DeathState.h"
 #include "ItemState.h"

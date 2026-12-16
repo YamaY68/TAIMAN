@@ -12,6 +12,8 @@ public:
 	virtual void Update(void) = 0;
 	virtual void Exit(void) = 0;
 	virtual bool IsCleared(void) const = 0;
+	//Œˆ’…‚µ‚½‚©iŸ”s‚Ç‚¿‚ç‚Å‚àj
+	virtual bool IsFinished(void) const { return false; }
 	virtual void CreateActor(void) {}
 
 	virtual void SetCameraManager(CameraManager* cameraManager) { cameraManager_ = cameraManager; }

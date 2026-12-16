@@ -46,6 +46,8 @@ void ActorBase::Draw(void)
 {
 	SubDraw();
 	MV1DrawModel(transform_.modelId);
+	// コライダーのデバッグ描画（isDebugが立っているものだけ）
+	for (const auto& c : colliders_) c.DrawDebug();
 }
 //解放
 //解放
@@ -82,6 +84,7 @@ void ActorBase::ApplyRootMotion(void)
 
 	// モデルのローカル空間での移動量
 	VECTOR local = animationController_->ConsumeRootMotionDelta();
+	if (ignoreRootMotionXZ_)return;	// 取り出して捨てる（溜まらないように）
 	if (local.x == 0.0f && local.z == 0.0f)return;
 
 	// Transform::Update と同じ順番（回転→拡大）でワールド空間に変換
@@ -95,6 +98,23 @@ void ActorBase::AddNotifies(int animType, const std::string& jsonPath)
 {
 	std::vector<AnimNotify>list = LoadNotifes(jsonPath);
 	if (!list.empty())notifies_[animType] = std::move(list);
+}
+
+bool ActorBase::GetNotifyRange(const std::string& name, float& startRate, float& endRate) const
+{
+	if (!animationController_)return false;
+	auto it = notifies_.find(animationController_->GetPlayType());
+	if (it == notifies_.end())return false;
+	for (const AnimNotify& n : it->second)
+	{
+		if (n.name == name)
+		{
+			startRate = n.startRate;
+			endRate = n.endRate;
+			return true;
+		}
+	}
+	return false;
 }
 
 bool ActorBase::IsInNotify(const std::string& name) const
@@ -152,4 +172,27 @@ void ActorBase::PostUpdate(void)
 		animationController_->Update(slowTime_);
 		UpdateNotifies();
 	}
+}
+
+void ActorBase::DrawNotifyDebug(int x, int y, unsigned int color) const
+{
+	if (!animationController_) return;
+	const int type = animationController_->GetPlayType();
+	const float rate = animationController_->GetProgressRate();
+
+	std::string active;
+	auto it = notifies_.find(type);
+	if (it != notifies_.end())
+	{
+		for (const AnimNotify& n : it->second)
+		{
+			if (n.startRate <= rate && rate < n.endRate)
+			{
+				if (!active.empty()) active += ", ";
+				active += n.name;
+				if (!n.arg.empty()) active += "(" + n.arg + ")";
+			}
+		}
+	}
+	DrawFormatString(x, y, color, "Anim:%d Rate:%.2f Notify:[%s]", type, rate, active.c_str());
 }

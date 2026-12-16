@@ -15,6 +15,7 @@ enum class ColliderLayer :uint8_t
 	ENEMY_ATTACK,
 	PLAYER,		//プレイヤー本体
 	ENEMY,		//敵本体
+	COUNTER,	//ジャスト回避・パリィ共通センサー
 
 	MAX,
 };
@@ -76,6 +77,7 @@ struct Collider
 	VECTOR GetWorldPos(void)const { return VAdd(*parentPos_, offset); }
 	void DrawDebug(void)const
 	{
+#ifdef _DEBUG
 		if (!isDebug || !isActive)return;
 		VECTOR pos = GetWorldPos();
 		switch (shape)
@@ -99,6 +101,7 @@ struct Collider
 		default:
 			break;
 		}
+#endif
 	}
 
 };

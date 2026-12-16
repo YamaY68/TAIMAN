@@ -1,5 +1,6 @@
 #include "SwordsMan.h"
 #include<memory>
+#include<filesystem>
 #include"../../../../Common/AnimationController.h"
 #include"../../../../../Utility/AsoUtility.h"
 #include"../State/CommonStates.h"
@@ -9,6 +10,7 @@
 #include"../../../../../Manager/Event/Events.h"
 #include"../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../Application.h"
+#include"../../Enemy/EnemyBase.h"
 
 const std::string ANIM_PATH = "Data/Model/Player/SowrdMan/";
 
@@ -32,6 +34,11 @@ void SwordsMan::SubLoad(void)
 
 void SwordsMan::SubInit(void)
 {
+	PlayerBase::SubInit();
+	attackSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
+	parrySe_ = LoadSoundMem((Application::PATH_SOUND + "Parry.mp3").c_str());
+	justEvadeSe_ = LoadSoundMem((Application::PATH_SOUND + "JustEvade.mp3").c_str());
+
 	InitAnimation();
 	kind_ = ENTITY_KIND::PLAYER;
 	bodyType_ = BodyType::DYNAMIC;
@@ -54,13 +61,17 @@ void SwordsMan::SubInit(void)
 
 void SwordsMan::SubDraw(void)
 {
+#ifdef _DEBUG
 	DrawFormatString(0, 10, 0xffffff, "State:%s", GetCurrentState()->GetName());
 	DrawFormatString(0, 20, 0xffffff, "frame:%d", GetCurrentState()->GetStateFrame());
 	DrawFormatString(0, 60, 0xffffff, "pos:[%.2f, %.2f, %.2f]", transform_.pos.x, transform_.pos.y, transform_.pos.z);
+#endif
+	PlayerBase::SubDraw();
 }
 
 void SwordsMan::SubRelease(void)
 {
+	PlayerBase::SubRelease();
 }
 
 void SwordsMan::InitCollider(void)
@@ -71,10 +82,15 @@ void SwordsMan::InitCollider(void)
 	collider.mask = ColliderFilter::MakeMask({ ColliderLayer::ENEMY,ColliderLayer::STAGE });
 	collider.isActive = true;
 	collider.isTrigger = false;
-	collider.capsule.radius = 10.0f;
-	collider.capsule.localTop = VGet(0.0f, 10.0f, 0.0f);
-	collider.capsule.localDown = VGet(0.0f, -10.0f, 0.0f);
+	collider.capsule.radius = 20.0f;
+	collider.capsule.localTop = VGet(0.0f, 70.0f, 0.0f);
+	collider.capsule.localDown = VGet(0.0f, 20.0f, 0.0f);
+	collider.isDebug = true;
+	collider.debugColor = GetColor(0, 255, 0);
 	AddCollider(collider);
+
+	// カウンターセンサー（ジャスト回避・パリィ共通。半径はPlayerBaseの定数で調整）
+	AddCounterSensor(45.0f);
 }
 
 void SwordsMan::LoadAnimation(void)
@@ -86,6 +102,12 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::EVADE, 90, ANIM_PATH + "Evade.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::DIVE, 90, ANIM_PATH + "Dive.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::PARRY, 45, ANIM_PATH + "Parry.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::HIT, 30, ANIM_PATH + "Hit.mv1");
+	// 死亡（ファイル未追加なら登録しない＝即終了扱い）
+	if (std::filesystem::exists(ANIM_PATH + "Death.mv1"))
+	{
+		animationController_->Add((int)ANIMATION_TYPE::DEATH, 30, ANIM_PATH + "Death.mv1");
+	}
 	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 20, ANIM_PATH + "RightWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 20, ANIM_PATH + "LeftWalk.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::LIGHT_ATTACK_1, 70, ANIM_PATH + "LightAttack/LightAttack1.mv1");
@@ -109,6 +131,7 @@ void SwordsMan::LoadAnimation(void)
 	AddNotifies((int)ANIMATION_TYPE::DIVE, ANIM_PATH + "Notifies_Dive.json");
 	AddNotifies((int)ANIMATION_TYPE::EVADE, ANIM_PATH + "Notifies_Evade.json");
 	AddNotifies((int)ANIMATION_TYPE::PARRY, ANIM_PATH + "Notifies_Parry.json");
+	AddNotifies((int)ANIMATION_TYPE::FINISH, ANIM_PATH + "FinishAttack/Notifies_Finish.json");
 }
 
 void SwordsMan::InitAnimation(void)
@@ -127,16 +150,24 @@ void SwordsMan::InitAnimation(void)
 	lightMeleeAttack.radius = 60.0f;
 	lightMeleeAttack.forwardOffset = 40.0f;
 	lightMeleeAttack.height = 50.0f;
-	lightMeleeAttack.damage = 2;
+	lightMeleeAttack.damage = 5;
 
 	AttackParam heavyMeleeAttack;
 	heavyMeleeAttack.radius = 60.0f;
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
-	heavyMeleeAttack.damage = 5;
+	heavyMeleeAttack.damage = 20;
 
 	RegisterAttack("LightAttack", lightMeleeAttack);
 	RegisterAttack("HeavyAttack", heavyMeleeAttack);
+
+	AttackParam finish;
+	finish.radius = 80.0f;
+	finish.forwardOffset = 50.0f;
+	finish.height = 50.0f;
+	finish.damage = 50;
+	finish.opensPostureWindow = true;	// 通常コンボのフィニッシュは体幹の窓を開く
+	RegisterAttack("FinishAttack", finish);
 
 }
 
@@ -147,6 +178,8 @@ void SwordsMan::CreateAttack(void)
 	RegisterState<GuardState>();
 	RegisterState<EvadeState>();
 	RegisterState<ParryState>();
+	RegisterState<HitState>();
+	RegisterState<DeathState>();
 
 	// 攻撃ステート登録
 	RegisterState<SwordsMan_LightAttack1>();
@@ -161,11 +194,27 @@ void SwordsMan::CreateAttack(void)
 
 	RegisterState<SwordsMan_BreakAttack>();
 	RegisterState<SwordsMan_FinishAttack>();
+	RegisterState<SwordsMan_Rush>();
 }
 
 
 void SwordsMan::RequestAttack(void)
 {
+	// バレットタイム中の攻撃 → ラッシュ
+	if (IsBulletTime() && !IsIgnoreTimeScale())
+	{
+		ChangeState<SwordsMan_Rush>();
+		ClearCombo();
+		return;
+	}
+	// 近くにブレイク中の敵 → ブレイク攻撃
+	if (EnemyBase* enemy = FindRushTarget(300.0f); enemy && enemy->IsBreaking())
+	{
+		ChangeState<SwordsMan_BreakAttack>();
+		ClearCombo();
+		return;
+	}
+
 	// コンボ受付切れの場合は初段へ遷移して早期終了
 	if (comboBufferTimer_ <= 0.0f)
 	{
@@ -193,4 +242,24 @@ void SwordsMan::RequestAttack(void)
 	else if (nextHeavyAttackType_ == ATTACK_TYPE::FINISH)         ChangeState<SwordsMan_FinishAttack>();
 
 	ClearCombo();
+}
+
+void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)
+{
+	auto* state = GetCurrentState();
+
+	// ラッシュ中のFinishは体幹の窓を開かない
+	if (state == GetState<SwordsMan_Rush>())
+	{
+		param.opensPostureWindow = false;
+		return;
+	}
+
+	// ブレイク攻撃（専用アニメができるまではFINISHを流用）
+	if (state == GetState<SwordsMan_BreakAttack>())
+	{
+		param.opensPostureWindow = false;
+		param.isBreakAttack = true;
+		param.damage = BREAK_ATTACK_DAMAGE;
+	}
 }

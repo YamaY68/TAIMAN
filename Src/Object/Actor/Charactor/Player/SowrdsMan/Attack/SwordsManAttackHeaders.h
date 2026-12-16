@@ -11,3 +11,4 @@
 
 #include"SwordsMan_BreakAttack.h"
 #include"SwordsMan_FinishAttack.h"
+#include"SwordsMan_Rush.h"

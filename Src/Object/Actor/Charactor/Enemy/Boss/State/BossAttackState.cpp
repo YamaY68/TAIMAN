@@ -1,7 +1,7 @@
 #include "BossAttackState.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../BossBase.h"
-#include"BossIdleState.h"
+#include"BossRepositionState.h"
 
 namespace
 {
@@ -36,6 +36,7 @@ void BossAttackState::OnEnter(EnemyBase* enemy)
 void BossAttackState::OnUpdate(EnemyBase* enemy)
 {
 	auto* boss = static_cast<BossBase*>(enemy);
+	boss->UpdateJumpMove();	// ジャンプ攻撃の接近（JumpMove区間のみ）
 	const BossAttack* attack = boss->GetCurrentAttack();
 	auto* anim = boss->GetAnimationController();
 
@@ -47,11 +48,15 @@ void BossAttackState::OnUpdate(EnemyBase* enemy)
 		PlayStep(boss, attack->combo[comboIndex_]);
 		return;
 	}
-	boss->ChangeState<BossIdleState>();
+	// 攻撃後は必ず位置取りを挟む（攻撃→攻撃を防ぐ）
+	boss->ChangeState<BossRepositionState>();
 }
 
 void BossAttackState::OnExit(EnemyBase* enemy)
 {
 	// 最後まで出し切っても、被弾やブレイクで中断されても、ここでクールダウン開始
-	static_cast<BossBase*>(enemy)->FinishCurrentAttack();
+	auto* boss = static_cast<BossBase*>(enemy);
+	boss->ResetJumpMove();
+	boss->EndCounterBulletTime();	// 中断されてもスローを残さない
+	boss->FinishCurrentAttack();
 }

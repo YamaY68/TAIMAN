@@ -7,6 +7,7 @@
 
 #include"../../../../../Manager/Event/EventManager.h"
 #include"../../../../../Manager/Event/Events.h"
+#include"../../../../../Manager/Input/KeyManager.h"
 
 void EvadeState::Enter(ActorBase* owner)
 {
@@ -46,6 +47,14 @@ void EvadeState::Enter(ActorBase* owner)
 
 void EvadeState::HandleInput(ActorBase* owner)
 {
+	// ジャスト回避でバレットタイムに入ったら、回避中でも攻撃でラッシュへ
+	if (!owner->IsBulletTime()) return;
+	if (KeyManager::GetInstance().GetInfo(KEY::KEY_TYPE::LIGHTATTACK).down)
+	{
+		auto* player = static_cast<PlayerBase*>(owner);
+		player->SetAttackType(true);
+		player->RequestAttack();
+	}
 }
 
 void EvadeState::Update(ActorBase* owner)

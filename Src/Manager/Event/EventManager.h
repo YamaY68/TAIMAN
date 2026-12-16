@@ -18,6 +18,18 @@ public:
 	template<typename EventType>
 	void Publish(const EventType& event);
 	void ClearAll(void);
+	//溜めて後でまとめて発行する（当たり判定中などに割り込ませないため）
+	template<typename EventType>
+	void Enqueue(const EventType& event) { queue_.push_back([this, event]() { Publish(event); }); }
+	//溜めたイベントを発行（発行中に積まれた分は次回）
+	void Flush(void)
+	{
+		auto list = std::move(queue_);
+		queue_.clear();
+		for (auto& f : list) f();
+	}
+	//溜めたイベントを破棄（シーン解放時）
+	void ClearQueue(void) { queue_.clear(); }
 
 
 private:
@@ -33,6 +45,8 @@ private:
 		std::function<void(const void*)>callback;
 	};
 	std::unordered_map<std::type_index, std::vector<Handler>>handlers_;
+	//Enqueueで溜めたイベント
+	std::vector<std::function<void(void)>>queue_;
 
 };
 

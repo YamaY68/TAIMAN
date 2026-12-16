@@ -37,7 +37,7 @@ if (isDead_) return;
 
 void AttackObject::SubDraw(void)
 {
-	for (const auto& c : colliders_) c.DrawDebug();
+	// コライダーの描画はActorBase::Drawで行う
 }
 
 void AttackObject::InitCollider(void)
@@ -67,10 +67,44 @@ void AttackObject::InitCollider(void)
 
 void AttackObject::OnHit(const HitContext& context)
 {
-	if (isDead_ || !context.otherActor) return;
+	if (isDead_ || !context.otherActor || !context.otherCollider) return;
     EntityID id = context.otherActor->GetEntityID();
     if (id == ownerID_) return;
-    if (std::find(hitList_.begin(), hitList_.end(), id) != hitList_.end()) return;
+    auto contains = [](const std::vector<EntityID>& v, EntityID e)
+        { return std::find(v.begin(), v.end(), e) != v.end(); };
+
+    switch (context.otherCollider->layer)
+    {
+    case ColliderLayer::COUNTER:
+    {
+        // 被弾済み・回避済みの攻撃では成立しない
+        if (contains(damagedList_, id) || contains(evadedList_, id)) return;
+        auto* c = dynamic_cast<CharactorBase*>(context.otherActor);
+        if (!c) return;
+        switch (c->OnCounterSensor())
+        {
+        case CharactorBase::CounterResult::JUST_EVADE:
+            evadedList_.push_back(id);
+            if (!contains(hitList_, id)) hitList_.push_back(id);	// 回避された攻撃は以後当たらない
+            break;
+        case CharactorBase::CounterResult::PARRY:
+            if (!contains(hitList_, id)) hitList_.push_back(id);
+            if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner())) owner->OnAttackParried();
+            isDead_ = true;
+            break;
+        default:
+            break;
+        }
+        return;
+    }
+    case ColliderLayer::PLAYER:
+    case ColliderLayer::ENEMY:
+        break;	// 本体：以下の通常ダメージ処理
+    default:
+        return;	// センサー等
+    }
+
+    if (contains(hitList_, id)) return;
     if (param_.maxHitCount >= 0 && (int)hitList_.size() >= param_.maxHitCount) return;
 
     hitList_.push_back(id);
@@ -81,18 +115,29 @@ void AttackObject::OnHit(const HitContext& context)
 	info.damage = param_.damage;
 	info.attackerId = ownerID_;
 	info.hitDir = dir_;
+	info.postureDamage = param_.postureDamage;
+	info.opensPostureWindow = param_.opensPostureWindow;
+	info.isBreakAttack = param_.isBreakAttack;
 
 	switch (target->TakeDamage(info))
 	{
-	case DamageResult::PARRIED:
+	case DamageResult::PARRIED:	// 本体判定が先に処理された場合の保険
 		if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner()))
 		{
 			owner->OnAttackParried();
 		}
+		if (auto* c = dynamic_cast<CharactorBase*>(context.otherActor))
+		{
+			c->OnParrySucceeded();
+		}
 		isDead_ = true;
 		break;
 	case DamageResult::HIT:
-		// 将来：ヒットストップなど
+		damagedList_.push_back(id);
+		if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner()))
+		{
+			owner->OnAttackHit();
+		}
 		break;
 	case DamageResult::IGNORED:
 		break;

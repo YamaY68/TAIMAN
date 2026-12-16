@@ -17,12 +17,35 @@ struct EnemyParam
 	bool flinchInBulletTime = true;	// バレットタイム中の被弾は必ず怯むか（攻撃中でも割り込む）
 
 	// 体幹（0になるとブレイク）。maxPosture <= 0 で体幹なし
+	// ・通常時は削れない。契機（パリィ成功・窓を開く攻撃のヒット）で一定時間「窓」が開き、その間は通常攻撃でも削れる
+	// ・バレットタイム中（ラッシュ中）も窓が開いている扱い
+	// ・自然回復はしない。ブレイク後に完全回復
 	float maxPosture = 100.0f;			// 体幹の最大値
-	float parryPostureDamage = 35.0f;	// パリィされたときの減少量
-	float hitPostureDamage = 0.0f;		// 通常被弾での減少量
-	float bulletHitPostureDamage = 0.0f;// バレットタイム中の被弾での追加減少量
-	int postureRecoverDelay = 180;		// 最後に減ってから回復が始まるまでのフレーム
-	float postureRecoverPerFrame = 10.0f / 60.0f;	// 1フレームの回復量
+	float parryPostureDamage = 20.0f;	// パリィされたときの減少量（窓も開く）
+	float windowHitPostureDamage = 10.0f;// 窓の間の被弾で削れる量（攻撃側のpostureDamageが0のとき）
+	int postureWindowFrames = 180;		// 契機で開く窓の長さ
+	int breakFrames = 300;				// ブレイク（スタン）の長さ。この間ブレイク攻撃を受け付ける
+	float breakTimeoutRestoreRate = 1.0f;// ブレイク攻撃を受けずに時間切れしたときの回復率（1で完全回復）
+
+	// 行動の間合い（ボス）
+	int idleMinFrames = 20;				// Idleの待ち（最小）。攻撃前の溜めも兼ねる
+	int idleMaxFrames = 40;				// Idleの待ち（最大）
+	float strafeSpeed = 2.0f;			// 横移動の速さ
+	float backSpeed = 2.0f;				// 後ろ移動の速さ
+	int repositionMinFrames = 40;		// 位置取り（攻撃後など）の移動時間（最小）
+	int repositionMaxFrames = 90;		// 位置取りの移動時間（最大）
+	float backOffDistance = 120.0f;		// これより近いと位置取りで後ろに下がりやすい
+	int approachTimeoutFrames = 180;	// 技の射程に入れないとき選び直すまでのフレーム
+	int attackWindupFrames = 10;		// 射程に入ってから攻撃するまでの溜め（この後は射程外でも出す）
+	int guardMinFrames = 60;			// ガードの継続（最小）
+	int guardMaxFrames = 120;			// ガードの継続（最大）
+
+	// ガード反撃（HPが減ったらガード中の被弾で回避→スロー→反撃技）
+	float counterHpRate = 0.5f;			// HP割合がこれ未満でガード中の被弾を回避する
+	int guardOnlyFrames = 20;			// ガード開始からこのフレームまでは防ぐだけ
+	float counterBulletScale = 0.3f;	// 反撃スローの倍率
+	int counterBulletMaxFrames = 300;	// 反撃スローの上限（通常はNotify "BulletTimeEnd" で解除）
+	float jumpLandOffset = 30.0f;		// ジャンプの着地点（プレイヤーの手前：体の半径＋この値）
 };
 
 class EnemyBase :
@@ -36,7 +59,16 @@ public:
 		WALK,
 		HIT,
 		ATTACK,
-		BREAK,
+		BREAK,		// ブレイク（崩れる）
+		BREAK_HIT,	// ブレイク攻撃を受けた
+		STUN,		// ブレイク中のスタン（ループ）。未登録ならBREAKの最後で止まる
+		PARRIED,	// パリィされたときのよろけ。未登録なら演出なし
+		DEATH,		// 死亡。未登録なら即終了扱い
+		GUARD,		// ガード（ループ）
+		LEFT_WALK,	// 左横移動
+		RIGHT_WALK,	// 右横移動
+		BACK_WALK,	// 後ろ移動
+		EVADE,		// 回避（ガード反撃）
 
 		// ここから先は各敵が自由に使う（ボスの攻撃アニメなど）
 		EX_START = 100,
@@ -61,7 +93,16 @@ public:
 	//自分の攻撃がパリィされた
 	void OnAttackParried(void)override;
 	//死亡判定（死亡演出は未実装のため、HP0で即削除）
-	bool IsDead(void)const override { return IsHpZero(); }
+	//死亡アニメ終了で除去（HP0の時点ではまだ残る）
+	bool IsDead(void)const override { return isDeathFinished_; }
+	//ガード中か（ガード中の被弾は無効）
+	virtual bool IsGuarding(void)const { return false; }
+	//無敵か（回避中など）
+	virtual bool IsInvincible(void)const { return false; }
+	//ガード中に被弾したとき（ガード反撃など）
+	virtual void OnGuardHit(const DamageInfo& info) {}
+	//死亡アニメ終了（EnemyDeathStateから）
+	void FinishDeath(void) { isDeathFinished_ = true; }
 
 	//調整用パラメータ
 	const EnemyParam& GetParam(void)const { return param_; }
@@ -81,12 +122,26 @@ public:
 	//攻撃クールダウンの開始
 	void StartAttackCooldown(void) { attackCooldownTimer_ = param_.attackCooldown; }
 
-	//バレットタイム中か（時間倍率が1未満）
-	bool IsBulletTime(void)const { return slowTime_ < 1.0f; }
-
 	//体幹
-	float GetPosture(void)const { return posture_; }
-	void RestorePosture(void) { posture_ = param_.maxPosture; }
+	float GetPosture(void)const { return posture_ < 0.0f ? param_.maxPosture : posture_; }
+	float GetMaxPosture(void)const { return param_.maxPosture; }
+	void RestorePosture(void);
+	//最大値×rateまで回復
+	void RestorePostureRate(float rate);
+	//体幹が削れる窓が開いているか（契機の窓 or バレットタイム中）
+	bool IsPostureWindowOpen(void)const;
+	//ブレイク中か（体幹0～回復まで。プレイヤーはこれを見てブレイク攻撃を出す）
+	bool IsBreaking(void)const;
+	//体幹ゲージを表示するか（窓が開いている間とブレイク中）
+	bool IsPostureVisible(void)const;
+
+	//体の半径（当たり判定の最初のカプセル/球）
+	float GetBodyRadius(void)const;
+	/// <summary>
+	/// 近づく先の位置（ラッシュやブレイク攻撃の高速移動用）
+	/// fromの方向に、体の半径＋distanceだけ離れた位置
+	/// </summary>
+	VECTOR GetApproachPoint(const VECTOR& from, float distance)const;
 
 	//被弾・ブレイク後に戻る待機ステートへ遷移（ボスなどはオーバーライド）
 	virtual void ReturnToIdle(void);
@@ -104,17 +159,20 @@ protected:
 private:
 	//怯むかの判定と遷移
 	void ApplyFlinch(void);
+	//体幹の処理。ブレイク関連でステートが変わったらtrue
+	bool ApplyPosture(const DamageInfo& info);
 	//体幹を減らす。0になったらブレイクへ。ブレイクしたらtrue
 	bool DamagePosture(float amount);
-	//ブレイク中か
-	bool IsBreaking(void)const;
-	//体幹の自然回復
-	void UpdatePosture(void);
+	//窓を開く（開いていれば時間をリセット）
+	void OpenPostureWindow(void);
+	//ブレイク～ブレイク攻撃のリアクション中か（この間は怯み割り込みなし）
+	bool IsInBreakSequence(void)const;
 
 	static constexpr EntityID NO_TARGET = 0xffffffff;
 	EntityID targetId_ = NO_TARGET;
 	int attackCooldownTimer_ = 0;
 	int flinchGuardTimer_ = 0;
+	bool isDeathFinished_ = false;	//死亡アニメ終了済み
 	float posture_ = -1.0f;	// 負なら未初期化（最初の更新で最大値にする）
-	int postureRecoverTimer_ = 0;
+	int postureWindowTimer_ = 0;
 };

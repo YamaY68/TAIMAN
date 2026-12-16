@@ -7,6 +7,7 @@
 #include"../Event/EventManager.h"
 
 #include"../../Scene/SceneBase.h"
+#include<iterator>
 
 SceneManager* SceneManager::instance_ = nullptr;
 
@@ -88,17 +89,28 @@ void SceneManager::ChangeScene(std::shared_ptr<SceneBase> scene)
 
 void SceneManager::Update(void)
 {
+	// 予約されたPopを適用
+	if (isPopRequested_)
+	{
+		isPopRequested_ = false;
+		if (scenes_.size() > 1)
+		{
+			scenes_.back()->Release();
+			scenes_.pop_back();
+			sceneID_ = scenes_.back()->GetSceneID();
+		}
+		ResetDeltaTime();
+	}
+
 	if (isChangeRequested_)
 	{
 		auto it = sceneFactories_.find(nextSceneID_);
 		if (it != sceneFactories_.end())
 		{
-			// 旧シーンの解放
-			if (!scenes_.empty())
-			{
-				scenes_.back()->Release();
-				scenes_.pop_back();
-			}
+			// 積まれているシーンを全て解放（ポーズ中からの遷移に対応）
+			for (auto& s : scenes_) { s->Release(); }
+			scenes_.clear();
+			isPopRequested_ = false;
 
 			// 新シーンの実体化と初期化
 			auto newScene = it->second();
@@ -144,7 +156,11 @@ void SceneManager::Draw(void)
 	ClearDrawScreen();
 
 	//エフェクシアの更新
-	UpdateEffekseer3D();
+	// ポーズ中はエフェクトを止める
+	if (sceneID_ != SCENE_ID::PAUSE)
+	{
+		UpdateEffekseer3D();
+	}
 
 	if (Loading::GetInstance()->IsLoading()) {
 		Loading::GetInstance()->Draw();
@@ -211,9 +227,14 @@ void SceneManager::PopScene(void)
 {
 	//シーンが一つしかない場合は削除しない
 	if (scenes_.size() <= 1) { return; }
-	scenes_.back()->Release();
-	scenes_.pop_back();
-	sceneID_ = scenes_.back()->GetSceneID();
+	//実行中のシーン自身から呼ばれるため予約のみ（次フレームのUpdate頭で適用）
+	isPopRequested_ = true;
+}
+
+SCENE_ID SceneManager::GetUnderSceneID(void)const
+{
+	if (scenes_.size() < 2) { return SCENE_ID::IDLE; }
+	return (*std::prev(scenes_.end(), 2))->GetSceneID();
 }
 
 //void SceneManager::ResetScene(std::shared_ptr<SceneBase> scene)

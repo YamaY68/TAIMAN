@@ -2,8 +2,14 @@
 #include"../State/BossIdleState.h"
 #include"../State/BossChaseState.h"
 #include"../State/BossAttackState.h"
+#include"../State/BossRepositionState.h"
+#include"../State/BossGuardState.h"
+#include"../State/BossEvadeState.h"
 #include"../../CommonState/EnemyHitState.h"
 #include"../../CommonState/EnemyBreakState.h"
+#include"../../CommonState/EnemyBreakHitState.h"
+#include"../../CommonState/EnemyParriedState.h"
+#include"../../CommonState/EnemyDeathState.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../../Utility/AsoUtility.h"
@@ -36,7 +42,7 @@ void TestBoss::SubInit(void)
 	kind_ = ENTITY_KIND::ENEMY;
 	bodyType_ = BodyType::DYNAMIC;
 	canLockOn_ = true;
-	InitHp(1000);
+	InitHp(500);
 
 	// ===== 調整用パラメータ =====
 	param_.searchRange = 3000.0f;
@@ -50,25 +56,52 @@ void TestBoss::SubInit(void)
 	param_.faceAttacker = true;
 
 	param_.maxPosture = 100.0f;
-	param_.parryPostureDamage = 35.0f;
-	param_.hitPostureDamage = 0.0f;
-	param_.bulletHitPostureDamage = 0.0f;
-	param_.postureRecoverDelay = 180;
-	param_.postureRecoverPerFrame = 10.0f / 60.0f;
+	param_.parryPostureDamage = 20.0f;
+	param_.windowHitPostureDamage = 10.0f;
+	param_.postureWindowFrames = 180;
+	param_.breakFrames = 300;
+	param_.breakTimeoutRestoreRate = 1.0f;
+
+	// 行動の間合い（移動→Idle→攻撃。攻撃後は位置取りを挟む）
+	param_.idleMinFrames = 20;
+	param_.idleMaxFrames = 40;
+	param_.strafeSpeed = 2.0f;
+	param_.backSpeed = 2.0f;
+	param_.repositionMinFrames = 40;
+	param_.repositionMaxFrames = 90;
+	param_.backOffDistance = 120.0f;
+	param_.approachTimeoutFrames = 180;
+	param_.attackWindupFrames = 10;
+	param_.guardMinFrames = 120;
+	param_.guardMaxFrames = 240;
+
+	// ガード反撃（HP半分未満：ガード中の被弾で回避→スロー→ジャンプ攻撃）
+	param_.counterHpRate = 0.5f;
+	param_.guardOnlyFrames = 20;
+	param_.counterBulletScale = 0.3f;
+	param_.counterBulletMaxFrames = 300;
+	param_.jumpLandOffset = 30.0f;
 
 	// ===== 技の表 =====
 	//          combo                                               min    max   weight cooldown
 	AddAttack({ { (int)BOSS_ANIM::THRUST },                          0.0f, 150.0f, 3,   0 });
 	AddAttack({ { (int)BOSS_ANIM::HORIZON, (int)BOSS_ANIM::OVERHAND }, 0.0f, 150.0f, 2, 120 });
+	const int jumpAttack =
 	AddAttack({ { (int)BOSS_ANIM::JUMP_ATTACK },                   300.0f, 600.0f, 1, 300 });
+	SetCounterAttack(jumpAttack);	// ガード反撃で使う
+	// ガード（攻撃と同じく選ばれる。射程まで移動してから構える）
+	AddAttack({ { (int)ANIMATION_TYPE::GUARD },                     0.0f, 200.0f, 2, 300, BossAttack::TYPE::GUARD });
 
 	ChangeState<BossIdleState>();
 }
 
 void TestBoss::SubDraw(void)
 {
-	DrawFormatString(0, 100, 0xffffff, "Boss HP: %d  Posture: %.0f  State: %s",
-		GetHp(), GetPosture(), GetCurrentStateName());
+	BossBase::SubDraw();	// HP・体幹ゲージ
+#ifdef _DEBUG
+	DrawFormatString(0, 100, 0xffffff, "Boss HP: %d  Posture: %.0f  Window: %d  State: %s",
+		GetHp(), GetPosture(), IsPostureWindowOpen() ? 1 : 0, GetCurrentStateName());
+#endif
 }
 
 void TestBoss::SubRelease(void)
@@ -84,9 +117,12 @@ void TestBoss::InitCollider(void)
 	collider.isActive = true;
 	collider.isTrigger = false;
 	collider.capsule.radius = 35.0f;
-	collider.capsule.localTop = VGet(0.0f, 40.0f, 0.0f);
-	collider.capsule.localDown = VGet(0.0f, 0.0f, 0.0f);
+	// 下端（localDown.y - radius）を足元（原点）にそろえる
+	collider.capsule.localTop = VGet(0.0f, 110.0f, 0.0f);
+	collider.capsule.localDown = VGet(0.0f, 35.0f, 0.0f);
 	collider.penetrationRatio = 0;
+	collider.isDebug = true;
+	collider.debugColor = GetColor(0, 255, 0);
 	AddCollider(collider);
 }
 
@@ -95,7 +131,16 @@ void TestBoss::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::IDLE, 30, ANIM_PATH + "Orc Idle.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::WALK, 30, ANIM_PATH + "Walking.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HIT, 45, ANIM_PATH + "LightHit.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::BREAK, 45, ANIM_PATH + "HeavyHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BREAK, 45, ANIM_PATH + "HeavyHit_3.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::STUN, 30, ANIM_PATH + "Stun.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::PARRIED, 45, ANIM_PATH + "HeavyHit.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BREAK_HIT, 45, ANIM_PATH + "HeavyHit_2.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::DEATH, 30, ANIM_PATH + "Death.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::GUARD, 30, ANIM_PATH + "Guard.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::LEFT_WALK, 30, ANIM_PATH + "LeftWalk.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::RIGHT_WALK, 30, ANIM_PATH + "RightWalk.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BACK_WALK, 30, ANIM_PATH + "BackWalk.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::EVADE, 45, ANIM_PATH + "Evade.mv1");
 
 	animationController_->Add((int)BOSS_ANIM::THRUST, 45, ANIM_PATH + "Thrust.mv1");
 	animationController_->Add((int)BOSS_ANIM::HORIZON, 60, ANIM_PATH + "HorizonAttackn.mv1");
@@ -111,32 +156,39 @@ void TestBoss::LoadAnimation(void)
 
 void TestBoss::InitAnimation(void)
 {
+	// 攻撃の踏み込みに合わせて座標（カプセル）も動かす
+	animationController_->SetRootMotion((int)BOSS_ANIM::THRUST, true);
+	animationController_->SetRootMotion((int)BOSS_ANIM::HORIZON, true);
+	animationController_->SetRootMotion((int)BOSS_ANIM::OVERHAND, true);
+	animationController_->SetRootMotion((int)BOSS_ANIM::JUMP_ATTACK, true);	// JumpMove区間のXZは補間で上書き
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::EVADE, true);
+
 	AttackParam thrust;
 	thrust.radius = 50.0f;
 	thrust.forwardOffset = 60.0f;
-	thrust.height = 60.0f;
-	thrust.damage = 10;
+	thrust.height = 40.0f;
+	thrust.damage = 5;
 	RegisterAttack("Thrust", thrust);
 
 	AttackParam horizon;
 	horizon.radius = 90.0f;
 	horizon.forwardOffset = 50.0f;
-	horizon.height = 60.0f;
+	horizon.height = 30.0f;
 	horizon.damage = 8;
 	RegisterAttack("HorizonAttack", horizon);
 
 	AttackParam overhand;
 	overhand.radius = 60.0f;
 	overhand.forwardOffset = 70.0f;
-	overhand.height = 60.0f;
+	overhand.height = 40.0f;
 	overhand.damage = 15;
 	RegisterAttack("OverhandAttack", overhand);
 
 	AttackParam jump;
 	jump.radius = 100.0f;
 	jump.forwardOffset = 40.0f;
-	jump.height = 30.0f;
-	jump.damage = 20;
+	jump.height = 20.0f;
+	jump.damage = 15;
 	RegisterAttack("JumpAttack", jump);
 }
 
@@ -145,6 +197,12 @@ void TestBoss::CreateState(void)
 	RegisterState<BossIdleState>();
 	RegisterState<BossChaseState>();
 	RegisterState<BossAttackState>();
+	RegisterState<BossRepositionState>();
+	RegisterState<BossGuardState>();
+	RegisterState<BossEvadeState>();
 	RegisterState<EnemyHitState>();
 	RegisterState<EnemyBreakState>();
+	RegisterState<EnemyBreakHitState>();
+	RegisterState<EnemyParriedState>();
+	RegisterState<EnemyDeathState>();
 }

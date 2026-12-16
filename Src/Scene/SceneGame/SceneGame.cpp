@@ -1,6 +1,7 @@
 #include "SceneGame.h"
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Manager/Input/KeyManager.h"
+#include"../../Application.h"
 
 #include"../../Manager/Collision/CollisionManager.h"
 #include"../../Manager/Event/EventManager.h"
@@ -47,6 +48,8 @@ void SceneGame::SubLoad(void)
 void SceneGame::SubInit(void)
 {
 	cameraManager_->ApplyDxLib();
+	SceneManager::GetInstance().SetGameResult(SceneManager::GameResult::NONE);
+	isResultShown_ = false;
 	for (auto& handler : eventHandlers_)
 	{
 		handler->Init(nullptr);
@@ -55,6 +58,12 @@ void SceneGame::SubInit(void)
 
 void SceneGame::SubUpdate(void)
 {
+	// 操作方法の表示切替
+	if (KEY::GetInstance().GetInfo(KEY::KEY_TYPE::TAB).down)
+	{
+		isShowControls_ = !isShowControls_;
+	}
+
 	timeManager_->Update();
 	float timeScale = timeManager_->GetTimeScale();
 	actorManager_->Update(timeScale);
@@ -77,9 +86,15 @@ void SceneGame::SubUpdate(void)
 	{
 		currentMode_->Update();
 
-		if (currentMode_->IsCleared())
+		// 決着したらポーズ画面をリザルトとして出す（ゲームは止まる）
+		if (currentMode_->IsFinished() && !isResultShown_)
 		{
-			//ChangeMode(std::make_unique<GameModeBoss>(this));
+			isResultShown_ = true;
+			auto& sm = SceneManager::GetInstance();
+			sm.SetGameResult(currentMode_->IsCleared()
+				? SceneManager::GameResult::CLEAR : SceneManager::GameResult::FAILED);
+			sm.PushScene(SCENE_ID::PAUSE);
+			return;
 		}
 	}
 
@@ -88,6 +103,9 @@ void SceneGame::SubUpdate(void)
 	{
 		SceneManager::GetInstance().ChangeScene(SCENE_ID::GAMEOVER);
 	}
+
+	// 溜めたイベント（死亡アニメ終了など）を最後に発行
+	EventManager::GetInstance().Flush();
 }
 
 void SceneGame::SubDraw(void)
@@ -99,10 +117,66 @@ void SceneGame::SubDraw(void)
 	// Effekseer の更新と描画は SceneManager が行う（ここでも呼ぶと 2 倍速・2 重に描かれるため）
 
 	DrawFormatString(0, 0, 0xffffff, "Game");
+
+#ifdef _DEBUG
+	if (timeManager_->IsBulletTime())
+	{
+		DrawFormatString(0, 240, GetColor(0, 220, 255), "BulletTime: ON  remain %.0ff  x%.2f",
+			timeManager_->GetBulletTimer(), timeManager_->GetTimeScale());
+	}
+	else
+	{
+		DrawFormatString(0, 240, 0xffffff, "BulletTime: OFF");
+	}
+#endif
+
+	DrawControls();
+}
+
+void SceneGame::DrawControls(void)
+{
+	if (!isShowControls_) return;
+
+	static const char* LINES[] =
+	{
+		"操作方法（TABで表示切替）",
+		"移動        : W A S D",
+		"カメラ      : ← ↑ → ↓",
+		"弱攻撃      : J",
+		"強攻撃      : H",
+		"回避        : K（タイミングよく回避でスロー）",
+		"ガード      : L（押し続け）",
+		"パリィ      : ガード中に J",
+		"ロックオン  : I",
+		"ラッシュ    : スロー中に J",
+		"ブレイク攻撃: ブレイク中の敵の近くで J",
+		"ポーズ      : ESC",
+	};
+	constexpr int LINE_H = 20;
+	constexpr int MARGIN = 20;
+	constexpr int PAD = 8;
+	constexpr int WIDTH = 380;
+	const int count = (int)(sizeof(LINES) / sizeof(LINES[0]));
+	const int height = count * LINE_H + PAD * 2;
+	const int left = MARGIN;
+	const int top = Application::SCREEN_HEIGHT - MARGIN - height;
+
+	// 半透明の背景
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 150);
+	DrawBox(left, top, left + WIDTH, top + height, GetColor(0, 0, 0), true);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+	for (int i = 0; i < count; i++)
+	{
+		const unsigned int color = (i == 0) ? GetColor(255, 220, 0) : GetColor(255, 255, 255);
+		DrawString(left + PAD, top + PAD + i * LINE_H, LINES[i], color);
+	}
 }
 
 void SceneGame::SubRelease(void)
 {
+	// 溜まったイベントは破棄（解放済みの相手に届かないように）
+	EventManager::GetInstance().ClearQueue();
 	for (auto& handler : eventHandlers_)
 	{
 		handler->Release();

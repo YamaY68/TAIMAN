@@ -91,6 +91,13 @@ public:
 	template<typename S>
 	S* GetState(void)const { return stateMachine_.GetState<S>(); }
 	bool IsActive(void)const { return isActive_; }
+	//時間倍率（バレットタイムなど）を無視して等速で動くか
+	void SetIgnoreTimeScale(bool flag) { ignoreTimeScale_ = flag; }
+	bool IsIgnoreTimeScale(void)const { return ignoreTimeScale_; }
+	//今フレームの時間倍率が1未満か（バレットタイム中。時間倍率を無視中は常にfalse）
+	bool IsBulletTime(void)const { return slowTime_ < 1.0f; }
+	//デバッグ：アニメ番号・進行率・今の区間にいるNotify名を描画
+	void DrawNotifyDebug(int x, int y, unsigned int color = 0xffffff) const;
 	bool CanLockOn(void)const { return canLockOn_; }
 	ENTITY_KIND GetKind(void)const { return kind_; }
 	int GetEntityID(void)const { return entityID_; }
@@ -131,6 +138,7 @@ protected:
 	bool isDraw_ = true;
 	bool isActive_ = true;
 	float slowTime_ = 1.0f;
+	bool ignoreTimeScale_ = false;
 	bool canLockOn_ = false;
 	VECTOR lockOnPos_ = { 0.0f,0.0f,0.0f };
 	IActorWorld* world_ = nullptr;
@@ -140,6 +148,10 @@ protected:
 	//通知が発生したとき
 	virtual void OnNotify(const AnimNotify& n) {};
 	bool IsInNotify(const std::string& name)const;
+	//今のアニメで指定名のNotify区間を取得（なければfalse）
+	bool GetNotifyRange(const std::string& name, float& startRate, float& endRate)const;
+	//ルートモーションのXZを座標に反映しない（補間移動中など）。見た目のアニメはそのまま
+	bool ignoreRootMotionXZ_ = false;
 	private:
 		void UpdateNotifies(void);
 		std::map<int, std::vector<AnimNotify>>notifies_;

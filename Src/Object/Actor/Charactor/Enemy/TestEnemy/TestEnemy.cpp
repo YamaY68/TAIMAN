@@ -51,7 +51,9 @@ void TestEnemy::SubInit(void)
 
 void TestEnemy::SubDraw(void)
 {
+#ifdef _DEBUG
 	DrawFormatString(0, 80, 0xffffff, "Enemy HP: %d", GetHp());
+#endif
 }
 
 void TestEnemy::SubRelease(void)
@@ -67,8 +69,9 @@ void TestEnemy::InitCollider(void)
 	collider.isActive = true;
 	collider.isTrigger = false;
 	collider.capsule.radius = 20.0f;
-	collider.capsule.localTop = VGet(0.0f, 20.0f, 0.0f);
-	collider.capsule.localDown = VGet(0.0f, 0.0f, 0.0f);
+	// 下端（localDown.y - radius）を足元（原点）にそろえる
+	collider.capsule.localTop = VGet(0.0f, 60.0f, 0.0f);
+	collider.capsule.localDown = VGet(0.0f, 20.0f, 0.0f);
 	collider.penetrationRatio = 0;
 	AddCollider(collider);
 }

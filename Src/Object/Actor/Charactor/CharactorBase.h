@@ -31,6 +31,16 @@ public:
 	bool IsHpZero(void)const { return hp_ <= 0; }
 	//自分の攻撃がパリィされたとき（AttackObjectから呼ばれる）
 	virtual void OnAttackParried(void) {}
+	//自分の攻撃がダメージを与えたとき（ヒットSE・ヒットストップ等の受け皿）
+	virtual void OnAttackHit(void) {}
+	//Attack Notifyで攻撃判定を出した直後（攻撃SE等の受け皿）
+	virtual void OnAttackSpawned(const AttackParam& param) {}
+	//カウンターセンサーの成立種別
+	enum class CounterResult { NONE, JUST_EVADE, PARRY };
+	//カウンターセンサーに攻撃が触れたとき。成立した種類を返す
+	virtual CounterResult OnCounterSensor(void) { return CounterResult::NONE; }
+	//本体判定でパリィが成立したときの通知
+	virtual void OnParrySucceeded(void) {}
 
 protected:
 	/// <summary>
@@ -45,6 +55,12 @@ protected:
 	/// <param name="name">攻撃名</param>
 	/// <param name="param">攻撃パラメータ</param>
 	void RegisterAttack(const std::string& name, const AttackParam& param);
+
+	/// <summary>
+	/// Notify から攻撃を生成する直前に呼ばれる（状況に応じてパラメータを上書きする用）
+	/// 例：ラッシュ中のフィニッシュは体幹の窓を開かない
+	/// </summary>
+	virtual void OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n) {}
 
 	//自分の攻撃のレイヤー（プレイヤー:PLAYER_ATTACK / 敵:ENEMY_ATTACK）
 	virtual ColliderLayer GetAttackLayer(void)const = 0;
