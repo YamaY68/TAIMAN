@@ -1,4 +1,5 @@
 #pragma once
+#include<DxLib.h>
 #include"SceneID.h"
 
 class ResourceManager;
@@ -18,8 +19,16 @@ public:
 	void Init(void);
 	// 更新
 	void Update(void);
-	// 描画処理
-	void Draw(void);
+	// 3Dの準備（カメラ反映）。3Dのあるシーンは camPos に位置を入れて true を返す
+	bool Prepare3D(VECTOR& camPos) { return SubPrepare3D(camPos); }
+	// 3Dの描画（段階4で ShaderKit への登録になる）
+	void Draw3D(void) { SubDraw3D(); }
+#ifdef _DEBUG
+	// デバッグ用の3D表示（当たり判定など）
+	void DrawDebug3D(void) { SubDrawDebug3D(); }
+#endif
+	// UIの描画（3Dの後に描く）
+	void DrawUI(void);
 	// 解放処理
 	void Release(void);
 
@@ -39,7 +48,15 @@ protected:
 	virtual void SubInit(void) = 0;
 	//更新処理
 	virtual void SubUpdate(void) = 0;
-	//描画処理
+	//3Dの準備（3Dのあるシーンだけ上書き）
+	virtual bool SubPrepare3D(VECTOR& camPos) { return false; }
+	//3Dの描画処理
+	virtual void SubDraw3D(void) {}
+#ifdef _DEBUG
+	//デバッグ用の3D表示
+	virtual void SubDrawDebug3D(void) {}
+#endif
+	//UIの描画処理
 	virtual void SubDraw(void) = 0;
 	//解放処理
 	virtual void SubRelease(void) = 0;

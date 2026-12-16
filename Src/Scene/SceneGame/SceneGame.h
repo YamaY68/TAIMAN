@@ -24,6 +24,11 @@ public:
 	void SubLoad(void)override;
 	void SubInit(void)override;
 	void SubUpdate(void)override;
+	bool SubPrepare3D(VECTOR& camPos)override;
+	void SubDraw3D(void)override;
+#ifdef _DEBUG
+	void SubDrawDebug3D(void)override;
+#endif
 	void SubDraw(void)override;
 	void SubRelease(void)override;
 	SCENE_ID GetSceneID(void)const override { return SCENE_ID::GAME; }

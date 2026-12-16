@@ -34,12 +34,14 @@ void SceneBase::Update(void)
  	SubUpdate();
 }
 
-void SceneBase::Draw(void)
+void SceneBase::DrawUI(void)
 {
 	SubDraw();
+#ifdef _DEBUG
 	if(isDebugDraw_){
 		DebugDraw();
 	}
+#endif
 }
 
 void SceneBase::Release(void)

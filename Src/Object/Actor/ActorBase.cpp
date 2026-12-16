@@ -41,14 +41,18 @@ void ActorBase::Update(float timeScale)
 	}
 	transform_.Update();
 }
-//描画
-void ActorBase::Draw(void)
+//3Dの描画
+void ActorBase::Draw3D(void)
 {
-	SubDraw();
 	MV1DrawModel(transform_.modelId);
-	// コライダーのデバッグ描画（isDebugが立っているものだけ）
+}
+#ifdef _DEBUG
+//デバッグ用の3D表示（isDebugが立っているコライダーだけ）
+void ActorBase::DrawDebug3D(void)
+{
 	for (const auto& c : colliders_) c.DrawDebug();
 }
+#endif
 //解放
 //解放
 void ActorBase::Release(void)

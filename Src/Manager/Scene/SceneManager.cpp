@@ -166,13 +166,32 @@ void SceneManager::Draw(void)
 		Loading::GetInstance()->Draw();
 	}
 	else{
-		//camera->SetBeforeDraw();
-		for(auto&scene : scenes_){
-			scene->Draw();
+		// 3Dの準備（カメラ反映）。3Dのあるシーンが無ければ3Dの処理は飛ばす
+		VECTOR camPos = { 0.0f, 0.0f, 0.0f };
+		bool has3D = false;
+		for (auto& scene : scenes_) {
+			if (scene->Prepare3D(camPos)) has3D = true;
+		}
+
+		if (has3D) {
+			// 3D（段階4：BeginFrame～EndFrame に置き換わる）
+			for (auto& scene : scenes_) {
+				scene->Draw3D();
+			}
+			// ShaderKit を通さない3D（段階4：EndFrame に登録する関数に移る）
+			DrawEffekseer3D();
+#ifdef _DEBUG
+			for (auto& scene : scenes_) {
+				scene->DrawDebug3D();
+			}
+#endif
+		}
+
+		// UI（3Dの後）
+		for (auto& scene : scenes_) {
+			scene->DrawUI();
 		}
 	}
-	//エフェクシアの描画
-	DrawEffekseer3D();
 	//UI
 	//UIManager::GetInstance().Draw();
 	

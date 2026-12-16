@@ -39,8 +39,14 @@ public:
 	void Update(float timeScale=1);
 	//更新後処理
 	void PostUpdate(void);
-	//描画
-	void Draw(void);
+	//3Dの描画（段階4で ShaderKit への登録になる。特別な見た目は派生で上書き）
+	virtual void Draw3D(void);
+	//UIの描画（SubDraw：HPバーやデバッグ文字）
+	void DrawUI(void) { SubDraw(); }
+#ifdef _DEBUG
+	//デバッグ用の3D表示（当たり判定）
+	void DrawDebug3D(void);
+#endif
 	//解放
 	void Release(void);
 	//トランスフォームの取得

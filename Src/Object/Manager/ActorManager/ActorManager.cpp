@@ -46,16 +46,29 @@ void ActorManager::PostUpdate(void)
 	ProcessPendingDestroys();
 	ProcessPendingSpawn();
 	}
-void ActorManager::Draw(void)
+void ActorManager::Draw3D(void)
 {
 	for (auto& actor : actors_)
 	{
-		if (actor)
-		{
-			actor->Draw();
-		}
+		if (actor) actor->Draw3D();
 	}
+}
+void ActorManager::DrawUI(void)
+{
+	for (auto& actor : actors_)
+	{
+		if (actor) actor->DrawUI();
 	}
+}
+#ifdef _DEBUG
+void ActorManager::DrawDebug3D(void)
+{
+	for (auto& actor : actors_)
+	{
+		if (actor) actor->DrawDebug3D();
+	}
+}
+#endif
 void ActorManager::Release(void)
 {
 	freeEntityIDs_.clear();

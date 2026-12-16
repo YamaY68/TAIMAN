@@ -37,7 +37,7 @@ if (isDead_) return;
 
 void AttackObject::SubDraw(void)
 {
-	// コライダーの描画はActorBase::Drawで行う
+	// コライダーの描画はActorBase::DrawDebug3Dで行う
 }
 
 void AttackObject::InitCollider(void)

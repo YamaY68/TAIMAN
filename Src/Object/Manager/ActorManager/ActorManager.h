@@ -23,8 +23,14 @@ public:
 	void Update(float timeScale=1);
 	//更新後処理
 	void PostUpdate(void);
-	//描画
-	void Draw(void);
+	//3Dの描画
+	void Draw3D(void);
+	//UIの描画
+	void DrawUI(void);
+#ifdef _DEBUG
+	//デバッグ用の3D表示
+	void DrawDebug3D(void);
+#endif
 	//解放
 	void Release(void);
 	/// <summary>

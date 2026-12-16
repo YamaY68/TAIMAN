@@ -108,13 +108,29 @@ void SceneGame::SubUpdate(void)
 	EventManager::GetInstance().Flush();
 }
 
-void SceneGame::SubDraw(void)
+bool SceneGame::SubPrepare3D(VECTOR& camPos)
 {
 	cameraManager_->ApplyDxLib();
+	camPos = cameraManager_->GetCurrentState().position;
+	return true;
+}
 
-	actorManager_->Draw();
+void SceneGame::SubDraw3D(void)
+{
+	actorManager_->Draw3D();
+}
 
+#ifdef _DEBUG
+void SceneGame::SubDrawDebug3D(void)
+{
+	actorManager_->DrawDebug3D();
+}
+#endif
+
+void SceneGame::SubDraw(void)
+{
 	// Effekseer の更新と描画は SceneManager が行う（ここでも呼ぶと 2 倍速・2 重に描かれるため）
+	actorManager_->DrawUI();
 
 	DrawFormatString(0, 0, 0xffffff, "Game");
 
