@@ -86,16 +86,16 @@ private:
 	std::map<SCENE_ID, SceneFactory>sceneFactories_;
 	//現在のシーンの実体を管理するリスト
 	std::list<std::shared_ptr<SceneBase>> scenes_;
-	SCENE_ID nextSceneID_;
+	SCENE_ID nextSceneID_ = SCENE_ID::IDLE;
 	bool isChangeRequested_ = false;
-	SCENE_ID sceneID_;
+	SCENE_ID sceneID_ = SCENE_ID::IDLE;
 	//ゲームの総時間
-	float totalGameTime_;
+	float totalGameTime_ = 0.0f;
 	//デルタタイム
 	std::chrono::system_clock::time_point preTime_;
-	float deltaTime_;
+	float deltaTime_ = 0.0f;
 
-	int mainScreen_;
+	int mainScreen_ = -1;
 
 	// デルタタイムをリセットする
 	void ResetDeltaTime(void);

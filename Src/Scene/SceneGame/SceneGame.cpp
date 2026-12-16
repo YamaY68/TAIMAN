@@ -96,8 +96,7 @@ void SceneGame::SubDraw(void)
 
 	actorManager_->Draw();
 
-	UpdateEffekseer3D();
-	DrawEffekseer3D();
+	// Effekseer の更新と描画は SceneManager が行う（ここでも呼ぶと 2 倍速・2 重に描かれるため）
 
 	DrawFormatString(0, 0, 0xffffff, "Game");
 }
