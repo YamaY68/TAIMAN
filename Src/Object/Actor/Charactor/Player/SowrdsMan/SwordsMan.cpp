@@ -158,15 +158,25 @@ void SwordsMan::InitAnimation(void)
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
 	heavyMeleeAttack.damage = 20;
-	heavyMeleeAttack.speed = 12.0f;			// 前へ飛ぶ（1フレームあたり）
-	heavyMeleeAttack.lifeTime = 0.8f;		// 飛んでいる秒数
-	heavyMeleeAttack.maxHitCount = -1;		// 何体でも貫通（同じ敵には1回）
-	heavyMeleeAttack.slashEffect = EFFECT::SLASH_WAVE;
-	heavyMeleeAttack.slashFollowSelf = true;	// 斬撃を攻撃そのものに付ける（飛ぶ斬撃）
+	heavyMeleeAttack.slashEffect = EFFECT::SLASH_HEAVY;
 	heavyMeleeAttack.hitEffect = EFFECT::HIT_HEAVY;	// 強攻撃は大きい閃光
+
+	// 強攻撃で飛ばす斬撃（近接の判定とは別。自分の寿命で前へ飛んで消える）
+	AttackParam heavyWave;
+	heavyWave.radius = 50.0f;
+	heavyWave.forwardOffset = 50.0f;
+	heavyWave.height = 50.0f;
+	heavyWave.damage = 10;
+	heavyWave.speed = 12.0f;				// 前へ飛ぶ（1フレームあたり）
+	heavyWave.lifeTime = 0.8f;				// 飛んでいる秒数
+	heavyWave.maxHitCount = -1;				// 何体でも貫通（同じ敵には1回）
+	heavyWave.slashEffect = EFFECT::SLASH_WAVE;
+	heavyWave.slashFollowSelf = true;		// エフェクトを斬撃そのものに付ける
+	heavyWave.hitEffect = EFFECT::HIT_HEAVY;
 
 	RegisterAttack("LightAttack", lightMeleeAttack);
 	RegisterAttack("HeavyAttack", heavyMeleeAttack);
+	RegisterAttack("HeavyWave", heavyWave);
 
 	AttackParam finish;
 	finish.radius = 80.0f;
@@ -250,6 +260,21 @@ void SwordsMan::RequestAttack(void)
 	else if (nextHeavyAttackType_ == ATTACK_TYPE::FINISH)         ChangeState<SwordsMan_FinishAttack>();
 
 	ClearCombo();
+}
+
+void SwordsMan::OnAttackSpawned(const AttackParam& param)
+{
+	PlayerBase::OnAttackSpawned(param);
+
+	// 強攻撃の判定が出たら、斬撃を飛ばす
+	auto* state = GetCurrentState();
+	if (state == GetState<SwordsMan_HeavyAttack1>() || state == GetState<SwordsMan_HeavyAttack2>() ||
+		state == GetState<SwordsMan_HeavyAttack3>() || state == GetState<SwordsMan_HeavyAttack4>())
+	{
+		AttackParam wave = GetAttackParam("HeavyWave");
+		wave.slashRoll = param.slashRoll;	// 段ごとの傾きを引き継ぐ
+		SpawnAttack(wave, GetAttackLayer());
+	}
 }
 
 void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)

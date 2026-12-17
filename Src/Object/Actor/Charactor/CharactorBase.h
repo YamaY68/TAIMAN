@@ -70,12 +70,12 @@ protected:
 
 	int hp_ = 100;
 	int maxHp_ = 100;
+	//攻撃名からパラメータを取得
+	AttackParam GetAttackParam(const std::string& name)const;
 
 private:
 	//Notify から攻撃を生成
 	void SpawnAttackFromNotify(const AnimNotify& n);
-	//攻撃名からパラメータを取得
-	AttackParam GetAttackParam(const std::string& name)const;
 
 	std::unordered_map<std::string, AttackParam>attackTable_;
 };
