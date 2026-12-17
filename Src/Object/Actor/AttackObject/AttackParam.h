@@ -20,4 +20,6 @@ struct AttackParam
 	EFFECT slashEffect = EFFECT::NONE;	// 攻撃が出た時の斬撃（NONE なら出さない）
 	float slashRoll = 0.0f;			// 斬撃の傾き（度。前方向を軸に回す。0：水平、90：縦）
 	bool slashFollowSelf = false;	// 斬撃を攻撃そのものに付けるか（飛ぶ斬撃。false なら攻撃した人に付く）
+	float hitShakeSec = 0.0f;		// 当たった時に画面を揺らす秒数（0：揺らさない。ガードされた時は半分の強さ）
+	float hitShakePower = 0.0f;		// 当たった時の揺れの強さ
 };

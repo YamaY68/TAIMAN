@@ -107,6 +107,12 @@ void CameraManager::Update(void)
 
 void CameraManager::Shake(float duration, float magnitude)
 {
+    // ¡‚Ì—h‚ê‚Ìc‚èi‚¾‚ñ‚¾‚ñã‚­‚È‚é•ª‚àŠÜ‚ß‚Äj‚æ‚èã‚¯‚ê‚Îã‘‚«‚µ‚È‚¢
+    if (shakeTime_ < shakeDuration_)
+    {
+        const float remain = shakeMagnitude_ * (1.0f - shakeTime_ / shakeDuration_);
+        if (magnitude < remain) return;
+    }
     shakeDuration_ = duration;
     shakeTime_ = 0.0f;
     shakeMagnitude_ = magnitude;

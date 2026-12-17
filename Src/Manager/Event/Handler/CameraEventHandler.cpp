@@ -60,6 +60,11 @@ void CameraEventHandler::Init(GameContext* context)
             }
         }
         });
+
+    // ‰æ–Ê‚ğ—h‚ç‚·iUŒ‚‚ª“–‚½‚Á‚½‚È‚Çj
+    ev.Subscribe<CameraShakeEvent>(this, [this](const CameraShakeEvent& e) {
+        if (cameraManager_) cameraManager_->Shake(e.sec_, e.power_);
+        });
 }
 
 void CameraEventHandler::Release(void)

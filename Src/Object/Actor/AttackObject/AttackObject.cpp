@@ -7,6 +7,8 @@
 #include"../Damage/IDamageable.h"
 #include"../Charactor/CharactorBase.h"
 #include"../../../Manager/Effect/EffectManager.h"
+#include"../../../Manager/Event/EventManager.h"
+#include"../../../Manager/Event/Events.h"
 
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
@@ -161,14 +163,25 @@ void AttackObject::OnHit(const HitContext& context)
 		{
 			owner->OnAttackHit();
 		}
+		ShakeOnHit(1.0f);
 		break;
 	case DamageResult::GUARDED:	// ガードで防がれた（ダメージなし）
 		damagedList_.push_back(id);
 		EffectManager::GetInstance().Play(EFFECT::GUARD, GetHitPos(context.otherActor));
+		ShakeOnHit(0.5f);	// ガードされた時は半分
 		break;
 	case DamageResult::IGNORED:
 		break;
 	}
+}
+
+void AttackObject::ShakeOnHit(float rate) const
+{
+	if (param_.hitShakeSec <= 0.0f || param_.hitShakePower <= 0.0f) return;
+	CameraShakeEvent ev;
+	ev.sec_ = param_.hitShakeSec;
+	ev.power_ = param_.hitShakePower * rate;
+	EventManager::GetInstance().Publish(ev);
 }
 
 VECTOR AttackObject::GetHitPos(ActorBase* other) const

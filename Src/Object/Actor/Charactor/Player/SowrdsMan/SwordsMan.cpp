@@ -335,8 +335,14 @@ void SwordsMan::InitAnimation(void)
 	heavyWave.slashFollowSelf = true;		// エフェクトを斬撃そのものに付ける
 	heavyWave.hitEffect = EFFECT::HIT_HEAVY;
 
+	lightMeleeAttack.hitShakeSec = 0.08f;
+	lightMeleeAttack.hitShakePower = 1.5f;
 	RegisterAttack("LightAttack", lightMeleeAttack);
+	heavyMeleeAttack.hitShakeSec = 0.12f;
+	heavyMeleeAttack.hitShakePower = 3.0f;
 	RegisterAttack("HeavyAttack", heavyMeleeAttack);
+	heavyWave.hitShakeSec = 0.08f;
+	heavyWave.hitShakePower = 1.5f;
 	RegisterAttack("HeavyWave", heavyWave);
 
 	AttackParam finish;
@@ -346,6 +352,8 @@ void SwordsMan::InitAnimation(void)
 	finish.damage = 50;
 	finish.slashEffect = EFFECT::SLASH_HEAVY;
 	finish.opensPostureWindow = true;	// 通常コンボのフィニッシュは体幹の窓を開く
+	finish.hitShakeSec = 0.2f;
+	finish.hitShakePower = 5.0f;
 	RegisterAttack("FinishAttack", finish);
 
 	// ブレイク攻撃（ブレイク中の敵に当たると大きく怯ませる）

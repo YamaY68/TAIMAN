@@ -105,6 +105,8 @@ void TestEnemy::InitAnimation(void)
 	thrust.height = 50.0f;
 	thrust.damage = 5;
 	thrust.hitEffect = EFFECT::HIT_DAMAGE;	// ƒvƒŒƒCƒ„[‚É“–‚½‚Á‚½‚ÍÔ‚¢‘MŒõ
+	thrust.hitShakeSec = 0.12f;
+	thrust.hitShakePower = 3.0f;
 	RegisterAttack("Thrust", thrust);
 }
 

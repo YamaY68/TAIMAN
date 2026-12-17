@@ -22,6 +22,8 @@ private:
 	ActorBase* GetOwner(void)const;
 	// エフェクトを出す位置（攻撃の位置と相手の中間。高さは攻撃の高さ）
 	VECTOR GetHitPos(ActorBase* other) const;
+	//当たった時に画面を揺らす（rate：強さの倍率。ガードされた時は半分）
+	void ShakeOnHit(float rate) const;
 	void UpdatePosition(void);
 	void UpdateLifeTime(void);
 	EntityID ownerID_ = 0xffffffff; 

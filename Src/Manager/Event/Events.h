@@ -32,6 +32,13 @@ struct BulletTimeEndEvent
 {
 };
 
+//画面を揺らす（攻撃が当たった時など。今の揺れより弱ければ無視）
+struct CameraShakeEvent
+{
+	float sec_ = 0.0f;
+	float power_ = 0.0f;
+};
+
 //死亡アニメーション終了（Enqueueで通知）
 struct ActorDeathEndEvent
 {

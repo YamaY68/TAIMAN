@@ -170,6 +170,8 @@ void TestBoss::InitAnimation(void)
 	thrust.height = 40.0f;
 	thrust.damage = 5;
 	thrust.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
+	thrust.hitShakeSec = 0.15f;
+	thrust.hitShakePower = 4.0f;
 	RegisterAttack("Thrust", thrust);
 
 	AttackParam horizon;
@@ -178,6 +180,8 @@ void TestBoss::InitAnimation(void)
 	horizon.height = 30.0f;
 	horizon.damage = 8;
 	horizon.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
+	horizon.hitShakeSec = 0.15f;
+	horizon.hitShakePower = 4.0f;
 	RegisterAttack("HorizonAttack", horizon);
 
 	AttackParam overhand;
@@ -186,6 +190,8 @@ void TestBoss::InitAnimation(void)
 	overhand.height = 40.0f;
 	overhand.damage = 15;
 	overhand.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
+	overhand.hitShakeSec = 0.15f;
+	overhand.hitShakePower = 4.0f;
 	RegisterAttack("OverhandAttack", overhand);
 
 	AttackParam jump;
@@ -194,6 +200,8 @@ void TestBoss::InitAnimation(void)
 	jump.height = 20.0f;
 	jump.damage = 15;
 	jump.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
+	jump.hitShakeSec = 0.2f;
+	jump.hitShakePower = 5.0f;
 	RegisterAttack("JumpAttack", jump);
 }
 
