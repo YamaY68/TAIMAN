@@ -24,7 +24,7 @@ namespace
 	{
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, true,  false },	// STANDARD
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, true  },	// STAGE
-		{ "StdModelVS", "UnlitPS.cso",   sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, true  },	// SKYDOME
+		{ "StdModelVS", "UnlitPS.cso",   sk::RenderPass::Opaque, { 0.3f, 0.08f, 0.08f, 1.0f }, false, true  },	// SKYDOME（フォグに合わせて暗い赤）
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true,  false },	// PLAYER（明るさはここの 1.4 で調整）
 	};
 }

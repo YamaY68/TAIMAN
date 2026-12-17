@@ -62,12 +62,12 @@ void SceneGame::SubInit(void)
 	sk::FogSettings& fog = SceneManager::GetInstance().GetRenderer().Fog();
 	fog.enabled = true;
 	fog.color = { 0.08f, 0.01f, 0.01f };
-	fog.start = 300.0f;
-	fog.end = 2500.0f;
-	fog.maxAmount = 0.85f;
-	fog.heightTop = 120.0f;		// 床（上面 y=30）の少し上まで
-	fog.heightRange = 90.0f;
-	fog.heightAmount = 0.5f;
+	fog.start = 100.0f;
+	fog.end = 1200.0f;
+	fog.maxAmount = 0.9f;
+	fog.heightTop = 150.0f;		// 床（上面 y=30）の少し上まで
+	fog.heightRange = 120.0f;
+	fog.heightAmount = 0.75f;
 }
 
 void SceneGame::SubUpdate(void)
