@@ -19,4 +19,5 @@ struct AttackParam
 	EFFECT hitEffect = EFFECT::HIT;	// 当たった時に出すエフェクト（NONE なら出さない）
 	EFFECT slashEffect = EFFECT::NONE;	// 攻撃が出た時の斬撃（NONE なら出さない）
 	float slashRoll = 0.0f;			// 斬撃の傾き（度。前方向を軸に回す。0：水平、90：縦）
+	bool slashFollowSelf = false;	// 斬撃を攻撃そのものに付けるか（飛ぶ斬撃。false なら攻撃した人に付く）
 };

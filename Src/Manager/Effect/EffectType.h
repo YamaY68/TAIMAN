@@ -12,6 +12,7 @@ enum class EFFECT
 	GUARD,		// ガードで防いだ時の火花
 	SLASH,		// 斬撃（弱）
 	SLASH_HEAVY,// 斬撃（強・フィニッシュ）
+	SLASH_WAVE,	// 飛ぶ斬撃（攻撃そのものに付いていく）
 	MAX,
 	NONE = MAX,	// 出さない
 };

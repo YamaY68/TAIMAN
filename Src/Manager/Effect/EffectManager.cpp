@@ -93,6 +93,10 @@ namespace
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
 		  .lifeFrame = 14.0f, .startScale = 1.0f, .endScale = 1.3f, .fadeStart = 0.2f,
 		  .alphaFromBrightness = true, .followFrame = 6.0f },
+		// SLASH_WAVE
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
+		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
+		  .stopWithTarget = true, .alphaFromBrightness = true },
 	};
 
 	// -1Å`1 ÇÃóêêî

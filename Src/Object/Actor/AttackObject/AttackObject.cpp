@@ -1,4 +1,5 @@
 #include "AttackObject.h"
+#include<cmath>
 #include"../../Manager/ActorManager/ActorManager.h"
 #include"../../../Manager/Scene/SceneManager.h"
 #include"../../Common/AnimationController.h"
@@ -19,14 +20,25 @@ void AttackObject::SubInit(void)
 	{
 		const Transform& t = owner->GetTransform();
 		dir_ = t.GetForward();
+		// 攻撃の向きを、出した時の前方向にする（付いていくエフェクトの向きに使う）
+		transform_.quaRot = Quaternion::Euler(0.0, atan2f(dir_.x, dir_.z), 0.0);
 		transform_.pos = VAdd(t.pos, 
 			VAdd(VScale(dir_, param_.forwardOffset),VGet(0.0f, param_.height, 0.0f))
 		);
 		// 斬撃（攻撃した人に少しの間付いていく。向きは攻撃した人の前、傾きは攻撃ごと）
 		if (param_.slashEffect != EFFECT::NONE)
 		{
-			EffectManager::GetInstance().PlayFollow(param_.slashEffect, ownerID_,
-				VGet(0.0f, param_.height, 0.0f), 1.0f, "", param_.slashRoll);
+			if (param_.slashFollowSelf)
+			{
+				// 飛ぶ斬撃：攻撃そのものに付いていく
+				EffectManager::GetInstance().PlayFollow(param_.slashEffect, GetEntityID(),
+					VGet(0.0f, 0.0f, 0.0f), 1.0f, "", param_.slashRoll);
+			}
+			else
+			{
+				EffectManager::GetInstance().PlayFollow(param_.slashEffect, ownerID_,
+					VGet(0.0f, param_.height, 0.0f), 1.0f, "", param_.slashRoll);
+			}
 		}
 	}
 	else

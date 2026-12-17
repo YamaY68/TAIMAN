@@ -158,7 +158,11 @@ void SwordsMan::InitAnimation(void)
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
 	heavyMeleeAttack.damage = 20;
-	heavyMeleeAttack.slashEffect = EFFECT::SLASH_HEAVY;
+	heavyMeleeAttack.speed = 12.0f;			// 前へ飛ぶ（1フレームあたり）
+	heavyMeleeAttack.lifeTime = 0.8f;		// 飛んでいる秒数
+	heavyMeleeAttack.maxHitCount = -1;		// 何体でも貫通（同じ敵には1回）
+	heavyMeleeAttack.slashEffect = EFFECT::SLASH_WAVE;
+	heavyMeleeAttack.slashFollowSelf = true;	// 斬撃を攻撃そのものに付ける（飛ぶ斬撃）
 	heavyMeleeAttack.hitEffect = EFFECT::HIT_HEAVY;	// 強攻撃は大きい閃光
 
 	RegisterAttack("LightAttack", lightMeleeAttack);
