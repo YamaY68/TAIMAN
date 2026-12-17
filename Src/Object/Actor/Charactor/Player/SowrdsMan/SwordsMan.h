@@ -44,6 +44,10 @@ private:
     static constexpr const char* SWORD_FRAME_NAME = "Paladin_J_Nordstrom";	// 剣のメッシュ（名前が入れ替わっている）
     static constexpr float SWORD_GLOW_MAX = 3.0f;	// 溜め切った時の剣の光る強さ
     int swordFrame_ = -1;
+    static constexpr const char* SWORD_JOINT_NAME = "mixamorig:Sword_joint";	// 剣の付け根の骨（点光源を置く）
+    static constexpr float SWORD_LIGHT_INTENSITY = 2.0f;	// 溜め切った時の点光源の強さ
+    static constexpr float SWORD_LIGHT_RANGE = 250.0f;		// 点光源の届く範囲
+    int swordJointFrame_ = -1;
 
     //ブレイク攻撃が当たる瞬間の演出（揺れ・白い光・衝撃波）
     void PlayBreakImpact(const AttackParam& param);

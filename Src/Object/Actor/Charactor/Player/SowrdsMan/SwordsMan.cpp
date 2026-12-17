@@ -50,6 +50,7 @@ void SwordsMan::SubInit(void)
 
 	InitAnimation();
 	swordFrame_ = MV1SearchFrame(transform_.modelId, SWORD_FRAME_NAME);
+	swordJointFrame_ = MV1SearchFrame(transform_.modelId, SWORD_JOINT_NAME);
 	kind_ = ENTITY_KIND::PLAYER;
 	bodyType_ = BodyType::DYNAMIC;
 	ChangeState<IdleState>();
@@ -166,6 +167,18 @@ void SwordsMan::Draw3D(void)
 	renderer.SubmitExcluding(transform_.modelId, { swordFrame_ }, *material_);
 	renderer.Submit(transform_.modelId, swordFrame_, MaterialManager::GetInstance().Get(MATERIAL::PLAYER_SWORD),
 		{ SWORD_GLOW_COLOR.x * g, SWORD_GLOW_COLOR.y * g, SWORD_GLOW_COLOR.z * g, 0.0f });
+
+	// 剣が光っている間は、周りも青く照らす
+	if (g > 0.01f && swordJointFrame_ >= 0)
+	{
+		const VECTOR p = MV1GetFramePosition(transform_.modelId, swordJointFrame_);
+		sk::PointLight light;
+		light.position = { p.x, p.y, p.z };
+		light.color = { SWORD_GLOW_COLOR.x, SWORD_GLOW_COLOR.y, SWORD_GLOW_COLOR.z };
+		light.intensity = SWORD_LIGHT_INTENSITY * g / SWORD_GLOW_MAX;
+		light.range = SWORD_LIGHT_RANGE;
+		renderer.SubmitPointLight(light);
+	}
 }
 
 // 溜め（Charge）で強くなり、攻撃（Attack）の間に消える
