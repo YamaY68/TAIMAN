@@ -10,6 +10,7 @@ namespace
 	struct FxParams
 	{
 		sk::Float4 color;	// rgb：色、a：光る強さ
+		sk::Float4 option;	// x：1 なら明るさを不透明度にする
 	};
 
 	// 子の出し方
@@ -48,6 +49,7 @@ namespace
 		bool randomRoll = false;			// 出るたびに面の中の角度を変えるか
 		bool stopWithTarget = false;		// 付いていく相手が消えたら一緒に消えるか（false ならその場に残る）
 		float toCamera = 0.0f;				// 描く時にカメラの方へ寄せる距離（体に埋もれないように）
+		bool alphaFromBrightness = false;	// テクスチャの明るさを不透明度にするか（黒い背景の絵を ALPHA で描く時）
 		// 動き（付いていかない時）
 		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
 		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
@@ -59,21 +61,21 @@ namespace
 	const EffectDef TABLE[(int)EFFECT::MAX] =
 	{
 		// HIT
-		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.9f, 0.6f, 1.5f },
+		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.9f, 0.6f, 1.5f },
 		  .lifeFrame = 9.0f, .startScale = 0.3f, .endScale = 1.2f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true, .toCamera = 40.0f },
+		  .billboard = true, .randomRoll = true, .toCamera = 40.0f, .alphaFromBrightness = true },
 		// HIT_HEAVY
-		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.6f, 0.25f, 2.5f },
+		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.6f, 0.25f, 2.5f },
 		  .lifeFrame = 14.0f, .startScale = 0.5f, .endScale = 2.0f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true, .toCamera = 50.0f },
+		  .billboard = true, .randomRoll = true, .toCamera = 50.0f, .alphaFromBrightness = true },
 		// HIT_BREAK
-		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 1.0f, 1.0f, 4.0f },
+		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 1.0f, 1.0f, 4.0f },
 		  .lifeFrame = 20.0f, .startScale = 0.8f, .endScale = 3.0f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true, .toCamera = 60.0f },
+		  .billboard = true, .randomRoll = true, .toCamera = 60.0f, .alphaFromBrightness = true },
 		// HIT_DAMAGE
-		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.15f, 0.1f, 2.0f },
+		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.15f, 0.1f, 2.0f },
 		  .lifeFrame = 12.0f, .startScale = 0.4f, .endScale = 1.5f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true, .toCamera = 40.0f },
+		  .billboard = true, .randomRoll = true, .toCamera = 40.0f, .alphaFromBrightness = true },
 	};
 
 	// -1～1 の乱数
@@ -117,7 +119,7 @@ EffectManager::EffectManager(sk::Renderer& renderer)
 		sk::Material& m = renderer.CreateMaterial("StdModelVS", "FxPS.cso", sk::RenderPass::Transparent);
 		m.SetBlendMode(d.blendMode);
 		m.SetCastShadow(false);
-		m.SetPSParams(FxParams{ d.color });
+		m.SetPSParams(FxParams{ d.color, { d.alphaFromBrightness ? 1.0f : 0.0f, 0.0f, 0.0f, 0.0f } });
 		materials_[i] = &m;
 	}
 }

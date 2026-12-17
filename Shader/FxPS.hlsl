@@ -5,7 +5,8 @@
 
 cbuffer cbMaterial : register(SK_B(SK_CB_MATERIAL))
 {
-    float4 g_color; // rgb：色、a：光る強さ（ブルーム）
+    float4 g_color;  // rgb：色、a：光る強さ（ブルーム）
+    float4 g_option; // x：1 なら明るさを不透明度にする（黒い背景のテクスチャを半透明で描く時）、yzw：予備
 }
 
 // 出力先：0番は色、1番は光る量（半透明は2枚とも必ず出す）
@@ -21,6 +22,12 @@ FxOutput main(PS_INPUT PSInput)
 {
     float4 texColor = diffuseMapTexture.Sample(diffuseMapSampler, PSInput.uv + g_instance.xy);
     float alpha = texColor.a * g_instance.z;
+    if (g_option.x > 0.5f)
+    {
+        // 明るい所ほど不透明（中心が確実に不透明になるように 1.5 倍）
+        float brightness = max(texColor.r, max(texColor.g, texColor.b));
+        alpha *= saturate(brightness * 1.5f);
+    }
     if (alpha < 0.01f)
     {
         discard;
