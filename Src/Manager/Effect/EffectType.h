@@ -17,6 +17,14 @@ enum class EFFECT
 	SHOCKWAVE,	// 衝撃波（後ろを歪ませるだけで、見た目には描かない）
 	SLASH_BREAK,// 斬撃（ブレイク攻撃。青白い）
 	CHARGE_MOTE,// 溜めで剣に集まる粒（青白い）
+	MOTE,		// 粒（白。色は Play の tint で変える。いろんな所で使う）
 	MAX,
 	NONE = MAX,	// 出さない
 };
+
+// エフェクトの色を変える時の値（r, g, b は 0～255。0 は「変えない」に使うので +1 しておく）
+// 色はテクスチャ × 種類の色 × この色。いろんな色で使う物は、種類の色を白にしておく
+constexpr unsigned int FxTint(int r, int g, int b)
+{
+	return (((unsigned int)r << 16) | ((unsigned int)g << 8) | (unsigned int)b) + 1u;
+}

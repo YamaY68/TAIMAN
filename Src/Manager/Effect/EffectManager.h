@@ -24,9 +24,9 @@ public:
 	static void DeleteInstance(void);
 
 	// その場に出す（dir：向き。飛ぶ向き、カメラを向かない種類の面の向き）
-	EffectID Play(EFFECT type, const VECTOR& pos, float scale = 1.0f, const VECTOR& dir = VGet(0.0f, 0.0f, 1.0f), float rollDeg = 0.0f);
+	EffectID Play(EFFECT type, const VECTOR& pos, float scale = 1.0f, const VECTOR& dir = VGet(0.0f, 0.0f, 1.0f), float rollDeg = 0.0f, unsigned int tint = 0);
 	// アクターに付いていく（offset：相手から見た 右・上・前 のずらし、frameName：骨の名前。空なら相手の位置）
-	EffectID PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale = 1.0f, const std::string& frameName = "", float rollDeg = 0.0f);
+	EffectID PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale = 1.0f, const std::string& frameName = "", float rollDeg = 0.0f, unsigned int tint = 0);
 	// 付いていくのをやめて、その場に残す
 	void Detach(EffectID id);
 	// 途中で消す
@@ -86,7 +86,9 @@ private:
 		float alpha = 1.0f;		// 今の不透明度（Draw3D で決め、マスクを描く時にも使う）
 		float uvOffset = 0.0f;	// UV の横のずれ（randomUV の時）
 		float stretchY = 1.0f;	// 縦の長さの倍率
-		float gap = 0.0f;		// 途切れの多さ（シェーダーの g_instance.w）
+		float gap = 0.0f;		// 途切れの多さ（MiasmaPS の g_instance.w）
+		unsigned int tint = 0;	// 色（FxTint。0：変えない。FxPS の g_instance.w）
+		bool childrenPending = false;	// 子をまだ出していない（PlayFollow：付いていって位置が決まってから出す）
 	};
 	static constexpr int MAX_INSTANCES = 512;
 

@@ -70,6 +70,7 @@ namespace
 		int count = 1;						// 1回に出す数
 		VECTOR offset = { 0.0f, 0.0f, 0.0f };	// 親からのずらし（ワールド）
 		float offsetRandom = 0.0f;			// ずらしのばらつき（この半径の中でランダム）
+		unsigned int tint = 0;				// 子の色（FxTint。0：親の色を受け継ぐ）
 	};
 	constexpr int MAX_CHILDREN = 3;
 
@@ -139,11 +140,13 @@ namespace
 		// SLASH
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.9f, 0.95f, 1.0f, 3.0f },
 		  .lifeFrame = 10.0f, .startScale = 0.9f, .endScale = 1.15f, .fadeStart = 0.2f,
-		  .alphaFromBrightness = true, .followFrame = 4.0f },
+		  .alphaFromBrightness = true, .followFrame = 4.0f,
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 5, .offsetRandom = 40.0f, .tint = FxTint(230, 242, 255) } } },
 		// SLASH_HEAVY
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
 		  .lifeFrame = 14.0f, .startScale = 1.0f, .endScale = 1.3f, .fadeStart = 0.2f,
-		  .alphaFromBrightness = true, .followFrame = 6.0f },
+		  .alphaFromBrightness = true, .followFrame = 6.0f,
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 8, .offsetRandom = 40.0f, .tint = FxTint(255, 179, 77) } } },
 		// SLASH_WAVE
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
@@ -167,6 +170,11 @@ namespace
 		  .lifeFrame = 20.0f, .startScale = 0.15f, .endScale = 0.04f, .fadeStart = 0.8f,
 		  .billboard = true, .randomRoll = true, .alphaFromBrightness = true, .fadeIn = 0.3f, .realTime = true,
 		  .speed = 3.0f },
+		// MOTE（外へ飛び散って、少し落ちながら消える。色は tint で変える）
+		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 1.0f, 1.0f, 4.0f },
+		  .lifeFrame = 18.0f, .startScale = 0.12f, .endScale = 0.02f, .fadeStart = 0.5f,
+		  .billboard = true, .randomRoll = true, .alphaFromBrightness = true,
+		  .speed = 1.5f, .speedRandom = 2.0f, .dirRandom = 1.5f, .gravity = 0.03f },
 	};
 
 	// -1～1 の乱数
@@ -248,16 +256,17 @@ EffectManager::~EffectManager(void)
 	for (auto& g : ghosts_) if (g.model != -1) MV1DeleteModel(g.model);
 }
 
-EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)
+EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg, unsigned int tint)
 {
 	Instance* e = Spawn(type, pos, scale, dir, rollDeg);
 	if (!e) return INVALID_EFFECT_ID;
+	e->tint = tint;
 	EffectID id = e->id;
 	SpawnChildren(*e);
 	return id;
 }
 
-EffectID EffectManager::PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale, const std::string& frameName, float rollDeg)
+EffectID EffectManager::PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale, const std::string& frameName, float rollDeg, unsigned int tint)
 {
 	Instance* e = Spawn(type, VGet(0.0f, 0.0f, 0.0f), scale, VGet(0.0f, 0.0f, 1.0f), rollDeg);
 	if (!e) return INVALID_EFFECT_ID;
@@ -267,8 +276,9 @@ EffectID EffectManager::PlayFollow(EFFECT type, EntityID target, const VECTOR& o
 	e->frameName = frameName;
 	e->frameIndex = frameName.empty() ? -1 : -2;
 	e->velocity = VGet(0.0f, 0.0f, 0.0f);
+	e->tint = tint;
+	e->childrenPending = true;	// 子は、最初の Update で付いていって位置が決まってから出す（今出すと原点に出る）
 	EffectID id = e->id;
-	SpawnChildren(*e);	// ※子の位置は、最初の Update で親が付いていった後に合う
 	return id;
 }
 
@@ -348,6 +358,11 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 		{
 			UpdateFollow(e, world);
 			if (!e.active) continue;
+			if (e.childrenPending)
+			{
+				e.childrenPending = false;
+				SpawnChildren(e);
+			}
 		}
 		else
 		{
@@ -369,7 +384,8 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 				for (int n = 0; n < c.count; n++)
 				{
 					VECTOR pos = VAdd(VAdd(e.pos, c.offset), RandOffset(c.offsetRandom));
-					Spawn(c.type, pos, e.scale, e.dir);
+					const unsigned int tint = c.tint ? c.tint : e.tint;
+					if (Instance* child = Spawn(c.type, pos, e.scale, e.dir)) child->tint = tint;
 				}
 			}
 		}
@@ -494,7 +510,7 @@ void EffectManager::Draw3D(void)
 		MV1SetScale(e.model, VGet(scale, scale * e.stretchY, scale));
 		MV1SetPosition(e.model, drawPos);
 
-		sk::Float4 inst = { d.uvSpeedU * e.frame + e.uvOffset, d.uvSpeedV * e.frame, alpha, e.gap };
+		sk::Float4 inst = { d.uvSpeedU * e.frame + e.uvOffset, d.uvSpeedV * e.frame, alpha, e.tint ? (float)e.tint : e.gap };	// w：色（無ければ Miasma の途切れ）
 		if (d.distortOnly) continue;	// 歪みのマスクにだけ描く（DrawDistort で使う）
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
 	}
@@ -701,6 +717,8 @@ EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, fl
 	slot->uvOffset = d.randomUV ? GetRand(1000) / 1000.0f : 0.0f;	// 1本ごとに形を変える
 	slot->stretchY = d.stretchMin + (d.stretchMax - d.stretchMin) * GetRand(1000) / 1000.0f;
 	slot->gap = d.randomGap * GetRand(1000) / 1000.0f;
+	slot->tint = 0;
+	slot->childrenPending = false;
 
 	// 向きと速さ（ばらつきを足す）
 	VECTOR v = (VSize(dir) > 0.0001f) ? VNorm(dir) : VGet(0.0f, 0.0f, 1.0f);
@@ -722,6 +740,7 @@ void EffectManager::SpawnChildren(const Instance& parent)
 	VECTOR parentPos = parent.pos;
 	VECTOR parentDir = parent.dir;
 	float parentScale = parent.scale;
+	unsigned int parentTint = parent.tint;
 
 	for (int i = 0; i < MAX_CHILDREN; i++)
 	{
@@ -732,6 +751,7 @@ void EffectManager::SpawnChildren(const Instance& parent)
 			VECTOR ofs = VAdd(c.offset, RandOffset(c.offsetRandom));
 			Instance* child = Spawn(c.type, VAdd(parentPos, ofs), parentScale, parentDir);
 			if (!child) continue;
+			child->tint = c.tint ? c.tint : parentTint;	// 指定が無ければ親の色を受け継ぐ
 			if (c.spawn == CHILD_SPAWN::FOLLOW)
 			{
 				child->follow = FOLLOW::EFFECT;
