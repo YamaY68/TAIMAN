@@ -195,6 +195,7 @@
     <ClCompile Include="Src\Object\Actor\Camera\CameraManager.cpp" />
     <ClCompile Include="Src\Object\Actor\Camera\DebugFreeVirtualCamera.cpp" />
     <ClCompile Include="Src\Object\Actor\Camera\EventPathVirtualCamera.cpp" />
+    <ClCompile Include="Src\Object\Actor\Camera\BreakAttackVirtualCamera.cpp" />
     <ClCompile Include="Src\Object\Actor\Camera\LockOnVirtualCamera.cpp" />
     <ClCompile Include="Src\Scene\SceneGame\SceneGame.cpp" />
     <ClCompile Include="Src\Scene\SceneSelect\SceneSelect.cpp" />
@@ -294,6 +295,7 @@
     <ClInclude Include="Src\Object\Actor\Camera\CameraManager.h" />
     <ClInclude Include="Src\Object\Actor\Camera\DebugFreeVirtualCamera.h" />
     <ClInclude Include="Src\Object\Actor\Camera\EventPathVirtualCamera.h" />
+    <ClInclude Include="Src\Object\Actor\Camera\BreakAttackVirtualCamera.h" />
     <ClInclude Include="Src\Object\Actor\Camera\LockOnVirtualCamera.h" />
     <ClInclude Include="Src\Object\Actor\Camera\CameraState.h" />
     <ClInclude Include="Src\Scene\SceneGame\SceneGame.h" />

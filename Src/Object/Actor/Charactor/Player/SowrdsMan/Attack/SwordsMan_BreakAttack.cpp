@@ -4,6 +4,7 @@
 #include"../../../Enemy/EnemyBase.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../../State/IdleState.h"
+#include"../SwordsMan.h"
 #include"../../../../../../Manager/Event/EventManager.h"
 #include"../../../../../../Manager/Event/Events.h"
 
@@ -32,6 +33,10 @@ void SwordsMan_BreakAttack::Enter(ActorBase* owner)
 	player->SetForceInvincible(true);
 	isDirecting_ = true;
 
+	// 演出カメラ
+	lastEnemyPos_ = target->GetTransform().pos;
+	if (auto* sword = dynamic_cast<SwordsMan*>(owner)) sword->StartBreakCamera();
+
 	if (auto* anim = owner->GetAnimationController())
 	{
 		anim->Play((int)PlayerBase::ANIMATION_TYPE::RUN);
@@ -50,15 +55,20 @@ void SwordsMan_BreakAttack::Update(ActorBase* owner)
 		owner->ChangeState<IdleState>();
 		return;
 	}
+	// 毎フレームIDで引き直す（消えた敵を指さないように）
+	auto* player = static_cast<PlayerBase*>(owner);
+	auto* target = dynamic_cast<EnemyBase*>(player->GetActorById(targetId_));
+
+	// 演出カメラ（敵が見つからない時は最後の位置で）
+	if (target) lastEnemyPos_ = target->GetTransform().pos;
+	if (auto* sword = dynamic_cast<SwordsMan*>(owner)) sword->UpdateBreakCamera(lastEnemyPos_);
+
 	if (isAttacking_)
 	{
 		if (anim->IsEnd()) owner->ChangeState<IdleState>();
 		return;
 	}
 
-	// 毎フレームIDで引き直す（消えた敵を指さないように）
-	auto* player = static_cast<PlayerBase*>(owner);
-	auto* target = dynamic_cast<EnemyBase*>(player->GetActorById(targetId_));
 	if (!target)
 	{
 		owner->ChangeState<IdleState>();
@@ -94,4 +104,5 @@ void SwordsMan_BreakAttack::Exit(ActorBase* owner)
 	owner->SetIgnoreTimeScale(false);
 	EventManager::GetInstance().Publish(BulletTimeEndEvent{});
 	static_cast<PlayerBase*>(owner)->SetForceInvincible(false);
+	if (auto* sword = dynamic_cast<SwordsMan*>(owner)) sword->StopBreakCamera();
 }

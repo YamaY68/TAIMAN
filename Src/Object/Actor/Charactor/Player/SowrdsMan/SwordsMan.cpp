@@ -1,6 +1,7 @@
 #include "SwordsMan.h"
 #include<memory>
 #include<filesystem>
+#include<algorithm>
 #include"../../../../Common/AnimationController.h"
 #include"../../../../../Utility/AsoUtility.h"
 #include"../State/CommonStates.h"
@@ -65,6 +66,13 @@ void SwordsMan::SubInit(void)
 		cameraManager_->AddCamera(followCamera_.get());
 		cameraManager_->AddCamera(lockOnCamera_.get());
 	}
+
+	// ブレイク攻撃の演出カメラ（普段はオフ）
+	breakCamera_ = std::make_unique<BreakAttackVirtualCamera>();
+	if (cameraManager_)
+	{
+		cameraManager_->AddCamera(breakCamera_.get());
+	}
 }
 
 void SwordsMan::SubDraw(void)
@@ -79,7 +87,50 @@ void SwordsMan::SubDraw(void)
 
 void SwordsMan::SubRelease(void)
 {
+	if (cameraManager_ && breakCamera_)
+	{
+		cameraManager_->RemoveCamera(breakCamera_.get());
+	}
 	PlayerBase::SubRelease();
+}
+
+void SwordsMan::StartBreakCamera(void)
+{
+	if (!cameraManager_ || !breakCamera_) return;
+	breakCamera_->Start(cameraManager_->GetState());
+}
+
+void SwordsMan::UpdateBreakCamera(const VECTOR& enemyPos)
+{
+	if (!breakCamera_ || !breakCamera_->IsActive()) return;
+
+	// 回り込み：アニメの始まり～溜め（Charge）の終わり、半回転：攻撃（Attack）の範囲。ダッシュ中はどちらも 0
+	float turnIn = 0.0f, halfTurn = 0.0f;
+	if (animationController_ && animationController_->GetPlayType() == (int)ANIMATION_TYPE::BREAK_ATTACK)
+	{
+		const float rate = animationController_->GetProgressRate();
+		float cs = 0.0f, ce = 0.0f, as = 0.0f, ae = 0.0f;
+		if (GetNotifyRange("Charge", cs, ce) && ce > 0.0f) turnIn = rate / ce;
+		else turnIn = 1.0f;
+		if (GetNotifyRange("Attack", as, ae) && ae > as) halfTurn = (rate - as) / (ae - as);
+		turnIn = (std::min)((std::max)(turnIn, 0.0f), 1.0f);
+		halfTurn = (std::min)((std::max)(halfTurn, 0.0f), 1.0f);
+	}
+	breakCamera_->SetFocus(transform_.pos, enemyPos, turnIn, halfTurn);
+}
+
+void SwordsMan::StopBreakCamera(void)
+{
+	if (!breakCamera_ || !breakCamera_->IsActive()) return;
+	breakCamera_->Stop();
+
+	// ロックオン中でなければ、フォローカメラの向きを今の絵に合わせる（元の角度へ振り戻らないように）
+	if (cameraManager_ && followCamera_ && !(lockOnCamera_ && lockOnCamera_->HasTarget()))
+	{
+		const CameraState& cur = cameraManager_->GetState();
+		followCamera_->SyncOrientationFrom(cur.position, cur.target);
+		followCamera_->Update();
+	}
 }
 
 void SwordsMan::Draw3D(void)

@@ -1,6 +1,7 @@
 #pragma once
 #include"../PlayerBase.h"
 #include"../../../Collider/HitContext.h"
+#include"../../../Camera/BreakAttackVirtualCamera.h"
 
 class SwordsMan :
     public PlayerBase
@@ -21,6 +22,11 @@ public:
     //3Dの描画（体と剣を分けて登録。剣は溜めで光る）
     void Draw3D(void)override;
 
+    //ブレイク攻撃の演出カメラ（ステートから呼ぶ）
+    void StartBreakCamera(void);                        //今のカメラの状態から始める
+    void UpdateBreakCamera(const VECTOR& enemyPos);     //毎フレーム（Notify の Charge と Attack から進み具合を計算）
+    void StopBreakCamera(void);                         //止めて、フォローカメラの向きを今の絵に合わせる
+
     //ブレイク攻撃の固定ダメージ
     static constexpr int BREAK_ATTACK_DAMAGE = 50;
 private:
@@ -38,4 +44,6 @@ private:
     static constexpr const char* SWORD_FRAME_NAME = "Paladin_J_Nordstrom";	// 剣のメッシュ（名前が入れ替わっている）
     static constexpr float SWORD_GLOW_MAX = 3.0f;	// 溜め切った時の剣の光る強さ
     int swordFrame_ = -1;
+
+    std::unique_ptr<BreakAttackVirtualCamera> breakCamera_ = nullptr;
 };

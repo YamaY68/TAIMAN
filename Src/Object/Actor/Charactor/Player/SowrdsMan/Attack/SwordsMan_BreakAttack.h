@@ -27,5 +27,6 @@ private:
 
     uint32_t targetId_ = 0xffffffff;
     bool isAttacking_ = false;
-    bool isDirecting_ = false;  // バレットタイム・無敵を掛けたか
+    bool isDirecting_ = false;  // バレットタイム・無敵・演出カメラを掛けたか
+    VECTOR lastEnemyPos_ = { 0.0f, 0.0f, 0.0f };  // 敵が見つからないフレームはこの位置でカメラを動かす
 };
