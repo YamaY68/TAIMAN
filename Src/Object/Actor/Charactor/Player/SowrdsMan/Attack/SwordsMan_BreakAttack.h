@@ -1,5 +1,6 @@
 #pragma once
 #include<cstdint>
+#include<DxLib.h>
 #include "../../../../Common/IState.h"
 class ActorBase;
 

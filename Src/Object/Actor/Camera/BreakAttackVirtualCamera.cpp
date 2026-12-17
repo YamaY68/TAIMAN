@@ -50,9 +50,9 @@ void BreakAttackVirtualCamera::SetFocus(const VECTOR& playerPos, const VECTOR& e
 	startDist_ = sqrtf(off.x * off.x + off.z * off.z);
 	startHeight_ = off.y;
 
-	// 回る向き：敵側へ近い方。半回転も同じ向きに続ける
+	// 回る向き：最初に敵側へ近い方で決め、最後まで変えない（真反対の時に毎フレーム向きが入れ替わらないように）
 	VECTOR toEnemy = VSub(enemyPos_, playerPos_);
-	const float yawEnemy = atan2f(toEnemy.x, toEnemy.z) + SIDE_OFFSET_DEG * PI / 180.0f;
+	const float yawEnemy = atan2f(toEnemy.x, toEnemy.z);
 	turnSign_ = (WrapAngle(yawEnemy - startYaw_) >= 0.0f) ? 1.0f : -1.0f;
 }
 
@@ -75,11 +75,16 @@ void BreakAttackVirtualCamera::Update(void)
 	const float a = Smooth(turnIn_);
 	const float b = Smooth(halfTurn_);
 
-	// 回り込みは近い方へ（敵とプレイヤーが動いても毎フレーム追う）
-	const float diff = WrapAngle(yawEnemy - startYaw_);
-	const float yaw = startYaw_ + diff * a + turnSign_ * PI * b;
-	const float dist = Lerp(startDist_, DIST, a);
-	const float height = Lerp(startHeight_, HEIGHT, a);
+	// 回り込みの角度は、決めた向きで測る（0～2π の間で turnSign_ の向き）
+	float diff = WrapAngle(yawEnemy - startYaw_);
+	if (diff * turnSign_ < 0.0f) diff += turnSign_ * PI * 2.0f;
+	// 回り込み（diff）＋ 残り ＝ ちょうど1周。最後は始まりと同じ向きに戻る
+	const float rest = turnSign_ * PI * 2.0f - diff;
+	const float yaw = startYaw_ + diff * a + rest * b;
+
+	// 距離・高さ・画角：回り込みで寄せ、2段目で始まりの値へ戻す
+	const float dist = Lerp(Lerp(startDist_, DIST, a), startDist_, b);
+	const float height = Lerp(Lerp(startHeight_, HEIGHT, a), startHeight_, b);
 
 	state_.position = VAdd(pivot, VGet(sinf(yaw) * dist, height, cosf(yaw) * dist));
 
@@ -88,8 +93,7 @@ void BreakAttackVirtualCamera::Update(void)
 	state_.target = LerpV(LerpV(from_.target, playerChest, a), enemyChest, b);
 
 	const float fovCharge = FOV_CHARGE_DEG * PI / 180.0f;
-	const float fovAttack = FOV_ATTACK_DEG * PI / 180.0f;
-	state_.fovRad = Lerp(Lerp(from_.fovRad, fovCharge, a), fovAttack, b);
+	state_.fovRad = Lerp(Lerp(from_.fovRad, fovCharge, a), from_.fovRad, b);
 	state_.nearClip = from_.nearClip;
 	state_.farClip = from_.farClip;
 	state_.upVector = VGet(0.0f, 1.0f, 0.0f);

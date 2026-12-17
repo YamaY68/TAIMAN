@@ -3,7 +3,7 @@
 
 // ブレイク攻撃の演出カメラ
 // ・今のカメラから始めて、プレイヤーと敵の真ん中を中心に「敵側からプレイヤーを見る」位置へ回り込む（turnIn）
-// ・そこから同じ向きにもう半回転して「プレイヤーの後ろから敵を見る」位置へ（halfTurn）
+// ・そこから同じ向きに残りを回って、ちょうど1周（始まりと同じ向き）へ戻る（halfTurn：2段目の進み具合）
 // ・自分では何も探さない。位置と進み具合は毎フレーム SetFocus でもらう
 class BreakAttackVirtualCamera :
     public VirtualCameraBase
@@ -13,7 +13,7 @@ public:
 
     // 今のカメラの状態から始める
     void Start(const CameraState& from);
-    // 毎フレーム：プレイヤー・敵の位置と進み具合（turnIn：敵側へ回り込む、halfTurn：もう半回転。どちらも 0～1）
+    // 毎フレーム：プレイヤー・敵の位置と進み具合（turnIn：敵側へ回り込む、halfTurn：残りを回って1周。どちらも 0～1）
     void SetFocus(const VECTOR& playerPos, const VECTOR& enemyPos, float turnIn, float halfTurn);
     // 止める（CameraManager が元のカメラへ補間して戻す）
     void Stop(void) { SetActive(false); }
@@ -28,7 +28,6 @@ private:
     static constexpr float HEIGHT = 40.0f;          // 回り込んだ後の高さ（中心から。少し低め）
     static constexpr float SIDE_OFFSET_DEG = 25.0f; // 敵の真後ろからずらす角度（敵の体でプレイヤーが隠れないように）
     static constexpr float FOV_CHARGE_DEG = 45.0f;  // 溜めで寄る画角
-    static constexpr float FOV_ATTACK_DEG = 55.0f;  // 半回転で戻す画角
 
     CameraState from_;
     VECTOR playerPos_ = { 0.0f, 0.0f, 0.0f };
@@ -39,5 +38,5 @@ private:
     float startYaw_ = 0.0f;     // 最初に位置をもらった時の、中心から見たカメラの向き
     float startDist_ = 0.0f;
     float startHeight_ = 0.0f;
-    float turnSign_ = 1.0f;     // 回る向き（回り込みと半回転で同じ）
+    float turnSign_ = 1.0f;     // 回る向き（最初に決めて、1周するまで変えない）
 };
