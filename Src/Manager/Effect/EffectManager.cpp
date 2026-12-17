@@ -36,7 +36,7 @@ namespace
 	constexpr float GHOST_INTERVAL = 3.0f;	// 残像を残す間隔（フレーム）
 	constexpr float GHOST_LIFE = 18.0f;		// 1つの残像が消えるまで（フレーム）
 	constexpr float GHOST_ALPHA = 0.8f;		// 出た時の不透明度
-	const sk::Float4 GHOST_COLOR = { 0.4f, 0.6f, 1.0f, 2.0f };	// rgb：色、a：光る強さ
+	const sk::Float4 GHOST_COLOR = { 0.75f, 0.75f, 0.75f, 1.0f };	// rgb：色（白～グレー）、a：光る強さ
 
 	// 子の出し方
 	enum class CHILD_SPAWN
