@@ -354,9 +354,6 @@
     <FxCompile Include="Shader\MiasmaPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shader\GradePS.hlsl">
-      <ShaderType>Pixel</ShaderType>
-    </FxCompile>
     <FxCompile Include="Shader\FxPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>

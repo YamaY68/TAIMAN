@@ -24,16 +24,6 @@
 #include"../../Object/Actor/AttackObject/AttackObject.h"
 #include"../../Manager/Effect/EffectManager.h"
 
-namespace
-{
-	// GradePS の cbGrade と同じ並び
-	struct GradeParams
-	{
-		sk::Float4 tint;
-		sk::Float4 vignette;
-	};
-}
-
 SceneGame::SceneGame(void)
 {
 }
@@ -68,14 +58,16 @@ void SceneGame::SubInit(void)
 	EffectManager::GetInstance().Clear();
 	EffectManager::GetInstance().StartAmbient(EFFECT::MIASMA, 35.0f, 1500.0f, 30.0f);	// 床から湧くもや
 
-	// 空間を暗く赤っぽくする（光と、画面全体の色味。SubRelease で戻す）
-	auto& renderer = SceneManager::GetInstance().GetRenderer();
-	prevLight_ = renderer.Light();
-	renderer.Light().color = { 0.9f, 0.6f, 0.55f };
-	renderer.Light().ambient = { 0.3f, 0.15f, 0.15f };
-	auto& grade = SceneManager::GetInstance().GetGradeEffect();
-	grade.SetParams(GradeParams{ { 0.7f, 0.5f, 0.5f, 1.0f }, { 0.5f, 0.4f, 0.6f, 0.0f } });
-	grade.SetEnabled(true);
+	// フォグ（空間だけ。キャラとエフェクトにはかからない。SubRelease で止める）
+	sk::FogSettings& fog = SceneManager::GetInstance().GetRenderer().Fog();
+	fog.enabled = true;
+	fog.color = { 0.08f, 0.01f, 0.01f };
+	fog.start = 300.0f;
+	fog.end = 2500.0f;
+	fog.maxAmount = 0.85f;
+	fog.heightTop = 120.0f;		// 床（上面 y=30）の少し上まで
+	fog.heightRange = 90.0f;
+	fog.heightAmount = 0.5f;
 }
 
 void SceneGame::SubUpdate(void)
@@ -245,8 +237,7 @@ void SceneGame::SubRelease(void)
 	if (collisionManager_) collisionManager_->Clear();
 	if (factoryManager_)   factoryManager_->Clear();
 	EffectManager::GetInstance().StopAmbient();
-	SceneManager::GetInstance().GetRenderer().Light() = prevLight_;
-	SceneManager::GetInstance().GetGradeEffect().SetEnabled(false);
+	SceneManager::GetInstance().GetRenderer().Fog().enabled = false;
 	EffectManager::GetInstance().Clear();
 }
 

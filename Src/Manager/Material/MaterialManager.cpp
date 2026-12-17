@@ -18,13 +18,14 @@ namespace
 		sk::RenderPass pass;
 		sk::Float4 color;
 		bool castShadow;
+		bool receiveFog;	// フォグを受けるか（キャラは受けない。空間だけにかける）
 	};
 	const MaterialDef TABLE[(int)MATERIAL::MAX] =
 	{
-		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, true  },	// STANDARD
-		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false },	// STAGE
-		{ "StdModelVS", "UnlitPS.cso",   sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false },	// SKYDOME
-		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true  },	// PLAYER（明るさはここの 1.4 で調整）
+		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, true,  false },	// STANDARD
+		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, true  },	// STAGE
+		{ "StdModelVS", "UnlitPS.cso",   sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, true  },	// SKYDOME
+		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true,  false },	// PLAYER（明るさはここの 1.4 で調整）
 	};
 }
 
@@ -46,6 +47,11 @@ void MaterialManager::DeleteInstance(void)
 
 MaterialManager::MaterialManager(sk::Renderer& renderer)
 {
+	// フォグを受けない質感（光沢などは標準と同じ）
+	sk::Surface noFog;
+	noFog.fog = 0.0f;
+	int noFogId = renderer.AddSurface(noFog);
+
 	// 全種類をここで作る（ロード中の非同期読み込みでシェーダーを読まないように）
 	for (int i = 0; i < (int)MATERIAL::MAX; i++)
 	{
@@ -53,6 +59,7 @@ MaterialManager::MaterialManager(sk::Renderer& renderer)
 		sk::Material& m = renderer.CreateMaterial(d.vs, d.ps, d.pass);
 		m.SetPSParams(ColorParams{ d.color });
 		m.SetCastShadow(d.castShadow);
+		if (!d.receiveFog) m.SetSurfaceId(noFogId);
 		materials_[i] = &m;
 	}
 }

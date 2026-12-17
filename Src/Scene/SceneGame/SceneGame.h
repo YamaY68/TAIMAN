@@ -1,6 +1,5 @@
 #pragma once
 #include "../SceneBase.h"
-#include<ShaderKit/ShaderKit.h>
 #include<vector>
 #include<memory>
 
@@ -60,7 +59,6 @@ private:
 
 	//決着してリザルト（ポーズ画面）を出したか
 	bool isResultShown_ = false;
-	sk::LightSettings prevLight_;	// ゲーム前の光（SubRelease で戻す）
 
 	//操作方法の表示（TABで切替。リトライしても状態を保つ）
 	static inline bool isShowControls_ = true;

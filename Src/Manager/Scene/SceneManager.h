@@ -80,8 +80,6 @@ public:
 
 	// ShaderKit の描画の窓口（アクターの Submit などで使う）
 	sk::Renderer& GetRenderer(void) { return renderer_; }
-	// 画面全体の色味（ゲームシーンで使う。最初は止めてある）
-	sk::PostEffect& GetGradeEffect(void) { return *gradeEffect_; }
 
 private:
 	// 静的インスタンス
@@ -114,7 +112,6 @@ private:
 
 	// ShaderKit（ゲーム全体で1つ）
 	sk::Renderer renderer_;
-	sk::PostEffect* gradeEffect_ = nullptr;	// 画面全体の色味（GradePS）
 
 	// デルタタイムをリセットする
 	void ResetDeltaTime(void);
