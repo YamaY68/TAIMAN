@@ -4,6 +4,7 @@
 namespace
 {
 	constexpr float PI = 3.14159265f;
+	constexpr float DEG = PI / 180.0f;
 
 	// -π～π に収める
 	float WrapAngle(float a)
@@ -20,6 +21,20 @@ namespace
 	}
 	float Lerp(float a, float b, float t) { return a + (b - a) * t; }
 	VECTOR LerpV(const VECTOR& a, const VECTOR& b, float t) { return VAdd(a, VScale(VSub(b, a), t)); }
+
+	// 中心（プレイヤーと敵の真ん中の上）
+	VECTOR Pivot(const VECTOR& p, const VECTOR& e, float height)
+	{
+		VECTOR pivot = VScale(VAdd(p, e), 0.5f);
+		pivot.y += height;
+		return pivot;
+	}
+	// プレイヤーの後ろ（0°）の向き：敵→プレイヤー
+	float PlayerSideYaw(const VECTOR& p, const VECTOR& e)
+	{
+		VECTOR toPlayer = VSub(p, e);
+		return atan2f(toPlayer.x, toPlayer.z);
+	}
 }
 
 void BreakAttackVirtualCamera::Start(const CameraState& from)
@@ -28,32 +43,32 @@ void BreakAttackVirtualCamera::Start(const CameraState& from)
 	state_ = from;
 	state_.kind_ = CAMERA_KIND::EVENT;
 	hasFocus_ = false;
-	turnIn_ = 0.0f;
-	halfTurn_ = 0.0f;
+	stage1_ = 0.0f;
+	stage2_ = 0.0f;
+	stage3_ = 0.0f;
 	SetActive(true);
 }
 
-void BreakAttackVirtualCamera::SetFocus(const VECTOR& playerPos, const VECTOR& enemyPos, float turnIn, float halfTurn)
+void BreakAttackVirtualCamera::SetFocus(const VECTOR& playerPos, const VECTOR& enemyPos, float stage1, float stage2, float stage3)
 {
 	playerPos_ = playerPos;
 	enemyPos_ = enemyPos;
-	turnIn_ = turnIn;
-	halfTurn_ = halfTurn;
+	stage1_ = stage1;
+	stage2_ = stage2;
+	stage3_ = stage3;
 	if (hasFocus_) return;
 
-	// 最初の1回：今のカメラの位置を、中心から見た向き・距離・高さに直す
+	// 最初の1回：今のカメラの位置を、中心から見た角度・距離・高さに直す
 	hasFocus_ = true;
-	VECTOR pivot = VScale(VAdd(playerPos_, enemyPos_), 0.5f);
-	pivot.y += PIVOT_HEIGHT;
-	VECTOR off = VSub(from_.position, pivot);
-	startYaw_ = atan2f(off.x, off.z);
+	const VECTOR pivot = Pivot(playerPos_, enemyPos_, PIVOT_HEIGHT);
+	const VECTOR off = VSub(from_.position, pivot);
 	startDist_ = sqrtf(off.x * off.x + off.z * off.z);
 	startHeight_ = off.y;
 
-	// 回る向き：最初に敵側へ近い方で決め、最後まで変えない（真反対の時に毎フレーム向きが入れ替わらないように）
-	VECTOR toEnemy = VSub(enemyPos_, playerPos_);
-	const float yawEnemy = atan2f(toEnemy.x, toEnemy.z);
-	turnSign_ = (WrapAngle(yawEnemy - startYaw_) >= 0.0f) ? 1.0f : -1.0f;
+	// 回る向き：今いる側（0°から見て右か左か）。最後まで変えない
+	const float rel = WrapAngle(atan2f(off.x, off.z) - PlayerSideYaw(playerPos_, enemyPos_));
+	turnSign_ = (rel >= 0.0f) ? 1.0f : -1.0f;
+	startAngle_ = fabsf(rel);
 }
 
 void BreakAttackVirtualCamera::Update(void)
@@ -65,35 +80,28 @@ void BreakAttackVirtualCamera::Update(void)
 		return;
 	}
 
-	VECTOR pivot = VScale(VAdd(playerPos_, enemyPos_), 0.5f);
-	pivot.y += PIVOT_HEIGHT;
+	const VECTOR pivot = Pivot(playerPos_, enemyPos_, PIVOT_HEIGHT);
+	const float a = Smooth(stage1_);
+	const float b = Smooth(stage2_);
+	const float c = Smooth(stage3_);
 
-	// 敵側（敵の後ろから少し横にずらした向き）
-	VECTOR toEnemy = VSub(enemyPos_, playerPos_);
-	const float yawEnemy = atan2f(toEnemy.x, toEnemy.z) + turnSign_ * SIDE_OFFSET_DEG * PI / 180.0f;
+	// 角度：始まり → STAGE1 → STAGE2 → 360°
+	const float angle = Lerp(Lerp(Lerp(startAngle_, STAGE1_DEG * DEG, a), STAGE2_DEG * DEG, b), PI * 2.0f, c);
+	const float yaw = PlayerSideYaw(playerPos_, enemyPos_) + turnSign_ * angle;
 
-	const float a = Smooth(turnIn_);
-	const float b = Smooth(halfTurn_);
-
-	// 回り込みの角度は、決めた向きで測る（0～2π の間で turnSign_ の向き）
-	float diff = WrapAngle(yawEnemy - startYaw_);
-	if (diff * turnSign_ < 0.0f) diff += turnSign_ * PI * 2.0f;
-	// 回り込み（diff）＋ 残り ＝ ちょうど1周。最後は始まりと同じ向きに戻る
-	const float rest = turnSign_ * PI * 2.0f - diff;
-	const float yaw = startYaw_ + diff * a + rest * b;
-
-	// 距離・高さ・画角：回り込みで寄せ、2段目で始まりの値へ戻す
-	const float dist = Lerp(Lerp(startDist_, DIST, a), startDist_, b);
-	const float height = Lerp(Lerp(startHeight_, HEIGHT, a), startHeight_, b);
-
+	// 距離・高さ：溜めで寄せ、3段階目で始まりの値へ戻す
+	const float dist = Lerp(Lerp(startDist_, DIST, a), startDist_, c);
+	const float height = Lerp(Lerp(startHeight_, HEIGHT, a), startHeight_, c);
 	state_.position = VAdd(pivot, VGet(sinf(yaw) * dist, height, cosf(yaw) * dist));
 
+	// 見る所：中点 → プレイヤー → 敵
+	const VECTOR mid = VAdd(pivot, VGet(0.0f, CHEST_HEIGHT - PIVOT_HEIGHT, 0.0f));
 	const VECTOR playerChest = VAdd(playerPos_, VGet(0.0f, CHEST_HEIGHT, 0.0f));
 	const VECTOR enemyChest = VAdd(enemyPos_, VGet(0.0f, CHEST_HEIGHT, 0.0f));
-	state_.target = LerpV(LerpV(from_.target, playerChest, a), enemyChest, b);
+	state_.target = LerpV(LerpV(LerpV(from_.target, mid, a), playerChest, b), enemyChest, c);
 
-	const float fovCharge = FOV_CHARGE_DEG * PI / 180.0f;
-	state_.fovRad = Lerp(Lerp(from_.fovRad, fovCharge, a), from_.fovRad, b);
+	// 画角：溜めで寄せ、3段階目で始まりの値へ戻す
+	state_.fovRad = Lerp(Lerp(from_.fovRad, FOV_CHARGE_DEG * DEG, a), from_.fovRad, c);
 	state_.nearClip = from_.nearClip;
 	state_.farClip = from_.farClip;
 	state_.upVector = VGet(0.0f, 1.0f, 0.0f);
