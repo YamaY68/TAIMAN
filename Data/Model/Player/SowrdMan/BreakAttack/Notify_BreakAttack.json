@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {
+      "name": "Sword And Shield Casting",
+      "duration": 3.4694,
+      "notifies": [
+        { "name": "Attack", "arg": "BreakAttack", "type": "range", "start": 1.6700, "end": 2.1900, "startRate": 0.4814, "endRate": 0.6312 }
+      ]
+    }
+  ]
+}
