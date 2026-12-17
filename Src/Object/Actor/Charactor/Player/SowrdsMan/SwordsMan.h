@@ -49,6 +49,12 @@ private:
     static constexpr float SWORD_LIGHT_RANGE = 250.0f;		// 点光源の届く範囲
     int swordJointFrame_ = -1;
 
+    //溜め（Charge）の間、剣に向かって集まる粒を出す
+    void UpdateCharacter(void)override;
+    static constexpr float CHARGE_MOTE_PER_FRAME = 1.5f;	// 溜めの粒を 1フレームに出す数
+    static constexpr float CHARGE_MOTE_DIST = 60.0f;		// 粒を出す、剣からの距離（＝速さ × 出ているフレーム）
+    float chargeMoteTimer_ = 0.0f;
+
     //ブレイク攻撃が当たる瞬間の演出（揺れ・白い光・衝撃波）
     void PlayBreakImpact(const AttackParam& param);
     static constexpr float IMPACT_SHAKE_SEC = 0.35f;     // 揺れる秒数

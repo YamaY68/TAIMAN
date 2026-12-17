@@ -16,6 +16,7 @@ enum class EFFECT
 	MIASMA,		// 床から湧くもや（赤黒い。周りに出し続ける）
 	SHOCKWAVE,	// 衝撃波（後ろを歪ませるだけで、見た目には描かない）
 	SLASH_BREAK,// 斬撃（ブレイク攻撃。青白い）
+	CHARGE_MOTE,// 溜めで剣に集まる粒（青白い）
 	MAX,
 	NONE = MAX,	// 出さない
 };

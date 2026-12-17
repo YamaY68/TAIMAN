@@ -181,6 +181,28 @@ void SwordsMan::Draw3D(void)
 	}
 }
 
+// 溜め（Charge）の間、剣に向かって集まる粒を出す
+void SwordsMan::UpdateCharacter(void)
+{
+	if (!IsInNotify("Charge") || swordJointFrame_ < 0)
+	{
+		chargeMoteTimer_ = 0.0f;
+		return;
+	}
+	const VECTOR center = MV1GetFramePosition(transform_.modelId, swordJointFrame_);
+	chargeMoteTimer_ += CHARGE_MOTE_PER_FRAME;
+	while (chargeMoteTimer_ >= 1.0f)
+	{
+		chargeMoteTimer_ -= 1.0f;
+		// ランダムな向き（-1～1 の立方体から選んで長さをそろえる）
+		VECTOR r = VGet(GetRand(2000) / 1000.0f - 1.0f, GetRand(2000) / 1000.0f - 1.0f, GetRand(2000) / 1000.0f - 1.0f);
+		if (VSize(r) < 0.0001f) continue;
+		r = VNorm(r);
+		// 中心から離れた所に出して、中心へ向かわせる（消える時にちょうど剣に着く）
+		EffectManager::GetInstance().Play(EFFECT::CHARGE_MOTE, VAdd(center, VScale(r, CHARGE_MOTE_DIST)), 1.0f, VScale(r, -1.0f));
+	}
+}
+
 // 溜め（Charge）で強くなり、攻撃（Attack）の間に消える
 float SwordsMan::GetSwordGlow(void) const
 {

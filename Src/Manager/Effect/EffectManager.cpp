@@ -162,6 +162,11 @@ namespace
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.6f, 0.85f, 1.0f, 5.0f },
 		  .lifeFrame = 14.0f, .startScale = 1.0f, .endScale = 1.3f, .fadeStart = 0.2f,
 		  .alphaFromBrightness = true, .followFrame = 6.0f, .realTime = true },
+		// CHARGE_MOTE（出た所から dir の方へ進み、lifeFrame で中心に着く）
+		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.4f, 0.7f, 1.0f, 4.0f },
+		  .lifeFrame = 20.0f, .startScale = 0.15f, .endScale = 0.04f, .fadeStart = 0.8f,
+		  .billboard = true, .randomRoll = true, .alphaFromBrightness = true, .fadeIn = 0.3f, .realTime = true,
+		  .speed = 3.0f },
 	};
 
 	// -1～1 の乱数

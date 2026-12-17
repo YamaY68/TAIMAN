@@ -61,6 +61,9 @@ void PlayerBase::SubUpdate(void)
 			ClearCombo();
 		}
 	}
+	// プレイヤーごとの更新（溜めの粒など）
+	UpdateCharacter();
+
 	// カメラマネージャーが存在しない場合は早期終了
 	if (!cameraManager_) return;
 

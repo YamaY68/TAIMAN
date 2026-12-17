@@ -123,6 +123,8 @@ protected:
 	// 描くときのマテリアル（プレイヤーは少し明るくする）
 	MATERIAL GetMaterialType(void) const override { return MATERIAL::PLAYER; }
 	virtual void ReturnToIdle(void) {};
+	//プレイヤーごとの更新（SubUpdate の最後に呼ぶ。SubUpdate は final なので、派生はこちらを使う）
+	virtual void UpdateCharacter(void) {};
 	virtual void CreateAttack(void) {};
 	void IntendInputMoveDir(void);
 	//カウンターセンサーの追加（InitColliderで呼ぶこと）
