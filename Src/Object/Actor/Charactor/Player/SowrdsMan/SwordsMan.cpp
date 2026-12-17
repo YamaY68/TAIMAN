@@ -104,33 +104,38 @@ void SwordsMan::UpdateBreakCamera(const VECTOR& enemyPos)
 {
 	if (!breakCamera_ || !breakCamera_->IsActive()) return;
 
-	// 1段目（回り込み）と2段目（残りを回って1周）の進み具合。ダッシュ中はどちらも 0
-	float turnIn = 0.0f, halfTurn = 0.0f;
+	// 3段階の進み具合（ダッシュ中はどれも 0）
+	float stage1 = 0.0f, stage2 = 0.0f, stage3 = 0.0f;
 	if (animationController_ && animationController_->GetPlayType() == (int)ANIMATION_TYPE::BREAK_ATTACK)
 	{
 		const float rate = animationController_->GetProgressRate();
 		float cs = 0.0f, ce = 0.0f, as = 0.0f, ae = 0.0f, ts = 0.0f, te = 0.0f;
 		const bool hasAttack = GetNotifyRange("Attack", as, ae) && ae > as;
 
-		// 1段目：アニメの始まり～Charge の終わり（無ければ Attack の始まり）
-		float turnInEnd = 1.0f;
-		if (GetNotifyRange("Charge", cs, ce) && ce > 0.0f) turnInEnd = ce;
-		else if (hasAttack && as > 0.0f) turnInEnd = as;
-		turnIn = rate / turnInEnd;
+		// 1段階目（溜め）：アニメの始まり～Charge の終わり（無ければ Attack の始まり）
+		float end1 = 1.0f;
+		if (GetNotifyRange("Charge", cs, ce) && ce > 0.0f) end1 = ce;
+		else if (hasAttack && as > 0.0f) end1 = as;
+		stage1 = rate / end1;
 
-		// 2段目：Turn の範囲。instant なら Attack の始まり～その時点。無ければ Attack の範囲
-		float s = as, e = ae;
+		// 2段階目（振り下ろし）：Attack の範囲
+		if (hasAttack) stage2 = (rate - as) / (ae - as);
+
+		// 3段階目（通常へ戻る）：Turn の範囲。instant なら Attack の終わり～その時点。無ければ Attack の終わり～アニメの終わり
+		float s3 = hasAttack ? ae : 0.0f, e3 = 1.0f;
 		if (GetNotifyRange("Turn", ts, te))
 		{
-			if (te > ts) { s = ts; e = te; }
-			else if (hasAttack) { s = as; e = ts; }
+			if (te > ts) { s3 = ts; e3 = te; }
+			else { e3 = ts; }
 		}
-		if (e > s) halfTurn = (rate - s) / (e - s);
+		if (e3 > s3) stage3 = (rate - s3) / (e3 - s3);
 
-		turnIn = (std::min)((std::max)(turnIn, 0.0f), 1.0f);
-		halfTurn = (std::min)((std::max)(halfTurn, 0.0f), 1.0f);
+		auto clamp01 = [](float v) { return (std::min)((std::max)(v, 0.0f), 1.0f); };
+		stage1 = clamp01(stage1);
+		stage2 = clamp01(stage2);
+		stage3 = clamp01(stage3);
 	}
-	breakCamera_->SetFocus(transform_.pos, enemyPos, turnIn, halfTurn);
+	breakCamera_->SetFocus(transform_.pos, enemyPos, stage1, stage2, stage3);
 }
 
 void SwordsMan::StopBreakCamera(void)
