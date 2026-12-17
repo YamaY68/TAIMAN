@@ -14,6 +14,7 @@
 #include"../../../../Manager/Event/EventManager.h"
 #include"../../../../Manager/Event/Events.h"
 #include"../../../Common/AnimationController.h"
+#include"../../../../Manager/Effect/EffectManager.h"
 
 EnemyBase::EnemyBase(void)
 {
@@ -21,6 +22,41 @@ EnemyBase::EnemyBase(void)
 
 EnemyBase::~EnemyBase(void)
 {
+}
+
+void EnemyBase::OnNotify(const AnimNotify& n)
+{
+	if (n.name == "Impact")
+	{
+		PlayImpact();
+		return;
+	}
+	CharactorBase::OnNotify(n);
+}
+
+void EnemyBase::PlayImpact(void)
+{
+	// 揺れ（CameraEventHandler が受け取る）
+	if (param_.impactShakePower > 0.0f)
+	{
+		CameraShakeEvent ev;
+		ev.sec_ = param_.impactShakeSec;
+		ev.power_ = param_.impactShakePower;
+		EventManager::GetInstance().Publish(ev);
+	}
+	auto& fx = EffectManager::GetInstance();
+	VECTOR center = VAdd(transform_.pos, VScale(transform_.GetForward(), param_.impactForward));
+	// 衝撃波（少し浮かせる）
+	fx.Play(EFFECT::SHOCKWAVE, VAdd(center, VGet(0.0f, 20.0f, 0.0f)));
+	// 土ぼこり：輪に並べて外へ
+	const int count = param_.impactDustCount;
+	for (int i = 0; i < count; ++i)
+	{
+		float a = DX_TWO_PI_F * (float)i / (float)count;
+		VECTOR dir = VGet(sinf(a), 0.0f, cosf(a));
+		VECTOR pos = VAdd(center, VAdd(VScale(dir, 30.0f), VGet(0.0f, 10.0f, 0.0f)));
+		fx.Play(EFFECT::DUST, pos, 1.0f, dir);
+	}
 }
 
 void EnemyBase::SubLoad(void)
