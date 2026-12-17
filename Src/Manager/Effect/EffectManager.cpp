@@ -158,6 +158,10 @@ namespace
 		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA,
 		  .lifeFrame = 18.0f, .startScale = 0.5f, .endScale = 6.0f, .fadeStart = 0.2f,
 		  .billboard = true, .alphaFromBrightness = true, .distort = 2.0f, .distortOnly = true, .realTime = true },
+		// SLASH_BREAK（SLASH_HEAVY の青白版。ブレイク攻撃中は周りがスローなので等速で消す）
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.6f, 0.85f, 1.0f, 5.0f },
+		  .lifeFrame = 14.0f, .startScale = 1.0f, .endScale = 1.3f, .fadeStart = 0.2f,
+		  .alphaFromBrightness = true, .followFrame = 6.0f, .realTime = true },
 	};
 
 	// -1～1 の乱数

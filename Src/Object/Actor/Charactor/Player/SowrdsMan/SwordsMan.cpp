@@ -313,7 +313,7 @@ void SwordsMan::InitAnimation(void)
 	breakAttack.damage = BREAK_ATTACK_DAMAGE;
 	breakAttack.isBreakAttack = true;
 	breakAttack.opensPostureWindow = false;
-	breakAttack.slashEffect = EFFECT::SLASH_HEAVY;
+	breakAttack.slashEffect = EFFECT::SLASH_BREAK;	// 青白い斬撃（傾きは OnBeforeSpawnAttack で縦に）
 	breakAttack.hitEffect = EFFECT::HIT_BREAK;
 	RegisterAttack("BreakAttack", breakAttack);
 
@@ -429,17 +429,19 @@ void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)
 	auto* state = GetCurrentState();
 
 	// 段ごとの斬撃の傾き（度。モーションの振りに合わせて調整する）
-	struct SlashRoll { decltype(state) s; float roll; };
+	// アニメで決める（ラッシュが同じアニメを使っても、通常攻撃と同じ傾きになるように）
+	struct SlashRoll { ANIMATION_TYPE anim; float roll; };
 	const SlashRoll ROLLS[] =
 	{
-		{ GetState<SwordsMan_LightAttack1>(), 0.0f },	{ GetState<SwordsMan_LightAttack2>(), 20.0f },
-		{ GetState<SwordsMan_LightAttack3>(), -20.0f },	{ GetState<SwordsMan_LightAttack4>(), 0.0f },
-		{ GetState<SwordsMan_HeavyAttack1>(), 45.0f },	{ GetState<SwordsMan_HeavyAttack2>(), -45.0f },
-		{ GetState<SwordsMan_HeavyAttack3>(), 90.0f },	{ GetState<SwordsMan_HeavyAttack4>(), 0.0f },
+		{ ANIMATION_TYPE::LIGHT_ATTACK_1, 0.0f },	{ ANIMATION_TYPE::LIGHT_ATTACK_2, 20.0f },
+		{ ANIMATION_TYPE::LIGHT_ATTACK_3, -20.0f },	{ ANIMATION_TYPE::LIGHT_ATTACK_4, 0.0f },
+		{ ANIMATION_TYPE::HEAVY_ATTACK_1, 45.0f },	{ ANIMATION_TYPE::HEAVY_ATTACK_2, -45.0f },
+		{ ANIMATION_TYPE::HEAVY_ATTACK_3, 90.0f },	{ ANIMATION_TYPE::HEAVY_ATTACK_4, 0.0f },
+		{ ANIMATION_TYPE::BREAK_ATTACK, 90.0f },	// 振り下ろしなので縦
 	};
 	for (const auto& r : ROLLS)
 	{
-		if (state == r.s) { param.slashRoll = r.roll; break; }
+		if (param.animType == (int)r.anim) { param.slashRoll = r.roll; break; }
 	}
 
 	// ラッシュ中のFinishは体幹の窓を開かない

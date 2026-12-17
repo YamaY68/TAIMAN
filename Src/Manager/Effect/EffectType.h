@@ -15,6 +15,7 @@ enum class EFFECT
 	SLASH_WAVE,	// 飛ぶ斬撃（攻撃そのものに付いていく）
 	MIASMA,		// 床から湧くもや（赤黒い。周りに出し続ける）
 	SHOCKWAVE,	// 衝撃波（後ろを歪ませるだけで、見た目には描かない）
+	SLASH_BREAK,// 斬撃（ブレイク攻撃。青白い）
 	MAX,
 	NONE = MAX,	// 出さない
 };
