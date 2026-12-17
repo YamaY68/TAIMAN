@@ -119,6 +119,7 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 65, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 65, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::FINISH, 65, ANIM_PATH + "FinishAttack/Finish.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::BREAK_ATTACK, 65, ANIM_PATH + "BreakAttack/BreakAttack.mv1");
 
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_1, ANIM_PATH + "LightAttack/Notifies_LightAttack1.json");
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_2, ANIM_PATH + "LightAttack/Notifies_LightAttack2.json");
@@ -132,6 +133,7 @@ void SwordsMan::LoadAnimation(void)
 	AddNotifies((int)ANIMATION_TYPE::EVADE, ANIM_PATH + "Notifies_Evade.json");
 	AddNotifies((int)ANIMATION_TYPE::PARRY, ANIM_PATH + "Notifies_Parry.json");
 	AddNotifies((int)ANIMATION_TYPE::FINISH, ANIM_PATH + "FinishAttack/Notifies_Finish.json");
+	AddNotifies((int)ANIMATION_TYPE::BREAK_ATTACK, ANIM_PATH + "BreakAttack/Notifies_BreakAttack.json");
 }
 
 void SwordsMan::InitAnimation(void)
@@ -145,6 +147,7 @@ void SwordsMan::InitAnimation(void)
 	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_3, true);
 	animationController_->SetRootMotion((int)ANIMATION_TYPE::HEAVY_ATTACK_4, true);
 	animationController_->SetRootMotion((int)ANIMATION_TYPE::FINISH, true);
+	animationController_->SetRootMotion((int)ANIMATION_TYPE::BREAK_ATTACK, true);
 
 	AttackParam lightMeleeAttack;
 	lightMeleeAttack.radius = 60.0f;
@@ -185,6 +188,18 @@ void SwordsMan::InitAnimation(void)
 	finish.slashEffect = EFFECT::SLASH_HEAVY;
 	finish.opensPostureWindow = true;	// 通常コンボのフィニッシュは体幹の窓を開く
 	RegisterAttack("FinishAttack", finish);
+
+	// ブレイク攻撃（ブレイク中の敵に当たると大きく怯ませる）
+	AttackParam breakAttack;
+	breakAttack.radius = 80.0f;
+	breakAttack.forwardOffset = 50.0f;
+	breakAttack.height = 50.0f;
+	breakAttack.damage = BREAK_ATTACK_DAMAGE;
+	breakAttack.isBreakAttack = true;
+	breakAttack.opensPostureWindow = false;
+	breakAttack.slashEffect = EFFECT::SLASH_HEAVY;
+	breakAttack.hitEffect = EFFECT::HIT_BREAK;
+	RegisterAttack("BreakAttack", breakAttack);
 
 }
 
@@ -299,14 +314,5 @@ void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)
 	{
 		param.opensPostureWindow = false;
 		return;
-	}
-
-	// ブレイク攻撃（専用アニメができるまではFINISHを流用）
-	if (state == GetState<SwordsMan_BreakAttack>())
-	{
-		param.opensPostureWindow = false;
-		param.isBreakAttack = true;
-		param.damage = BREAK_ATTACK_DAMAGE;
-		param.hitEffect = EFFECT::HIT_BREAK;
 	}
 }

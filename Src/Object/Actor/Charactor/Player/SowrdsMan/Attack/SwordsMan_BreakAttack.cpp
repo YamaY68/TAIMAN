@@ -68,7 +68,7 @@ void SwordsMan_BreakAttack::Update(ActorBase* owner)
 	{
 		if (dist <= DASH_SPEED) owner->GetMoveMent().AddFrameMovePow(to);
 		isAttacking_ = true;
-		anim->Play((int)PlayerBase::ANIMATION_TYPE::FINISH, false, true);
+		anim->Play((int)PlayerBase::ANIMATION_TYPE::BREAK_ATTACK, false, true);
 		return;
 	}
 	owner->GetMoveMent().AddFrameMovePow(VScale(VNorm(to), DASH_SPEED));

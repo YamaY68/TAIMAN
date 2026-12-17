@@ -3,7 +3,7 @@
 #include "../../../../Common/IState.h"
 class ActorBase;
 
-//ブレイク攻撃：ブレイク中の敵へ高速移動してから攻撃（専用アニメができるまではFINISHを流用）
+//ブレイク攻撃：ブレイク中の敵へ高速移動してから攻撃（専用アニメ BreakAttack）
 class SwordsMan_BreakAttack :
     public IState<ActorBase>
 {

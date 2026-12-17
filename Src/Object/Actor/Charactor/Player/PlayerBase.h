@@ -36,6 +36,8 @@ public:
 
 		HIT,
 		DEATH,
+
+		BREAK_ATTACK,	// ブレイク攻撃（後から足したので最後）
     };
 
 	enum class ATTACK_TYPE
