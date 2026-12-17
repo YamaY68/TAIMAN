@@ -24,6 +24,8 @@ private:
 	VECTOR GetHitPos(ActorBase* other) const;
 	//当たった時に画面を揺らす（rate：強さの倍率。ガードされた時は半分）
 	void ShakeOnHit(float rate) const;
+	//パリィされた時の演出（閃光＋粒・小さい衝撃波・揺れ・画面の白フラッシュ）
+	void PlayParryFx(const VECTOR& pos) const;
 	void UpdatePosition(void);
 	void UpdateLifeTime(void);
 	EntityID ownerID_ = 0xffffffff; 

@@ -132,7 +132,8 @@ namespace
 		// PARRY
 		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.1f, 0.1f, 0.2f, 20.0f },
 		  .lifeFrame = 16.0f, .startScale = 0.6f, .endScale = 2.5f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true, .toCamera = 50.0f, .alphaFromBrightness = true },
+		  .billboard = true, .randomRoll = true, .toCamera = 50.0f, .alphaFromBrightness = true,
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 12, .offsetRandom = 20.0f, .tint = FxTint(200, 230, 255) } } },
 		  // GUARD
 		  {.path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.4f, 0.2f, 0.01f, 15.0f },		 
 		  .lifeFrame = 8.0f, .startScale = 0.3f, .endScale = 1.0f, .fadeStart = 0.3f,

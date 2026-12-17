@@ -10,6 +10,14 @@
 #include"../../../Manager/Event/EventManager.h"
 #include"../../../Manager/Event/Events.h"
 
+namespace
+{
+	constexpr float PARRY_SHAKE_SEC = 0.15f;	// パリィの揺れの長さ（秒）
+	constexpr float PARRY_SHAKE_POWER = 3.0f;	// パリィの揺れの強さ
+	constexpr float PARRY_FLASH_FRAMES = 5.0f;	// 画面が白く光るフレーム数
+	constexpr float PARRY_WAVE_SCALE = 0.6f;	// 衝撃波の大きさ（倍率）
+}
+
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
 {
@@ -111,7 +119,7 @@ void AttackObject::OnHit(const HitContext& context)
         case CharactorBase::CounterResult::PARRY:
             if (!contains(hitList_, id)) hitList_.push_back(id);
             if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner())) owner->OnAttackParried();
-            EffectManager::GetInstance().Play(EFFECT::PARRY, GetHitPos(context.otherActor));
+            PlayParryFx(GetHitPos(context.otherActor));
             isDead_ = true;
             break;
         default:
@@ -152,7 +160,7 @@ void AttackObject::OnHit(const HitContext& context)
 		{
 			c->OnParrySucceeded();
 		}
-		EffectManager::GetInstance().Play(EFFECT::PARRY, GetHitPos(context.otherActor));
+		PlayParryFx(GetHitPos(context.otherActor));
 		isDead_ = true;
 		break;
 	case DamageResult::HIT:
@@ -181,6 +189,18 @@ void AttackObject::ShakeOnHit(float rate) const
 	CameraShakeEvent ev;
 	ev.sec_ = param_.hitShakeSec;
 	ev.power_ = param_.hitShakePower * rate;
+	EventManager::GetInstance().Publish(ev);
+}
+
+void AttackObject::PlayParryFx(const VECTOR& pos) const
+{
+	auto& fx = EffectManager::GetInstance();
+	fx.Play(EFFECT::PARRY, pos);						// 閃光（子で青白い粒も出る）
+	fx.Play(EFFECT::SHOCKWAVE, pos, PARRY_WAVE_SCALE);	// 小さい衝撃波
+	fx.StartScreenFlash(PARRY_FLASH_FRAMES);
+	CameraShakeEvent ev;
+	ev.sec_ = PARRY_SHAKE_SEC;
+	ev.power_ = PARRY_SHAKE_POWER;
 	EventManager::GetInstance().Publish(ev);
 }
 
