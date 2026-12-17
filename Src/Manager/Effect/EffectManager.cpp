@@ -150,7 +150,9 @@ namespace
 		// SLASH_WAVE
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
-		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f },
+		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f,
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::TRAIL, .interval = 2.0f, .count = 2,
+		                  .offsetRandom = 30.0f, .tint = FxTint(255, 179, 77) } } },
 		// MIASMA
 		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.8f, 0.05f, 0.02f, 1.5f },
 		  .lifeFrame = 120.0f, .startScale = 0.6f, .endScale = 1.2f, .fadeStart = 0.5f, .uvSpeedV = 0.004f,
