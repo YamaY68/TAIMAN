@@ -141,7 +141,7 @@ void BossBase::OnNotify(const AnimNotify& n)
 		EndCounterBulletTime();
 	}
 	if (n.name == "BulletTimeEnd") return;
-	CharactorBase::OnNotify(n);
+	EnemyBase::OnNotify(n);
 }
 
 bool BossBase::IsInvincible(void) const

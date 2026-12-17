@@ -177,6 +177,11 @@ namespace
 		  .lifeFrame = 18.0f, .startScale = 0.12f, .endScale = 0.02f, .fadeStart = 0.5f,
 		  .billboard = true, .randomRoll = true, .alphaFromBrightness = true,
 		  .speed = 1.5f, .speedRandom = 2.0f, .dirRandom = 1.5f, .gravity = 0.03f },
+		// DUST（地面を這うように外へ広がり、少し上がりながら消える）
+		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.55f, 0.45f, 0.35f, 1.0f },
+		  .lifeFrame = 30.0f, .startScale = 0.3f, .endScale = 1.0f, .fadeStart = 0.3f,
+		  .billboard = true, .randomRoll = true, .alphaFromBrightness = true,
+		  .speed = 3.0f, .speedRandom = 2.0f, .dirRandom = 0.2f, .gravity = -0.02f },
 	};
 
 	// -1～1 の乱数

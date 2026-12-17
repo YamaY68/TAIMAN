@@ -47,6 +47,11 @@ struct EnemyParam
 	int counterBulletMaxFrames = 300;	// 反撃スローの上限（通常はNotify "BulletTimeEnd" で解除）
 	int counterFxFrames = 36;			// 回避の残像・画面の色を出すフレーム数（スローとは別）
 	float jumpLandOffset = 30.0f;		// ジャンプの着地点（プレイヤーの手前：体の半径＋この値）
+	// 地面への衝撃（Notify "Impact"。ジャンプ攻撃の着地など）
+	float impactShakeSec = 0.2f;		// 揺れの長さ（秒）
+	float impactShakePower = 5.0f;		// 揺れの強さ（0で揺らさない）
+	float impactForward = 0.0f;			// 衝撃の中心（体の前へずらす距離）
+	int impactDustCount = 12;			// 土ぼこりの数（輪に並べる）
 };
 
 class EnemyBase :
@@ -93,6 +98,10 @@ public:
 	DamageResult TakeDamage(const DamageInfo& info)override;
 	//自分の攻撃がパリィされた
 	void OnAttackParried(void)override;
+	//Notify "Impact" で地面への衝撃を出す。それ以外は CharactorBase へ
+	void OnNotify(const AnimNotify& n) override;
+	//地面への衝撃（揺れ・衝撃波・土ぼこり）
+	void PlayImpact(void);
 	//死亡判定（死亡演出は未実装のため、HP0で即削除）
 	//死亡アニメ終了で除去（HP0の時点ではまだ残る）
 	bool IsDead(void)const override { return isDeathFinished_; }

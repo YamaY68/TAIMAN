@@ -18,6 +18,7 @@ enum class EFFECT
 	SLASH_BREAK,// 斬撃（ブレイク攻撃。青白い）
 	CHARGE_MOTE,// 溜めで剣に集まる粒（青白い）
 	MOTE,		// 粒（白。色は Play の tint で変える。いろんな所で使う）
+	DUST,		// 土ぼこり（地面の衝撃。光らない。色は tint でも変えられる）
 	MAX,
 	NONE = MAX,	// 出さない
 };
