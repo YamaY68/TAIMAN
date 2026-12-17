@@ -76,6 +76,8 @@ private:
 		int frameIndex = -2;	// -2：まだ探していない、-1：骨なし（相手の位置）
 		float alpha = 1.0f;		// 今の不透明度（Draw3D で決め、マスクを描く時にも使う）
 		float uvOffset = 0.0f;	// UV の横のずれ（randomUV の時）
+		float stretchY = 1.0f;	// 縦の長さの倍率
+		float gap = 0.0f;		// 途切れの多さ（シェーダーの g_instance.w）
 	};
 	static constexpr int MAX_INSTANCES = 512;
 

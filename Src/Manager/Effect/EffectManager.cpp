@@ -72,6 +72,9 @@ namespace
 		const char* ps = "FxPS.cso";		// 使うシェーダー
 		sk::Float4 color2 = { 0.0f, 0.0f, 0.0f, 1.0f };	// 内側の色（MiasmaPS。a：一番濃い時の不透明度）
 		float fadeIn = 0.0f;				// 出始めに濃くなっていく割合（0～1。0：すぐ濃い）
+		float stretchMin = 1.0f;			// 縦の長さの倍率（出るたびに min～max でランダム）
+		float stretchMax = 1.0f;
+		float randomGap = 0.0f;				// 途切れの多さの最大（出るたびに 0～この値。0：途切れない）
 		// 動き（付いていかない時）
 		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
 		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
@@ -119,9 +122,10 @@ namespace
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
 		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f },
 		// MIASMA
-		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.8f, 0.05f, 0.02f, 1.5f },
+		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.35f, 0.02f, 0.01f, 0.6f },
 		  .lifeFrame = 120.0f, .startScale = 0.6f, .endScale = 1.2f, .fadeStart = 0.5f, .uvSpeedV = 0.004f,
 		  .billboardY = true, .randomUV = true, .ps = "MiasmaPS.cso", .color2 = { 0.01f, 0.0f, 0.0f, 0.9f }, .fadeIn = 0.25f,
+		  .stretchMin = 0.6f, .stretchMax = 1.8f, .randomGap = 0.5f,
 		  .speed = 0.3f },
 	};
 
@@ -347,10 +351,10 @@ void EffectManager::Draw3D(void)
 		{
 			MV1SetRotationZYAxis(e.model, VNorm(e.dir), VGet(0.0f, 1.0f, 0.0f), e.roll);
 		}
-		MV1SetScale(e.model, VGet(scale, scale, scale));
+		MV1SetScale(e.model, VGet(scale, scale * e.stretchY, scale));
 		MV1SetPosition(e.model, drawPos);
 
-		sk::Float4 inst = { d.uvSpeedU * e.frame + e.uvOffset, d.uvSpeedV * e.frame, alpha, 0.0f };
+		sk::Float4 inst = { d.uvSpeedU * e.frame + e.uvOffset, d.uvSpeedV * e.frame, alpha, e.gap };
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
 	}
 }
@@ -499,6 +503,8 @@ EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, fl
 	// 面の中の角度（ランダムでなければ指定の傾き）
 	slot->roll = d.randomRoll ? GetRand(359) * DX_PI_F / 180.0f : rollDeg * DX_PI_F / 180.0f;
 	slot->uvOffset = d.randomUV ? GetRand(1000) / 1000.0f : 0.0f;	// 1本ごとに形を変える
+	slot->stretchY = d.stretchMin + (d.stretchMax - d.stretchMin) * GetRand(1000) / 1000.0f;
+	slot->gap = d.randomGap * GetRand(1000) / 1000.0f;
 
 	// 向きと速さ（ばらつきを足す）
 	VECTOR v = (VSize(dir) > 0.0001f) ? VNorm(dir) : VGet(0.0f, 0.0f, 1.0f);

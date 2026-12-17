@@ -29,13 +29,18 @@ FxOutput main(PS_INPUT PSInput)
     float noise = diffuseMapTexture.Sample(diffuseMapSampler, PSInput.uv + g_instance.xy).g;
     float density = saturate(shape * (0.4f + noise * 1.2f));
 
+    // 途切れ：縦に流れるノイズで筋を横に切る（g_instance.w：隙間の多さ。0 なら切らない）
+    float gapNoise = diffuseMapTexture.Sample(diffuseMapSampler,
+        float2(g_instance.x, PSInput.uv.y * 0.5f + g_instance.y * 2.0f)).g;
+    density *= smoothstep(g_instance.w, g_instance.w + 0.1f, gapNoise);
+
     float alpha = density * g_color2.a * g_instance.z;
     if (alpha < 0.01f)
     {
         discard;
     }
 
-    float core = smoothstep(0.35f, 0.75f, density);   // 0：縁 → 1：芯
+    float core = smoothstep(0.15f, 0.5f, density);   // 0：縁 → 1：芯
     float3 color = lerp(g_color.rgb, g_color2.rgb, core);
 
     FxOutput output;
