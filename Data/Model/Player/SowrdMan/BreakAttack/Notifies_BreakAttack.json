@@ -4,8 +4,9 @@
       "name": "BreakAttack",
       "duration": 5.0688,
       "notifies": [
-        { "name": "Attack", "arg": "BreakAttack", "type": "range", "start": 2.2125, "end": 3.2725, "startRate": 0.4365, "endRate": 0.6456 },
-        { "name": "Turn", "arg": "", "type": "instant", "time": 5.0687, "timeRate": 1.0000 }
+        { "name": "Charge", "arg": "", "type": "range", "start": 0.0000, "end": 2.1080, "startRate": 0.0000, "endRate": 0.4159 },
+        { "name": "Attack", "arg": "BreakAttack", "type": "range", "start": 2.1570, "end": 3.1260, "startRate": 0.4255, "endRate": 0.6167 },
+        { "name": "Turn", "arg": "", "type": "instant", "time": 5.0688, "timeRate": 1.0000 }
       ]
     }
   ]
