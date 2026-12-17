@@ -52,10 +52,6 @@ public:
 	void StartAfterImage(EntityID target, float frames);
 	// 画面全体の色を抜き始める（frames：かける長さ）
 	void StartScreenGrade(float frames);
-	// 残像を出すのをやめる（出ている残像はそのまま消えていく）
-	void StopAfterImage(void);
-	// 画面の色を戻し始める（GRADE_FADE_OUT で元に戻る）
-	void EndScreenGrade(void);
 
 private:
 	// 付いていく先

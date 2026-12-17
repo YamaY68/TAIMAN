@@ -175,9 +175,9 @@ void BossBase::StartCounterBulletTime(void)
 	ev.timeScale_ = param_.counterBulletScale;
 	ev.duration_ = (float)param_.counterBulletMaxFrames;	// 保険の上限。通常はNotifyで解除
 	EventManager::GetInstance().Publish(ev);
-	// 残像と画面の色（スローが解けたら止める）
-	EffectManager::GetInstance().StartAfterImage(GetEntityID(), (float)param_.counterBulletMaxFrames);
-	EffectManager::GetInstance().StartScreenGrade((float)param_.counterBulletMaxFrames);
+	// 残像と画面の色（回避の間だけ。スローとは別に counterFxFrames で終わる）
+	EffectManager::GetInstance().StartAfterImage(GetEntityID(), (float)param_.counterFxFrames);
+	EffectManager::GetInstance().StartScreenGrade((float)param_.counterFxFrames);
 }
 
 void BossBase::EndCounterBulletTime(void)
@@ -186,8 +186,6 @@ void BossBase::EndCounterBulletTime(void)
 	isCounterBullet_ = false;
 	SetIgnoreTimeScale(false);
 	EventManager::GetInstance().Publish(BulletTimeEndEvent{});
-	EffectManager::GetInstance().StopAfterImage();
-	EffectManager::GetInstance().EndScreenGrade();
 }
 
 void BossBase::UpdateJumpMove(void)

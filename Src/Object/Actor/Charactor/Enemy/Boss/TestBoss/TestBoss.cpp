@@ -80,6 +80,7 @@ void TestBoss::SubInit(void)
 	param_.guardOnlyFrames = 20;
 	param_.counterBulletScale = 0.3f;
 	param_.counterBulletMaxFrames = 300;
+	param_.counterFxFrames = 36;
 	param_.jumpLandOffset = 30.0f;
 
 	// ===== ‹Z‚Ì•\ =====

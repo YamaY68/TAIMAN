@@ -45,6 +45,7 @@ struct EnemyParam
 	int guardOnlyFrames = 20;			// ガード開始からこのフレームまでは防ぐだけ
 	float counterBulletScale = 0.3f;	// 反撃スローの倍率
 	int counterBulletMaxFrames = 300;	// 反撃スローの上限（通常はNotify "BulletTimeEnd" で解除）
+	int counterFxFrames = 36;			// 回避の残像・画面の色を出すフレーム数（スローとは別）
 	float jumpLandOffset = 30.0f;		// ジャンプの着地点（プレイヤーの手前：体の半径＋この値）
 };
 
