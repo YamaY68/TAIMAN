@@ -104,15 +104,29 @@ void SwordsMan::UpdateBreakCamera(const VECTOR& enemyPos)
 {
 	if (!breakCamera_ || !breakCamera_->IsActive()) return;
 
-	// 回り込み：アニメの始まり～溜め（Charge）の終わり、半回転：攻撃（Attack）の範囲。ダッシュ中はどちらも 0
+	// 1段目（回り込み）と2段目（残りを回って1周）の進み具合。ダッシュ中はどちらも 0
 	float turnIn = 0.0f, halfTurn = 0.0f;
 	if (animationController_ && animationController_->GetPlayType() == (int)ANIMATION_TYPE::BREAK_ATTACK)
 	{
 		const float rate = animationController_->GetProgressRate();
-		float cs = 0.0f, ce = 0.0f, as = 0.0f, ae = 0.0f;
-		if (GetNotifyRange("Charge", cs, ce) && ce > 0.0f) turnIn = rate / ce;
-		else turnIn = 1.0f;
-		if (GetNotifyRange("Attack", as, ae) && ae > as) halfTurn = (rate - as) / (ae - as);
+		float cs = 0.0f, ce = 0.0f, as = 0.0f, ae = 0.0f, ts = 0.0f, te = 0.0f;
+		const bool hasAttack = GetNotifyRange("Attack", as, ae) && ae > as;
+
+		// 1段目：アニメの始まり～Charge の終わり（無ければ Attack の始まり）
+		float turnInEnd = 1.0f;
+		if (GetNotifyRange("Charge", cs, ce) && ce > 0.0f) turnInEnd = ce;
+		else if (hasAttack && as > 0.0f) turnInEnd = as;
+		turnIn = rate / turnInEnd;
+
+		// 2段目：Turn の範囲。instant なら Attack の始まり～その時点。無ければ Attack の範囲
+		float s = as, e = ae;
+		if (GetNotifyRange("Turn", ts, te))
+		{
+			if (te > ts) { s = ts; e = te; }
+			else if (hasAttack) { s = as; e = ts; }
+		}
+		if (e > s) halfTurn = (rate - s) / (e - s);
+
 		turnIn = (std::min)((std::max)(turnIn, 0.0f), 1.0f);
 		halfTurn = (std::min)((std::max)(halfTurn, 0.0f), 1.0f);
 	}
