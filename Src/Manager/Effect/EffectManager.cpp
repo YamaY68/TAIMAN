@@ -80,8 +80,8 @@ namespace
 		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.1f, 0.1f, 0.2f, 20.0f },
 		  .lifeFrame = 16.0f, .startScale = 0.6f, .endScale = 2.5f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 50.0f, .alphaFromBrightness = true },
-		// GUARD
-		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.9f, 0.5f, 2.0f },
+		  // GUARD
+		  {.path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.4f, 0.2f, 0.01f, 15.0f },		 
 		  .lifeFrame = 8.0f, .startScale = 0.3f, .endScale = 1.0f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 40.0f, .alphaFromBrightness = true },
 	};
