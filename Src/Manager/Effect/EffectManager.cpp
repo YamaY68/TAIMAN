@@ -1,4 +1,5 @@
 #include "EffectManager.h"
+#include<cmath>
 #include"../../Object/Actor/IActorWorld.h"
 #include"../../Object/Actor/ActorBase.h"
 
@@ -11,6 +12,7 @@ namespace
 	{
 		sk::Float4 color;	// rgb：色、a：光る強さ
 		sk::Float4 option;	// x：1 なら明るさを不透明度にする
+		sk::Float4 color2;	// MiasmaPS 用：rgb 内側の色、a 一番濃い時の不透明度（FxPS は読まない）
 	};
 
 	// DistortPS の cbDistort と同じ並び（16バイト）
@@ -65,6 +67,9 @@ namespace
 		bool alphaFromBrightness = false;	// テクスチャの明るさを不透明度にするか（黒い背景の絵を ALPHA で描く時）
 		float followFrame = 0.0f;			// 付いていくフレーム数（過ぎたらその場に残る。0：ずっと）
 		float distort = 0.0f;				// 後ろを歪ませる強さ（0：歪ませない）
+		const char* ps = "FxPS.cso";		// 使うシェーダー
+		sk::Float4 color2 = { 0.0f, 0.0f, 0.0f, 1.0f };	// 内側の色（MiasmaPS。a：一番濃い時の不透明度）
+		float fadeIn = 0.0f;				// 出始めに濃くなっていく割合（0～1。0：すぐ濃い）
 		// 動き（付いていかない時）
 		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
 		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
@@ -111,6 +116,11 @@ namespace
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
 		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f },
+		// MIASMA
+		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.9f, 0.05f, 0.02f, 3.0f },
+		  .lifeFrame = 150.0f, .startScale = 1.0f, .endScale = 2.0f, .fadeStart = 0.5f, .uvSpeedV = 0.004f,
+		  .billboard = true, .randomRoll = true, .ps = "MiasmaPS.cso", .color2 = { 0.02f, 0.0f, 0.0f, 0.8f }, .fadeIn = 0.25f,
+		  .speed = 0.6f, .dirRandom = 0.2f },
 	};
 
 	// -1～1 の乱数
@@ -151,10 +161,10 @@ EffectManager::EffectManager(sk::Renderer& renderer)
 	{
 		const EffectDef& d = TABLE[i];
 		baseModels_[i] = MV1LoadModel(d.path);	// 無ければ -1（そのエフェクトは出ないだけ）
-		sk::Material& m = renderer.CreateMaterial("StdModelVS", "FxPS.cso", sk::RenderPass::Transparent);
+		sk::Material& m = renderer.CreateMaterial("StdModelVS", d.ps, sk::RenderPass::Transparent);
 		m.SetBlendMode(d.blendMode);
 		m.SetCastShadow(false);
-		m.SetPSParams(FxParams{ d.color, { d.alphaFromBrightness ? 1.0f : 0.0f, 0.0f, 0.0f, 0.0f } });
+		m.SetPSParams(FxParams{ d.color, { d.alphaFromBrightness ? 1.0f : 0.0f, 0.0f, 0.0f, 0.0f }, d.color2 });
 		materials_[i] = &m;
 	}
 
@@ -225,6 +235,21 @@ void EffectManager::Clear(void)
 void EffectManager::Update(float timeScale, IActorWorld* world)
 {
 	distortTime_ += timeScale;
+
+	// 周りに出し続ける（中心から半径の中の、ランダムな床の位置）
+	if (ambient_.type != EFFECT::NONE)
+	{
+		ambient_.timer += ambient_.perFrame * timeScale;
+		while (ambient_.timer >= 1.0f)
+		{
+			ambient_.timer -= 1.0f;
+			float ang = GetRand(3599) * 0.1f * DX_PI_F / 180.0f;
+			float r = ambient_.radius * sqrtf(GetRand(1000) / 1000.0f);	// 円の中に均等に
+			VECTOR pos = VGet(ambientCenter_.x + cosf(ang) * r, ambient_.groundY, ambientCenter_.z + sinf(ang) * r);
+			float scale = 2.0f + GetRand(100) / 50.0f;	// 2～4 倍
+			if (Instance* e = Spawn(ambient_.type, pos, scale, VGet(0.0f, 1.0f, 0.0f))) SpawnChildren(*e);
+		}
+	}
 	for (auto& e : instances_)
 	{
 		if (!e.active) continue;
@@ -283,6 +308,7 @@ void EffectManager::Draw3D(void)
 		{
 			alpha = 1.0f - (rate - d.fadeStart) / (1.0f - d.fadeStart);
 		}
+		if (d.fadeIn > 0.0f && rate < d.fadeIn) alpha *= rate / d.fadeIn;	// 出始めは薄くから
 		e.alpha = alpha;
 
 		// 描く位置（カメラの方へ寄せる）
@@ -316,6 +342,21 @@ void EffectManager::Draw3D(void)
 		sk::Float4 inst = { d.uvSpeedU * e.frame, d.uvSpeedV * e.frame, alpha, 0.0f };
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
 	}
+}
+
+void EffectManager::StartAmbient(EFFECT type, float perSecond, float radius, float groundY)
+{
+	ambient_ = { type, perSecond / 60.0f, radius, groundY, 0.0f };
+}
+
+void EffectManager::StopAmbient(void)
+{
+	ambient_.type = EFFECT::NONE;
+}
+
+void EffectManager::SetAmbientCenter(const VECTOR& center)
+{
+	ambientCenter_ = center;
 }
 
 void EffectManager::DrawDistort(void)

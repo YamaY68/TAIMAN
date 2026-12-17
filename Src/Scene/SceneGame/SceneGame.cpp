@@ -56,6 +56,7 @@ void SceneGame::SubInit(void)
 		handler->Init(nullptr);
 	}
 	EffectManager::GetInstance().Clear();
+	EffectManager::GetInstance().StartAmbient(EFFECT::MIASMA, 40.0f, 1200.0f, 30.0f);	// 床から湧くもや
 }
 
 void SceneGame::SubUpdate(void)
@@ -73,6 +74,10 @@ void SceneGame::SubUpdate(void)
 	actorManager_->PostUpdate();
 	cameraManager_->Update();
 	// エフェクト（アクターが動いた後に進める。付いていく物の位置がずれないように）
+	if (ActorBase* player = actorManager_->FindActorByKind(ENTITY_KIND::PLAYER))
+	{
+		EffectManager::GetInstance().SetAmbientCenter(player->GetTransform().pos);	// もやはプレイヤーの周りに出す
+	}
 	EffectManager::GetInstance().Update(timeScale, actorManager_.get());
 
 	// テスト：Zキーでプレイヤーの前に攻撃を出す
@@ -220,6 +225,7 @@ void SceneGame::SubRelease(void)
 	if (actorManager_)     actorManager_->Release();
 	if (collisionManager_) collisionManager_->Clear();
 	if (factoryManager_)   factoryManager_->Clear();
+	EffectManager::GetInstance().StopAmbient();
 	EffectManager::GetInstance().Clear();
 }
 

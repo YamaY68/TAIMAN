@@ -608,6 +608,9 @@
     <FxCompile Include="Shader\DistortPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\MiasmaPS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\FxPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>

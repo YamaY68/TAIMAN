@@ -41,6 +41,11 @@ public:
 	// 後ろを歪ませるエフェクトを描く（半透明の直後に SceneManager から呼ぶ。付けたものは全部外して返る）
 	void DrawDistort(void);
 
+	// 周りに出し続ける（もやなど）。中心は毎フレーム SetAmbientCenter で渡す
+	void StartAmbient(EFFECT type, float perSecond, float radius, float groundY);
+	void StopAmbient(void);
+	void SetAmbientCenter(const VECTOR& center);
+
 private:
 	// 付いていく先
 	enum class FOLLOW
@@ -98,4 +103,16 @@ private:
 	int distortW_ = 0;
 	int distortH_ = 0;
 	float distortTime_ = 0.0f;	// 揺らぎを動かす時間（フレーム）
+
+	// 周りに出し続ける
+	struct Ambient
+	{
+		EFFECT type = EFFECT::NONE;
+		float perFrame = 0.0f;	// 1フレームに出す数（小数は貯めていく）
+		float radius = 0.0f;	// 中心からこの半径の中に出す
+		float groundY = 0.0f;	// 出す高さ（床の上面）
+		float timer = 0.0f;
+	};
+	Ambient ambient_;
+	VECTOR ambientCenter_ = {};
 };
