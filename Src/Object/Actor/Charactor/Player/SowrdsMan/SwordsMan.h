@@ -45,5 +45,11 @@ private:
     static constexpr float SWORD_GLOW_MAX = 3.0f;	// 溜め切った時の剣の光る強さ
     int swordFrame_ = -1;
 
+    //ブレイク攻撃が当たる瞬間の演出（揺れ・白い光・衝撃波）
+    void PlayBreakImpact(const AttackParam& param);
+    static constexpr float IMPACT_SHAKE_SEC = 0.35f;     // 揺れる秒数
+    static constexpr float IMPACT_SHAKE_POWER = 6.0f;    // 揺れの強さ
+    static constexpr float IMPACT_FLASH_FRAMES = 8.0f;   // 白い光が消えるまで（フレーム）
+
     std::unique_ptr<BreakAttackVirtualCamera> breakCamera_ = nullptr;
 };

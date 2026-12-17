@@ -52,6 +52,8 @@ public:
 	void StartAfterImage(EntityID target, float frames);
 	// 画面全体の色を抜き始める（frames：かける長さ）
 	void StartScreenGrade(float frames);
+	// 画面を一瞬白く光らせる（frames：消えるまで）
+	void StartScreenFlash(float frames);
 
 private:
 	// 付いていく先
@@ -122,6 +124,8 @@ private:
 	int gradeCB_ = -1;			// GradeScreenPS に送る値
 	float gradeTotal_ = 0.0f;	// かける長さ（フレーム）
 	float gradeRemain_ = 0.0f;	// 残りのフレーム
+	float flashTotal_ = 0.0f;	// 白い光：消えるまでのフレーム
+	float flashRemain_ = 0.0f;	// 白い光：残りのフレーム
 
 	// 周りに出し続ける
 	struct Ambient

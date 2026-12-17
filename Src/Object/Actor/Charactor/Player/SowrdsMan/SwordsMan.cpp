@@ -14,6 +14,7 @@
 #include"../../Enemy/EnemyBase.h"
 #include"../../../../../Manager/Scene/SceneManager.h"
 #include"../../../../../Manager/Material/MaterialManager.h"
+#include"../../../../../Manager/Effect/EffectManager.h"
 
 const std::string ANIM_PATH = "Data/Model/Player/SowrdMan/";
 
@@ -404,6 +405,23 @@ void SwordsMan::OnAttackSpawned(const AttackParam& param)
 		wave.slashRoll = param.slashRoll;	// 段ごとの傾きを引き継ぐ
 		SpawnAttack(wave, GetAttackLayer());
 	}
+
+	// ブレイク攻撃の判定が出たら（敵は手前まで寄った後なので、ほぼ当たる瞬間）
+	if (state == GetState<SwordsMan_BreakAttack>())
+	{
+		PlayBreakImpact(param);
+	}
+}
+
+void SwordsMan::PlayBreakImpact(const AttackParam& param)
+{
+	if (cameraManager_) cameraManager_->Shake(IMPACT_SHAKE_SEC, IMPACT_SHAKE_POWER);
+	auto& fx = EffectManager::GetInstance();
+	fx.StartScreenFlash(IMPACT_FLASH_FRAMES);
+	// 衝撃波：攻撃判定の中心（プレイヤーの前）
+	VECTOR pos = VAdd(transform_.pos, VScale(transform_.GetForward(), param.forwardOffset));
+	pos.y += param.height;
+	fx.Play(EFFECT::SHOCKWAVE, pos);
 }
 
 void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)

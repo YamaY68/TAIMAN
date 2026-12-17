@@ -35,12 +35,13 @@ namespace
 		float desat;
 		float darken;
 		float amount;
-		float pad;
+		float flash;
 	};
 	constexpr float GRADE_DESAT = 0.5f;		// 彩度を落とす量（0：そのまま、1：白黒）
 	constexpr float GRADE_DARKEN = 0.2f;	// 暗くする量（0：そのまま、1：真っ黒）
 	constexpr float GRADE_FADE_IN = 4.0f;	// かかるまで（フレーム）
 	constexpr float GRADE_FADE_OUT = 12.0f;	// 戻るまで（フレーム）
+	constexpr float FLASH_STRENGTH = 0.6f;	// 光った瞬間の白さ（0～1）
 
 	// GhostPS の cbMaterial と同じ並び
 	struct GhostParams
@@ -99,6 +100,8 @@ namespace
 		float stretchMin = 1.0f;			// 縦の長さの倍率（出るたびに min～max でランダム）
 		float stretchMax = 1.0f;
 		float randomGap = 0.0f;				// 途切れの多さの最大（出るたびに 0～この値。0：途切れない）
+		bool distortOnly = false;			// 歪みのマスクにだけ描く（見た目には描かない）
+		bool realTime = false;				// スローの影響を受けない（ブレイク攻撃の当たりなど）
 		// 動き（付いていかない時）
 		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
 		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
@@ -120,7 +123,7 @@ namespace
 		// HIT_BREAK
 		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 1.0f, 1.0f, 4.0f },
 		  .lifeFrame = 20.0f, .startScale = 0.8f, .endScale = 3.0f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true, .toCamera = 60.0f, .alphaFromBrightness = true },
+		  .billboard = true, .randomRoll = true, .toCamera = 60.0f, .alphaFromBrightness = true, .realTime = true },
 		// HIT_DAMAGE
 		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.1f, 0.01f, 0.01f, 20.0f },
 		  .lifeFrame = 12.0f, .startScale = 0.4f, .endScale = 1.5f, .fadeStart = 0.3f,
@@ -151,6 +154,10 @@ namespace
 		  .billboardY = true, .randomUV = true, .ps = "MiasmaPS.cso", .color2 = { 0.01f, 0.0f, 0.0f, 0.9f }, .fadeIn = 0.25f,
 		  .stretchMin = 0.6f, .stretchMax = 1.8f, .randomGap = 0.5f,
 		  .speed = 0.3f },
+		// SHOCKWAVE（Hit の絵を歪みのマスクにだけ使う）
+		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA,
+		  .lifeFrame = 18.0f, .startScale = 0.5f, .endScale = 6.0f, .fadeStart = 0.2f,
+		  .billboard = true, .alphaFromBrightness = true, .distort = 2.0f, .distortOnly = true, .realTime = true },
 	};
 
 	// -1～1 の乱数
@@ -275,6 +282,13 @@ void EffectManager::Clear(void)
 	afterImageRemain_ = 0.0f;
 	for (auto& g : ghosts_) g.active = false;
 	gradeRemain_ = 0.0f;
+	flashRemain_ = 0.0f;
+}
+
+void EffectManager::StartScreenFlash(float frames)
+{
+	flashTotal_ = frames;
+	flashRemain_ = frames;
 }
 
 void EffectManager::StartScreenGrade(float frames)
@@ -313,7 +327,8 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 		if (!e.active) continue;
 		const EffectDef& d = TABLE[(int)e.type];
 
-		e.frame += timeScale;
+		const float dt = d.realTime ? 1.0f : timeScale;	// スローを受けない物は等速
+		e.frame += dt;
 		if (e.frame >= d.lifeFrame)
 		{
 			Deactivate(e);
@@ -328,8 +343,8 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 		else
 		{
 			// 自分で飛ぶ
-			e.velocity.y -= d.gravity * timeScale;
-			e.pos = VAdd(e.pos, VScale(e.velocity, timeScale));
+			e.velocity.y -= d.gravity * dt;
+			e.pos = VAdd(e.pos, VScale(e.velocity, dt));
 		}
 
 		// 通った跡に子を置いていく
@@ -338,7 +353,7 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 		{
 			const ChildDef& c = d.children[i];
 			if (c.type == EFFECT::NONE || c.spawn != CHILD_SPAWN::TRAIL) continue;
-			e.trailTimer[i] += timeScale;
+			e.trailTimer[i] += dt;
 			while (e.id == selfId && e.trailTimer[i] >= c.interval)
 			{
 				e.trailTimer[i] -= c.interval;
@@ -371,6 +386,7 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 		}
 	}
 	if (gradeRemain_ > 0.0f) gradeRemain_ -= 1.0f;
+	if (flashRemain_ > 0.0f) flashRemain_ -= 1.0f;
 }
 
 void EffectManager::SpawnGhost(int srcModel)
@@ -470,6 +486,7 @@ void EffectManager::Draw3D(void)
 		MV1SetPosition(e.model, drawPos);
 
 		sk::Float4 inst = { d.uvSpeedU * e.frame + e.uvOffset, d.uvSpeedV * e.frame, alpha, e.gap };
+		if (d.distortOnly) continue;	// 歪みのマスクにだけ描く（DrawDistort で使う）
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
 	}
 
@@ -562,10 +579,15 @@ void EffectManager::DrawDistort(void)
 
 void EffectManager::DrawScreenGrade(void)
 {
-	if (gradeRemain_ <= 0.0f || distortCopy_ == -1 || gradePS_ == -1 || gradeCB_ == -1) return;
+	if ((gradeRemain_ <= 0.0f && flashRemain_ <= 0.0f) || distortCopy_ == -1 || gradePS_ == -1 || gradeCB_ == -1) return;
 
-	float elapsed = gradeTotal_ - gradeRemain_;
-	float amount = (std::min)(elapsed / GRADE_FADE_IN, 1.0f) * (std::min)(gradeRemain_ / GRADE_FADE_OUT, 1.0f);
+	float amount = 0.0f;
+	if (gradeRemain_ > 0.0f)
+	{
+		float elapsed = gradeTotal_ - gradeRemain_;
+		amount = (std::min)(elapsed / GRADE_FADE_IN, 1.0f) * (std::min)(gradeRemain_ / GRADE_FADE_OUT, 1.0f);
+	}
+	const float flash = (flashRemain_ > 0.0f && flashTotal_ > 0.0f) ? FLASH_STRENGTH * flashRemain_ / flashTotal_ : 0.0f;
 
 	int prevScreen = GetDrawScreen();
 	MATRIX view = GetCameraViewMatrix();
@@ -584,7 +606,7 @@ void EffectManager::DrawScreenGrade(void)
 	SetupCamera_ProjectionMatrix(proj);
 
 	GradeParams* p = static_cast<GradeParams*>(GetBufferShaderConstantBuffer(gradeCB_));
-	*p = { GRADE_DESAT, GRADE_DARKEN, amount, 0.0f };
+	*p = { GRADE_DESAT, GRADE_DARKEN, amount, flash };
 	UpdateShaderConstantBuffer(gradeCB_);
 	SetShaderConstantBuffer(gradeCB_, DX_SHADERTYPE_PIXEL, DISTORT_CB_SLOT);
 	SetUsePixelShader(gradePS_);
