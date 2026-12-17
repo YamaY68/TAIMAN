@@ -158,7 +158,6 @@ void SwordsMan::InitAnimation(void)
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
 	heavyMeleeAttack.damage = 20;
-	heavyMeleeAttack.slashEffect = EFFECT::SLASH_HEAVY;
 	heavyMeleeAttack.hitEffect = EFFECT::HIT_HEAVY;	// 強攻撃は大きい閃光
 
 	// 強攻撃で飛ばす斬撃（近接の判定とは別。自分の寿命で前へ飛んで消える）
