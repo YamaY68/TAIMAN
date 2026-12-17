@@ -2,10 +2,10 @@
   "clips": [
     {
       "name": "BreakAttack",
-      "duration": 4.0551,
+      "duration": 5.0688,
       "notifies": [
-        { "name": "Charge", "type": "range", "start": 0.4055, "end": 1.7800, "startRate": 0.1000, "endRate": 0.4390 },
-        { "name": "Attack", "arg": "BreakAttack", "type": "range", "start": 1.7800, "end": 2.4270, "startRate": 0.4390, "endRate": 0.5985 }
+        { "name": "Attack", "arg": "BreakAttack", "type": "range", "start": 2.2125, "end": 3.2725, "startRate": 0.4365, "endRate": 0.6456 },
+        { "name": "Turn", "arg": "", "type": "instant", "time": 5.0687, "timeRate": 1.0000 }
       ]
     }
   ]
