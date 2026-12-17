@@ -283,6 +283,18 @@ void EffectManager::StartScreenGrade(float frames)
 	gradeRemain_ = frames;
 }
 
+void EffectManager::StopAfterImage(void)
+{
+	afterImageRemain_ = 0.0f;
+}
+
+void EffectManager::EndScreenGrade(void)
+{
+	if (gradeRemain_ <= GRADE_FADE_OUT) return;
+	gradeTotal_ -= gradeRemain_ - GRADE_FADE_OUT;	// Œo‰ßŽžŠÔ‚Í•Ï‚¦‚È‚¢i‹}‚É‚©‚©‚è‹ï‡‚ª”ò‚Î‚È‚¢‚æ‚¤‚Éj
+	gradeRemain_ = GRADE_FADE_OUT;
+}
+
 void EffectManager::StartAfterImage(EntityID target, float frames)
 {
 	afterImageTarget_ = target;
