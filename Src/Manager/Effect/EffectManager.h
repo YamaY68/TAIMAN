@@ -75,6 +75,7 @@ private:
 		std::string frameName;
 		int frameIndex = -2;	// -2：まだ探していない、-1：骨なし（相手の位置）
 		float alpha = 1.0f;		// 今の不透明度（Draw3D で決め、マスクを描く時にも使う）
+		float uvOffset = 0.0f;	// UV の横のずれ（randomUV の時）
 	};
 	static constexpr int MAX_INSTANCES = 512;
 

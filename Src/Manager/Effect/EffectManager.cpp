@@ -61,7 +61,9 @@ namespace
 		float uvSpeedU = 0.0f;				// UV が流れる速さ（1フレームあたり）
 		float uvSpeedV = 0.0f;
 		bool billboard = false;				// カメラを向くか
+		bool billboardY = false;			// 縦は立てたまま、横だけカメラを向くか（立ち上る物用）
 		bool randomRoll = false;			// 出るたびに面の中の角度を変えるか
+		bool randomUV = false;				// 出るたびに UV の横のずれをランダムにするか（1本ごとに形を変える）
 		bool stopWithTarget = false;		// 付いていく相手が消えたら一緒に消えるか（false ならその場に残る）
 		float toCamera = 0.0f;				// 描く時にカメラの方へ寄せる距離（体に埋もれないように）
 		bool alphaFromBrightness = false;	// テクスチャの明るさを不透明度にするか（黒い背景の絵を ALPHA で描く時）
@@ -117,10 +119,10 @@ namespace
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
 		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f },
 		// MIASMA
-		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.9f, 0.05f, 0.02f, 3.0f },
-		  .lifeFrame = 150.0f, .startScale = 1.0f, .endScale = 2.0f, .fadeStart = 0.5f, .uvSpeedV = 0.004f,
-		  .billboard = true, .randomRoll = true, .ps = "MiasmaPS.cso", .color2 = { 0.02f, 0.0f, 0.0f, 0.8f }, .fadeIn = 0.25f,
-		  .speed = 0.6f, .dirRandom = 0.2f },
+		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.8f, 0.05f, 0.02f, 1.5f },
+		  .lifeFrame = 120.0f, .startScale = 0.6f, .endScale = 1.2f, .fadeStart = 0.5f, .uvSpeedV = 0.004f,
+		  .billboardY = true, .randomUV = true, .ps = "MiasmaPS.cso", .color2 = { 0.01f, 0.0f, 0.0f, 0.9f }, .fadeIn = 0.25f,
+		  .speed = 0.3f },
 	};
 
 	// -1～1 の乱数
@@ -246,7 +248,7 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 			float ang = GetRand(3599) * 0.1f * DX_PI_F / 180.0f;
 			float r = ambient_.radius * sqrtf(GetRand(1000) / 1000.0f);	// 円の中に均等に
 			VECTOR pos = VGet(ambientCenter_.x + cosf(ang) * r, ambient_.groundY, ambientCenter_.z + sinf(ang) * r);
-			float scale = 2.0f + GetRand(100) / 50.0f;	// 2～4 倍
+			float scale = 1.0f + GetRand(60) / 100.0f;	// 1.0～1.6 倍
 			if (Instance* e = Spawn(ambient_.type, pos, scale, VGet(0.0f, 1.0f, 0.0f))) SpawnChildren(*e);
 		}
 	}
@@ -332,6 +334,15 @@ void EffectManager::Draw3D(void)
 				MV1SetRotationZYAxis(e.model, z, up, e.roll);
 			}
 		}
+		else if (d.billboardY)
+		{
+			// 縦は立てたまま、横だけカメラを向ける
+			VECTOR flat = VGet(toCam.x, 0.0f, toCam.z);
+			if (VSize(flat) > 0.0001f)
+			{
+				MV1SetRotationZYAxis(e.model, VNorm(flat), VGet(0.0f, 1.0f, 0.0f), 0.0f);
+			}
+		}
 		else if (VSize(e.dir) > 0.0001f)
 		{
 			MV1SetRotationZYAxis(e.model, VNorm(e.dir), VGet(0.0f, 1.0f, 0.0f), e.roll);
@@ -339,7 +350,7 @@ void EffectManager::Draw3D(void)
 		MV1SetScale(e.model, VGet(scale, scale, scale));
 		MV1SetPosition(e.model, drawPos);
 
-		sk::Float4 inst = { d.uvSpeedU * e.frame, d.uvSpeedV * e.frame, alpha, 0.0f };
+		sk::Float4 inst = { d.uvSpeedU * e.frame + e.uvOffset, d.uvSpeedV * e.frame, alpha, 0.0f };
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
 	}
 }
@@ -487,6 +498,7 @@ EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, fl
 	slot->scale = scale;
 	// 面の中の角度（ランダムでなければ指定の傾き）
 	slot->roll = d.randomRoll ? GetRand(359) * DX_PI_F / 180.0f : rollDeg * DX_PI_F / 180.0f;
+	slot->uvOffset = d.randomUV ? GetRand(1000) / 1000.0f : 0.0f;	// 1本ごとに形を変える
 
 	// 向きと速さ（ばらつきを足す）
 	VECTOR v = (VSize(dir) > 0.0001f) ? VNorm(dir) : VGet(0.0f, 0.0f, 1.0f);

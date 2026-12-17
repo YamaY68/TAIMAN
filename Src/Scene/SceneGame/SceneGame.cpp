@@ -56,7 +56,7 @@ void SceneGame::SubInit(void)
 		handler->Init(nullptr);
 	}
 	EffectManager::GetInstance().Clear();
-	EffectManager::GetInstance().StartAmbient(EFFECT::MIASMA, 40.0f, 1200.0f, 30.0f);	// è∞Ç©ÇÁóNÇ≠Ç‡Ç‚
+	EffectManager::GetInstance().StartAmbient(EFFECT::MIASMA, 15.0f, 1500.0f, 30.0f);	// è∞Ç©ÇÁóNÇ≠Ç‡Ç‚
 }
 
 void SceneGame::SubUpdate(void)

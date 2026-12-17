@@ -18,11 +18,14 @@ struct FxOutput
 };
 
 // もや：濃い所ほど内側の色、薄い縁ほど外側の色（縁だけ光る）
-// テクスチャ：r 丸い形（UV 固定）、g つなぎ目の無いノイズ（流す）
+// テクスチャ：r 細い縦の筋（UV 固定。揺れだけ足す）、g つなぎ目の無いノイズ（流す）
 // g_instance：xy ノイズを流す量、z 不透明度
 FxOutput main(PS_INPUT PSInput)
 {
-    float shape = diffuseMapTexture.Sample(diffuseMapSampler, PSInput.uv).r;
+    // 揺れ：上ほど大きく左右に揺らす（g_instance.x：1本ごとの違い、g_instance.y：時間で進む）
+    float height = 1.0f - PSInput.uv.y;   // 0：根元 → 1：先
+    float sway = sin(height * 7.0f + g_instance.x * 30.0f + g_instance.y * 40.0f) * 0.12f * height;
+    float shape = diffuseMapTexture.Sample(diffuseMapSampler, PSInput.uv + float2(sway, 0.0f)).r;
     float noise = diffuseMapTexture.Sample(diffuseMapSampler, PSInput.uv + g_instance.xy).g;
     float density = saturate(shape * (0.4f + noise * 1.2f));
 
