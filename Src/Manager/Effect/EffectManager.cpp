@@ -35,8 +35,8 @@ namespace
 	};
 	constexpr float GHOST_INTERVAL = 3.0f;	// 残像を残す間隔（フレーム）
 	constexpr float GHOST_LIFE = 18.0f;		// 1つの残像が消えるまで（フレーム）
-	constexpr float GHOST_ALPHA = 0.8f;		// 出た時の不透明度
-	const sk::Float4 GHOST_COLOR = { 0.75f, 0.75f, 0.75f, 1.0f };	// rgb：色（白～グレー）、a：光る強さ
+	constexpr float GHOST_ALPHA = 0.6f;		// 出た時の不透明度
+	const sk::Float4 GHOST_COLOR = { 0.75f, 0.75f, 0.75f, 0.0f };	// rgb：色（白～グレー）、a：光る強さ（0＝光らない）
 
 	// 子の出し方
 	enum class CHILD_SPAWN
@@ -191,9 +191,9 @@ EffectManager::EffectManager(sk::Renderer& renderer)
 	distortPS_ = LoadPixelShader("Data/Shader/DistortPS.cso");
 	distortCB_ = CreateShaderConstantBuffer(sizeof(DistortParams));
 
-	// 残像（加算で重ねる光る半透明）
+	// 残像（半透明で重ねる）
 	sk::Material& gm = renderer.CreateMaterial("StdModelVS", "GhostPS.cso", sk::RenderPass::Transparent);
-	gm.SetBlendMode(DX_BLENDMODE_ADD);
+	gm.SetBlendMode(DX_BLENDMODE_ALPHA);
 	gm.SetCastShadow(false);
 	gm.SetPSParams(GhostParams{ GHOST_COLOR });
 	ghostMat_ = &gm;
