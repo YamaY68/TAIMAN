@@ -9,6 +9,7 @@
 #include"State/GuardState.h"
 #include"State/DeathState.h"
 #include"../../../../Application.h"
+#include"../../../../Manager/Effect/EffectManager.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -273,6 +274,7 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 		EventManager::GetInstance().Publish(ev);
 		PlaySe(justEvadeSe_);
 		justEvadeDebugTimer_ = 60;
+		EffectManager::GetInstance().StartAfterImage(GetEntityID(), 36.0f);	// Žc‘œ
 		return CounterResult::JUST_EVADE;
 	}
 	return CounterResult::NONE;

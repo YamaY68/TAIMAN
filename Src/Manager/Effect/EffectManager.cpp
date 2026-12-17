@@ -28,6 +28,16 @@ namespace
 	constexpr float DISTORT_STRENGTH = 0.015f;	// 一番強い所のずらし量（画面の幅に対する割合）
 	constexpr float DISTORT_WAVE_SCALE = 40.0f;	// 揺らぎの細かさ
 
+	// GhostPS の cbMaterial と同じ並び
+	struct GhostParams
+	{
+		sk::Float4 color;
+	};
+	constexpr float GHOST_INTERVAL = 3.0f;	// 残像を残す間隔（フレーム）
+	constexpr float GHOST_LIFE = 18.0f;		// 1つの残像が消えるまで（フレーム）
+	constexpr float GHOST_ALPHA = 0.8f;		// 出た時の不透明度
+	const sk::Float4 GHOST_COLOR = { 0.4f, 0.6f, 1.0f, 2.0f };	// rgb：色、a：光る強さ
+
 	// 子の出し方
 	enum class CHILD_SPAWN
 	{
@@ -180,6 +190,13 @@ EffectManager::EffectManager(sk::Renderer& renderer)
 	distortCopy_ = MakeScreen(distortW_, distortH_, FALSE);
 	distortPS_ = LoadPixelShader("Data/Shader/DistortPS.cso");
 	distortCB_ = CreateShaderConstantBuffer(sizeof(DistortParams));
+
+	// 残像（加算で重ねる光る半透明）
+	sk::Material& gm = renderer.CreateMaterial("StdModelVS", "GhostPS.cso", sk::RenderPass::Transparent);
+	gm.SetBlendMode(DX_BLENDMODE_ADD);
+	gm.SetCastShadow(false);
+	gm.SetPSParams(GhostParams{ GHOST_COLOR });
+	ghostMat_ = &gm;
 }
 
 EffectManager::~EffectManager(void)
@@ -194,6 +211,7 @@ EffectManager::~EffectManager(void)
 	if (distortCopy_ != -1) DeleteGraph(distortCopy_);
 	if (distortPS_ != -1) DeleteShader(distortPS_);
 	if (distortCB_ != -1) DeleteShaderConstantBuffer(distortCB_);
+	for (auto& g : ghosts_) if (g.model != -1) MV1DeleteModel(g.model);
 }
 
 EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)
@@ -236,6 +254,15 @@ void EffectManager::Clear(void)
 	{
 		if (e.active) Deactivate(e);
 	}
+	afterImageRemain_ = 0.0f;
+	for (auto& g : ghosts_) g.active = false;
+}
+
+void EffectManager::StartAfterImage(EntityID target, float frames)
+{
+	afterImageTarget_ = target;
+	afterImageRemain_ = frames;
+	afterImageTimer_ = 0.0f;	// すぐ1つ目を出す
 }
 
 void EffectManager::Update(float timeScale, IActorWorld* world)
@@ -298,6 +325,68 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 			}
 		}
 	}
+
+	// 残像（実際のフレームで数える。バレットタイムでも同じ間隔）
+	for (auto& g : ghosts_)
+	{
+		if (g.active && (g.frame += 1.0f) >= GHOST_LIFE) g.active = false;
+	}
+	if (afterImageRemain_ > 0.0f)
+	{
+		afterImageRemain_ -= 1.0f;
+		ActorBase* actor = world ? world->GetActor(afterImageTarget_) : nullptr;
+		if (!actor || actor->GetTransform().modelId == -1)
+		{
+			afterImageRemain_ = 0.0f;
+		}
+		else if ((afterImageTimer_ -= 1.0f) <= 0.0f)
+		{
+			afterImageTimer_ = GHOST_INTERVAL;
+			SpawnGhost(actor->GetTransform().modelId);
+		}
+	}
+}
+
+void EffectManager::SpawnGhost(int srcModel)
+{
+	// 空き（無ければ一番古いもの）
+	Ghost* slot = nullptr;
+	for (auto& g : ghosts_)
+	{
+		if (!g.active) { slot = &g; break; }
+		if (!slot || g.frame > slot->frame) slot = &g;
+	}
+
+	// 複製（元のモデルが違えば作り直す）
+	if (slot->model == -1 || slot->srcModel != srcModel)
+	{
+		if (slot->model != -1) MV1DeleteModel(slot->model);
+		slot->model = MV1DuplicateModel(srcModel);
+		slot->srcModel = srcModel;
+		if (slot->model == -1) return;
+		MV1SetWriteZBuffer(slot->model, FALSE);
+		for (int i = 0; i < MV1GetMaterialNum(slot->model); i++)
+		{
+			MV1SetMaterialDrawBlendMode(slot->model, i, DX_BLENDMODE_ADD);
+			MV1SetMaterialDrawBlendParam(slot->model, i, 255);
+		}
+	}
+
+	// ポーズを写す：骨ごとのワールド行列を、親との差（ローカル行列）にして設定する
+	MV1SetMatrix(slot->model, MGetIdent());
+	int num = MV1GetFrameNum(srcModel);
+	for (int i = 0; i < num; i++)
+	{
+		MATRIX world = MV1GetFrameLocalWorldMatrix(srcModel, i);
+		int parent = MV1GetFrameParent(srcModel, i);
+		MATRIX local = (parent >= 0)
+			? MMult(world, MInverse(MV1GetFrameLocalWorldMatrix(srcModel, parent)))
+			: world;
+		MV1SetFrameUserLocalMatrix(slot->model, i, local);
+	}
+
+	slot->active = true;
+	slot->frame = 0.0f;
 }
 
 void EffectManager::Draw3D(void)
@@ -356,6 +445,14 @@ void EffectManager::Draw3D(void)
 
 		sk::Float4 inst = { d.uvSpeedU * e.frame + e.uvOffset, d.uvSpeedV * e.frame, alpha, e.gap };
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
+	}
+
+	// 残像
+	for (const auto& g : ghosts_)
+	{
+		if (!g.active) continue;
+		float alpha = GHOST_ALPHA * (1.0f - g.frame / GHOST_LIFE);
+		renderer_.Submit(g.model, *ghostMat_, { 0.0f, 0.0f, alpha, 0.0f });
 	}
 }
 

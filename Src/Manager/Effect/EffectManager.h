@@ -46,6 +46,9 @@ public:
 	void StopAmbient(void);
 	void SetAmbientCenter(const VECTOR& center);
 
+	// 残像を出し始める（target のモデルのポーズを、一定の間隔で写して残す。frames：出す間）
+	void StartAfterImage(EntityID target, float frames);
+
 private:
 	// 付いていく先
 	enum class FOLLOW
@@ -90,6 +93,7 @@ private:
 	void UpdateFollow(Instance& e, IActorWorld* world);
 	Instance* Find(EffectID id);
 	void Deactivate(Instance& e);
+	void SpawnGhost(int srcModel);	// 残像を1つ残す（srcModel の今のポーズを写す）
 
 	sk::Renderer& renderer_;
 	int baseModels_[(int)EFFECT::MAX] = {};
@@ -118,4 +122,19 @@ private:
 	};
 	Ambient ambient_;
 	VECTOR ambientCenter_ = {};
+
+	// 残像
+	struct Ghost
+	{
+		bool active = false;
+		int model = -1;		// 写した先（元のモデルの複製）
+		int srcModel = -1;	// どのモデルの複製か（違うモデルを写す時は作り直す）
+		float frame = 0.0f;	// 出てからのフレーム数
+	};
+	static constexpr int MAX_GHOSTS = 12;
+	Ghost ghosts_[MAX_GHOSTS];
+	EntityID afterImageTarget_ = 0xffffffff;
+	float afterImageRemain_ = 0.0f;	// 残像を出す残りのフレーム
+	float afterImageTimer_ = 0.0f;		// 次の残像までのフレーム
+	const sk::Material* ghostMat_ = nullptr;
 };
