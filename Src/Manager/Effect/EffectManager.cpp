@@ -70,6 +70,10 @@ namespace
 		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 1.0f, 1.0f, 4.0f },
 		  .lifeFrame = 20.0f, .startScale = 0.8f, .endScale = 3.0f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 60.0f },
+		// HIT_DAMAGE
+		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.15f, 0.1f, 2.0f },
+		  .lifeFrame = 12.0f, .startScale = 0.4f, .endScale = 1.5f, .fadeStart = 0.3f,
+		  .billboard = true, .randomRoll = true, .toCamera = 40.0f },
 	};
 
 	// -1Å`1 ÇÃóêêî

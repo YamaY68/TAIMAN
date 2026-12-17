@@ -7,6 +7,7 @@ enum class EFFECT
 	HIT,		// 攻撃が当たった時の閃光（弱）
 	HIT_HEAVY,	// 攻撃が当たった時の閃光（強）
 	HIT_BREAK,	// 攻撃が当たった時の閃光（ブレイク）
+	HIT_DAMAGE,	// プレイヤーが被弾した時の閃光（赤）
 	MAX,
 	NONE = MAX,	// 出さない
 };

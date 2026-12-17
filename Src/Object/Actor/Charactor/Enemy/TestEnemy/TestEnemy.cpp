@@ -104,6 +104,7 @@ void TestEnemy::InitAnimation(void)
 	thrust.forwardOffset = 40.0f;
 	thrust.height = 50.0f;
 	thrust.damage = 5;
+	thrust.hitEffect = EFFECT::HIT_DAMAGE;	// ƒvƒŒƒCƒ„[‚É“–‚½‚Á‚½‚ÍÔ‚¢‘MŒõ
 	RegisterAttack("Thrust", thrust);
 }
 
