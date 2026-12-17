@@ -149,7 +149,7 @@ void AttackObject::OnHit(const HitContext& context)
 	}
 }
 
-VECTOR AttackObject::GetHitPos(const ActorBase* other) const
+VECTOR AttackObject::GetHitPos(ActorBase* other) const
 {
 	VECTOR targetPos = other->GetTransform().pos;
 	return VScale(VAdd(transform_.pos, VGet(targetPos.x, transform_.pos.y, targetPos.z)), 0.5f);

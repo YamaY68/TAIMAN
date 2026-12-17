@@ -73,11 +73,11 @@ namespace
 		  .lifeFrame = 20.0f, .startScale = 0.8f, .endScale = 3.0f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 60.0f, .alphaFromBrightness = true },
 		// HIT_DAMAGE
-		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.15f, 0.1f, 2.0f },
+		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.1f, 0.01f, 0.01f, 20.0f },
 		  .lifeFrame = 12.0f, .startScale = 0.4f, .endScale = 1.5f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 40.0f, .alphaFromBrightness = true },
 		// PARRY
-		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.8f, 0.9f, 1.0f, 4.0f },
+		{ .path = "Data/Model/Effect/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.1f, 0.1f, 0.2f, 20.0f },
 		  .lifeFrame = 16.0f, .startScale = 0.6f, .endScale = 2.5f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 50.0f, .alphaFromBrightness = true },
 	};
