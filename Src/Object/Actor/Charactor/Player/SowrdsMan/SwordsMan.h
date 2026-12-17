@@ -51,6 +51,8 @@ private:
 
     //溜め（Charge）の間、剣に向かって集まる粒を出す
     void UpdateCharacter(void)override;
+    //強攻撃の間は怯まない（ダメージは受ける）
+    bool IsSuperArmor(void)const override;
     static constexpr float CHARGE_MOTE_PER_FRAME = 1.5f;	// 溜めの粒を 1フレームに出す数
     static constexpr float CHARGE_MOTE_DIST = 60.0f;		// 粒を出す、剣からの距離（＝速さ × 出ているフレーム）
     float chargeMoteTimer_ = 0.0f;

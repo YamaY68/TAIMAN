@@ -337,6 +337,12 @@ void PlayerBase::ApplyHitReaction(const DamageInfo& info, bool isGuardHit)
 		if (GetState<DeathState>()) ChangeState<DeathState>();
 		return;
 	}
+	// スーパーアーマー中は怯まない（攻撃を続ける）。続けて殴られないように、被弾後の無敵だけ始める
+	if (!isGuardHit && IsSuperArmor())
+	{
+		StartPostHitInvincible();
+		return;
+	}
 	// 被弾ステート未登録なら怯まない
 	auto* hit = GetState<HitState>();
 	if (!hit) return;

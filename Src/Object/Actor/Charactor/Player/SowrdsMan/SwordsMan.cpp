@@ -181,6 +181,14 @@ void SwordsMan::Draw3D(void)
 	}
 }
 
+// 強攻撃の間は怯まない（ダメージは受ける）
+bool SwordsMan::IsSuperArmor(void) const
+{
+	auto* state = GetCurrentState();
+	return state == GetState<SwordsMan_HeavyAttack1>() || state == GetState<SwordsMan_HeavyAttack2>() ||
+		   state == GetState<SwordsMan_HeavyAttack3>() || state == GetState<SwordsMan_HeavyAttack4>();
+}
+
 // 溜め（Charge）の間、剣に向かって集まる粒を出す
 void SwordsMan::UpdateCharacter(void)
 {

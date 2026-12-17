@@ -125,6 +125,8 @@ protected:
 	virtual void ReturnToIdle(void) {};
 	//プレイヤーごとの更新（SubUpdate の最後に呼ぶ。SubUpdate は final なので、派生はこちらを使う）
 	virtual void UpdateCharacter(void) {};
+	//怯まない（スーパーアーマー）か。ダメージは受けるが、被弾ステートに移らない
+	virtual bool IsSuperArmor(void) const { return false; }
 	virtual void CreateAttack(void) {};
 	void IntendInputMoveDir(void);
 	//カウンターセンサーの追加（InitColliderで呼ぶこと）
