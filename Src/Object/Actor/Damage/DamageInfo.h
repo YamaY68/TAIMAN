@@ -13,4 +13,4 @@ struct DamageInfo
     bool     isBreakAttack = false;         // ƒuƒŒƒCƒNUŒ‚‚©
 };
 
-enum class DamageResult { HIT, PARRIED, IGNORED };
+enum class DamageResult { HIT, PARRIED, GUARDED, IGNORED };

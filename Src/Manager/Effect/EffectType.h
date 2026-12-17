@@ -9,6 +9,7 @@ enum class EFFECT
 	HIT_BREAK,	// 攻撃が当たった時の閃光（ブレイク）
 	HIT_DAMAGE,	// プレイヤーが被弾した時の閃光（赤）
 	PARRY,		// パリィが成功した時の閃光（青白）
+	GUARD,		// ガードで防いだ時の火花
 	MAX,
 	NONE = MAX,	// 出さない
 };

@@ -58,7 +58,7 @@ DamageResult EnemyBase::TakeDamage(const DamageInfo& info)
 	if (IsGuarding())
 	{
 		OnGuardHit(info);
-		return DamageResult::IGNORED;
+		return DamageResult::GUARDED;
 	}
 
 	DamageResult result = CharactorBase::TakeDamage(info);

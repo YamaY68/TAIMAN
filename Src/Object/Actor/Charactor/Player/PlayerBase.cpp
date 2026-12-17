@@ -306,7 +306,8 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 		hitDebugTimer_ = 60;
 		DamageResult result = CharactorBase::TakeDamage(guarded);
 		if (result == DamageResult::HIT) ApplyHitReaction(guarded, true);
-		return result;
+		// ƒK[ƒh‚Å–h‚¢‚¾‚±‚Æ‚ğUŒ‚‘¤‚É“`‚¦‚éi”í’e‚Ì‘MŒõ‚Å‚Í‚È‚­AƒK[ƒh‚Ì‰Î‰Ô‚ğo‚·‚½‚ßj
+		return (result == DamageResult::HIT) ? DamageResult::GUARDED : result;
 	}
 	lastDamage_ = info.damage;
 	hitDebugTimer_ = 60;

@@ -144,6 +144,10 @@ void AttackObject::OnHit(const HitContext& context)
 			owner->OnAttackHit();
 		}
 		break;
+	case DamageResult::GUARDED:	// ガードで防がれた（ダメージなし）
+		damagedList_.push_back(id);
+		EffectManager::GetInstance().Play(EFFECT::GUARD, GetHitPos(context.otherActor));
+		break;
 	case DamageResult::IGNORED:
 		break;
 	}
