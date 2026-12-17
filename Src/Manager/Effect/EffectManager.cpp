@@ -269,9 +269,14 @@ void EffectManager::Draw3D(void)
 		// 向き（板の面の向き＝モデルの Z 軸。両面を描くので表裏は気にしない）
 		if (d.billboard)
 		{
-			if (VSize(toCam) > 0.0001f)
+			// 画面と平行に向ける。上方向は面と直角に直す（斜めのままだと縦につぶれて見える）
+			VECTOR z = VScale(GetCameraFrontVector(), -1.0f);
+			VECTOR up = GetCameraUpVector();
+			VECTOR x = VCross(up, z);
+			if (VSize(x) > 0.0001f)
 			{
-				MV1SetRotationZYAxis(e.model, VNorm(toCam), GetCameraUpVector(), e.roll);
+				up = VNorm(VCross(z, VNorm(x)));
+				MV1SetRotationZYAxis(e.model, z, up, e.roll);
 			}
 		}
 		else if (VSize(e.dir) > 0.0001f)
