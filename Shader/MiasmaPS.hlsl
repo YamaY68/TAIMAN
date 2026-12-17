@@ -40,7 +40,7 @@ FxOutput main(PS_INPUT PSInput)
         discard;
     }
 
-    float core = smoothstep(0.15f, 0.5f, density);   // 0：縁 → 1：芯
+    float core = smoothstep(0.35f, 0.75f, density);   // 0：縁 → 1：芯
     float3 color = lerp(g_color.rgb, g_color2.rgb, core);
 
     FxOutput output;

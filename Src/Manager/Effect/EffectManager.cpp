@@ -122,7 +122,7 @@ namespace
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
 		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f },
 		// MIASMA
-		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.35f, 0.02f, 0.01f, 0.6f },
+		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.8f, 0.05f, 0.02f, 1.5f },
 		  .lifeFrame = 120.0f, .startScale = 0.6f, .endScale = 1.2f, .fadeStart = 0.5f, .uvSpeedV = 0.004f,
 		  .billboardY = true, .randomUV = true, .ps = "MiasmaPS.cso", .color2 = { 0.01f, 0.0f, 0.0f, 0.9f }, .fadeIn = 0.25f,
 		  .stretchMin = 0.6f, .stretchMax = 1.8f, .randomGap = 0.5f,

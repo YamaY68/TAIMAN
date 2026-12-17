@@ -78,6 +78,10 @@ void SceneManager::Init(void)
 	renderer_.Shadow().size = 1200.0f;		// 影を作る範囲の広さ（中心は毎フレームプレイヤーに合わせる。小さいほどくっきり）
 	renderer_.Shadow().bias = 0.0005f;		// 手前にずらす量（範囲×2 の割合。大きいと足元の影が消える）
 
+	// 画面全体の色味（ゲームシーンが動かす。最初は止めておく）
+	gradeEffect_ = &renderer_.PostEffects().Add("GradePS.cso");
+	gradeEffect_->SetEnabled(false);
+
 	// マテリアル（全種類をここで作る）
 	MaterialManager::CreateInstance(renderer_);
 	// エフェクト（モデルと種類ごとのマテリアルをここで作る）
