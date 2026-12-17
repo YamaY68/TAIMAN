@@ -21,7 +21,8 @@ namespace
 		float waveScale;
 		float pad;
 	};
-	constexpr int DISTORT_MASK_SLOT = 5;		// マスクを渡すテクスチャの番号（DistortPS の t5）
+	constexpr int DISTORT_MASK_SLOT = 1;		// マスクを渡すテクスチャの番号（DistortPS の t1）
+	constexpr int DISTORT_CB_SLOT = 7;			// 定数バッファの番号（DistortPS の b7 = SK_CB_MATERIAL）
 	constexpr float DISTORT_STRENGTH = 0.015f;	// 一番強い所のずらし量（画面の幅に対する割合）
 	constexpr float DISTORT_WAVE_SCALE = 40.0f;	// 揺らぎの細かさ
 
@@ -158,11 +159,11 @@ EffectManager::EffectManager(sk::Renderer& renderer)
 	}
 
 	// 後ろを歪ませる（マスクの画面と、それを読むポストエフェクト）
-	int w, h;
-	GetDrawScreenSize(&w, &h);
-	distortMask_ = MakeScreen(w, h, FALSE);
-	distortPost_ = &renderer.PostEffects().Add("DistortPS.cso");
-	distortPost_->SetEnabled(false);
+	GetDrawScreenSize(&distortW_, &distortH_);
+	distortMask_ = MakeScreen(distortW_, distortH_, FALSE);
+	distortCopy_ = MakeScreen(distortW_, distortH_, FALSE);
+	distortPS_ = LoadPixelShader("Data/Shader/DistortPS.cso");
+	distortCB_ = CreateShaderConstantBuffer(sizeof(DistortParams));
 }
 
 EffectManager::~EffectManager(void)
@@ -173,8 +174,10 @@ EffectManager::~EffectManager(void)
 		for (int model : freeModels_[i]) MV1DeleteModel(model);
 		if (baseModels_[i] != -1) MV1DeleteModel(baseModels_[i]);
 	}
-	SetUseTextureToShader(DISTORT_MASK_SLOT, -1);
 	if (distortMask_ != -1) DeleteGraph(distortMask_);
+	if (distortCopy_ != -1) DeleteGraph(distortCopy_);
+	if (distortPS_ != -1) DeleteShader(distortPS_);
+	if (distortCB_ != -1) DeleteShaderConstantBuffer(distortCB_);
 }
 
 EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)
@@ -315,29 +318,26 @@ void EffectManager::Draw3D(void)
 	}
 }
 
-void EffectManager::DrawDistortMask(void)
+void EffectManager::DrawDistort(void)
 {
-	// 前のフレームで付けたマスクを外す（付けたままだと描き込めない）
-	SetUseTextureToShader(DISTORT_MASK_SLOT, -1);
-
 	bool any = false;
 	for (const auto& e : instances_)
 	{
 		if (e.active && TABLE[(int)e.type].distort > 0.0f) { any = true; break; }
 	}
-	distortPost_->SetEnabled(any);
-	if (!any || distortMask_ == -1) return;
+	if (!any || distortMask_ == -1 || distortCopy_ == -1 || distortPS_ == -1 || distortCB_ == -1) return;
 
-	// 描き先をマスクに替える（カメラはそのまま）
 	int prevScreen = GetDrawScreen();
 	MATRIX view = GetCameraViewMatrix();
 	MATRIX proj = GetCameraProjectionMatrix();
+	int prevBlend, prevParam;
+	GetDrawBlendMode(&prevBlend, &prevParam);
+
+	// ① マスク：絵の明るさを、そのまま歪ませる強さとして加算で描く（位置・向き・大きさは Draw3D で決めたもの）
 	SetDrawScreen(distortMask_);
 	SetCameraViewMatrix(view);
 	SetupCamera_ProjectionMatrix(proj);
 	ClearDrawScreen();
-
-	// 絵の明るさを、そのまま歪ませる強さとして加算で描く（位置・向き・大きさは Draw3D で決めたもの）
 	SetUseLighting(FALSE);
 	for (const auto& e : instances_)
 	{
@@ -353,12 +353,47 @@ void EffectManager::DrawDistortMask(void)
 	}
 	SetUseLighting(TRUE);
 
-	// 描き先を戻し、マスクをポストエフェクトに渡す
+	// ② 今の絵を写し取る
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 255);
+	SetDrawScreen(distortCopy_);
+	DrawGraph(0, 0, prevScreen, FALSE);
+
+	// ③ 写した絵を、マスクの所だけずらして元の画面に描く
 	SetDrawScreen(prevScreen);
 	SetCameraViewMatrix(view);
 	SetupCamera_ProjectionMatrix(proj);
+
+	DistortParams* p = static_cast<DistortParams*>(GetBufferShaderConstantBuffer(distortCB_));
+	*p = { DISTORT_STRENGTH, distortTime_, DISTORT_WAVE_SCALE, 0.0f };
+	UpdateShaderConstantBuffer(distortCB_);
+	SetShaderConstantBuffer(distortCB_, DX_SHADERTYPE_PIXEL, DISTORT_CB_SLOT);
+
+	SetUsePixelShader(distortPS_);
+	SetUseTextureToShader(0, distortCopy_);
 	SetUseTextureToShader(DISTORT_MASK_SLOT, distortMask_);
-	distortPost_->SetParams(DistortParams{ DISTORT_STRENGTH, distortTime_, DISTORT_WAVE_SCALE, 0.0f });
+
+	float w = (float)distortW_, h = (float)distortH_;
+	VERTEX2DSHADER v[4];
+	const float pos[4][4] = { { 0, 0, 0, 0 }, { w, 0, 1, 0 }, { w, h, 1, 1 }, { 0, h, 0, 1 } };	// x, y, u, v
+	for (int i = 0; i < 4; i++)
+	{
+		v[i].pos = VGet(pos[i][0], pos[i][1], 0.0f);
+		v[i].rhw = 1.0f;
+		v[i].dif = GetColorU8(255, 255, 255, 255);
+		v[i].spc = GetColorU8(255, 255, 255, 255);
+		v[i].u = pos[i][2];
+		v[i].v = pos[i][3];
+		v[i].su = 0.0f;
+		v[i].sv = 0.0f;
+	}
+	const unsigned short idx[6] = { 0, 1, 3, 1, 2, 3 };
+	DrawPolygonIndexed2DToShader(v, 4, idx, 2);
+
+	// ④ 付けたものを全部外す（ShaderKit の後の処理に残さない）
+	SetUseTextureToShader(0, -1);
+	SetUseTextureToShader(DISTORT_MASK_SLOT, -1);
+	SetUsePixelShader(-1);
+	SetDrawBlendMode(prevBlend, prevParam);
 }
 
 EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)

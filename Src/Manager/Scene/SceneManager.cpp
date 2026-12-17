@@ -92,8 +92,8 @@ void SceneManager::Init(void)
 				scene->DrawDebug3D();
 			}
 #endif
-			// 後ろを歪ませるエフェクトのマスク（描き先を替えるので最後に）
-			EffectManager::GetInstance().DrawDistortMask();
+			// 後ろを歪ませるエフェクト（描き先を替えるので最後に）
+			EffectManager::GetInstance().DrawDistort();
 		});
 
 	//デルタタイム

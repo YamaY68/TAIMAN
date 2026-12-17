@@ -38,8 +38,8 @@ public:
 	void Update(float timeScale, IActorWorld* world);
 	// 描く（Renderer に Submit する）
 	void Draw3D(void);
-	// 後ろを歪ませるエフェクトの形をマスクに描く（半透明の直後に SceneManager から呼ぶ）
-	void DrawDistortMask(void);
+	// 後ろを歪ませるエフェクトを描く（半透明の直後に SceneManager から呼ぶ。付けたものは全部外して返る）
+	void DrawDistort(void);
 
 private:
 	// 付いていく先
@@ -91,7 +91,11 @@ private:
 	EffectID nextId_ = 0;
 
 	// 後ろを歪ませる（陽炎）
-	int distortMask_ = -1;					// 歪ませる強さを描く画面
-	sk::PostEffect* distortPost_ = nullptr;	// マスクを読んで後ろをずらすポストエフェクト
-	float distortTime_ = 0.0f;				// 揺らぎを動かす時間（フレーム）
+	int distortMask_ = -1;		// 歪ませる強さを描く画面
+	int distortCopy_ = -1;		// 今の絵を写し取る画面（読みながら同じ画面には書けないため）
+	int distortPS_ = -1;		// DistortPS
+	int distortCB_ = -1;		// DistortPS に送る値
+	int distortW_ = 0;
+	int distortH_ = 0;
+	float distortTime_ = 0.0f;	// 揺らぎを動かす時間（フレーム）
 };

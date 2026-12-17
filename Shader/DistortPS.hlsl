@@ -2,7 +2,7 @@
 #include "SlotConfig.h"
 
 // 後ろを歪ませる（陽炎）。マスクが白い所だけ、後ろの絵をずらして読む
-Texture2D g_distortMask : register(t5);	// 歪ませる強さ（r）。EffectManager が描く
+Texture2D g_distortMask : register(t1);	// 歪ませる強さ（r）。EffectManager が描く
 
 cbuffer cbDistort : register(SK_B(SK_CB_MATERIAL))
 {
