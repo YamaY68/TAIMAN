@@ -47,6 +47,7 @@ namespace
 		bool billboard = false;				// カメラを向くか
 		bool randomRoll = false;			// 出るたびに面の中の角度を変えるか
 		bool stopWithTarget = false;		// 付いていく相手が消えたら一緒に消えるか（false ならその場に残る）
+		float toCamera = 0.0f;				// 描く時にカメラの方へ寄せる距離（体に埋もれないように）
 		// 動き（付いていかない時）
 		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
 		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
@@ -60,15 +61,15 @@ namespace
 		// HIT
 		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.9f, 0.6f, 1.5f },
 		  .lifeFrame = 9.0f, .startScale = 0.3f, .endScale = 1.2f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true },
+		  .billboard = true, .randomRoll = true, .toCamera = 40.0f },
 		// HIT_HEAVY
 		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.6f, 0.25f, 2.5f },
 		  .lifeFrame = 14.0f, .startScale = 0.5f, .endScale = 2.0f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true },
+		  .billboard = true, .randomRoll = true, .toCamera = 50.0f },
 		// HIT_BREAK
 		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 1.0f, 1.0f, 4.0f },
 		  .lifeFrame = 20.0f, .startScale = 0.8f, .endScale = 3.0f, .fadeStart = 0.3f,
-		  .billboard = true, .randomRoll = true },
+		  .billboard = true, .randomRoll = true, .toCamera = 60.0f },
 	};
 
 	// -1～1 の乱数
@@ -230,10 +231,17 @@ void EffectManager::Draw3D(void)
 			alpha = 1.0f - (rate - d.fadeStart) / (1.0f - d.fadeStart);
 		}
 
+		// 描く位置（カメラの方へ寄せる）
+		VECTOR toCam = VSub(GetCameraPosition(), e.pos);
+		VECTOR drawPos = e.pos;
+		if (d.toCamera > 0.0f && VSize(toCam) > d.toCamera)
+		{
+			drawPos = VAdd(e.pos, VScale(VNorm(toCam), d.toCamera));
+		}
+
 		// 向き（板の面の向き＝モデルの Z 軸。両面を描くので表裏は気にしない）
 		if (d.billboard)
 		{
-			VECTOR toCam = VSub(GetCameraPosition(), e.pos);
 			if (VSize(toCam) > 0.0001f)
 			{
 				MV1SetRotationZYAxis(e.model, VNorm(toCam), GetCameraUpVector(), e.roll);
@@ -244,7 +252,7 @@ void EffectManager::Draw3D(void)
 			MV1SetRotationZYAxis(e.model, VNorm(e.dir), VGet(0.0f, 1.0f, 0.0f), e.roll);
 		}
 		MV1SetScale(e.model, VGet(scale, scale, scale));
-		MV1SetPosition(e.model, e.pos);
+		MV1SetPosition(e.model, drawPos);
 
 		sk::Float4 inst = { d.uvSpeedU * e.frame, d.uvSpeedV * e.frame, alpha, 0.0f };
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
@@ -283,6 +291,12 @@ EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, fl
 			MV1SetMeshBackCulling(model, i, DX_CULLING_NONE);
 		}
 		MV1SetWriteZBuffer(model, FALSE);
+		// 混ぜ方をモデルのマテリアルにも設定する（DxLib のモデルは、マテリアルの混ぜ方で描かれるため）
+		for (int i = 0; i < MV1GetMaterialNum(model); i++)
+		{
+			MV1SetMaterialDrawBlendMode(model, i, TABLE[t].blendMode);
+			MV1SetMaterialDrawBlendParam(model, i, 255);
+		}
 	}
 
 	const EffectDef& d = TABLE[t];
