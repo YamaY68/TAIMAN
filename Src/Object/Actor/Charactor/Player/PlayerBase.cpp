@@ -6,6 +6,7 @@
 #include"../Enemy/EnemyBase.h"
 #include"State/EvadeState.h"
 #include"State/HitState.h"
+#include"State/GuardState.h"
 #include"State/DeathState.h"
 #include"../../../../Application.h"
 
@@ -298,7 +299,8 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	{
 		return DamageResult::IGNORED;
 	}
-	if (IsInNotify("Guard"))
+	// ガード中（ガード状態の間、または Notify の Guard 区間）は防ぐ
+	if (GetCurrentState() == GetState<GuardState>() || IsInNotify("Guard"))
 	{
 		DamageInfo guarded = info;
 		guarded.damage = 0;;
