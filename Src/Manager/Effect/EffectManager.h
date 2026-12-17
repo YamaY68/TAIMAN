@@ -40,6 +40,8 @@ public:
 	void Draw3D(void);
 	// 後ろを歪ませるエフェクトを描く（半透明の直後に SceneManager から呼ぶ。付けたものは全部外して返る）
 	void DrawDistort(void);
+	// 画面全体の彩度を落として暗くする（DrawDistort の後に SceneManager から呼ぶ。付けたものは全部外して返る）
+	void DrawScreenGrade(void);
 
 	// 周りに出し続ける（もやなど）。中心は毎フレーム SetAmbientCenter で渡す
 	void StartAmbient(EFFECT type, float perSecond, float radius, float groundY);
@@ -48,6 +50,8 @@ public:
 
 	// 残像を出し始める（target のモデルのポーズを、一定の間隔で写して残す。frames：出す間）
 	void StartAfterImage(EntityID target, float frames);
+	// 画面全体の色を抜き始める（frames：かける長さ）
+	void StartScreenGrade(float frames);
 
 private:
 	// 付いていく先
@@ -110,6 +114,14 @@ private:
 	int distortW_ = 0;
 	int distortH_ = 0;
 	float distortTime_ = 0.0f;	// 揺らぎを動かす時間（フレーム）
+	// 画面いっぱいの四角形を、今のシェーダーで描く
+	void DrawFullscreen(void);
+
+	// 画面全体の色（彩度・明るさ）
+	int gradePS_ = -1;			// GradeScreenPS
+	int gradeCB_ = -1;			// GradeScreenPS に送る値
+	float gradeTotal_ = 0.0f;	// かける長さ（フレーム）
+	float gradeRemain_ = 0.0f;	// 残りのフレーム
 
 	// 周りに出し続ける
 	struct Ambient

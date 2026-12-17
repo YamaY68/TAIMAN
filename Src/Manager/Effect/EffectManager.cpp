@@ -1,5 +1,6 @@
 #include "EffectManager.h"
 #include<cmath>
+#include<algorithm>
 #include"../../Object/Actor/IActorWorld.h"
 #include"../../Object/Actor/ActorBase.h"
 
@@ -27,6 +28,19 @@ namespace
 	constexpr int DISTORT_CB_SLOT = 7;			// 定数バッファの番号（DistortPS の b7 = SK_CB_MATERIAL）
 	constexpr float DISTORT_STRENGTH = 0.015f;	// 一番強い所のずらし量（画面の幅に対する割合）
 	constexpr float DISTORT_WAVE_SCALE = 40.0f;	// 揺らぎの細かさ
+
+	// GradeScreenPS の cbGrade と同じ並び（16バイト）
+	struct GradeParams
+	{
+		float desat;
+		float darken;
+		float amount;
+		float pad;
+	};
+	constexpr float GRADE_DESAT = 0.5f;		// 彩度を落とす量（0：そのまま、1：白黒）
+	constexpr float GRADE_DARKEN = 0.2f;	// 暗くする量（0：そのまま、1：真っ黒）
+	constexpr float GRADE_FADE_IN = 4.0f;	// かかるまで（フレーム）
+	constexpr float GRADE_FADE_OUT = 12.0f;	// 戻るまで（フレーム）
 
 	// GhostPS の cbMaterial と同じ並び
 	struct GhostParams
@@ -190,6 +204,8 @@ EffectManager::EffectManager(sk::Renderer& renderer)
 	distortCopy_ = MakeScreen(distortW_, distortH_, FALSE);
 	distortPS_ = LoadPixelShader("Data/Shader/DistortPS.cso");
 	distortCB_ = CreateShaderConstantBuffer(sizeof(DistortParams));
+	gradePS_ = LoadPixelShader("Data/Shader/GradeScreenPS.cso");
+	gradeCB_ = CreateShaderConstantBuffer(sizeof(GradeParams));
 
 	// 残像（半透明で重ねる）
 	sk::Material& gm = renderer.CreateMaterial("StdModelVS", "GhostPS.cso", sk::RenderPass::Transparent);
@@ -211,6 +227,8 @@ EffectManager::~EffectManager(void)
 	if (distortCopy_ != -1) DeleteGraph(distortCopy_);
 	if (distortPS_ != -1) DeleteShader(distortPS_);
 	if (distortCB_ != -1) DeleteShaderConstantBuffer(distortCB_);
+	if (gradePS_ != -1) DeleteShader(gradePS_);
+	if (gradeCB_ != -1) DeleteShaderConstantBuffer(gradeCB_);
 	for (auto& g : ghosts_) if (g.model != -1) MV1DeleteModel(g.model);
 }
 
@@ -256,6 +274,13 @@ void EffectManager::Clear(void)
 	}
 	afterImageRemain_ = 0.0f;
 	for (auto& g : ghosts_) g.active = false;
+	gradeRemain_ = 0.0f;
+}
+
+void EffectManager::StartScreenGrade(float frames)
+{
+	gradeTotal_ = frames;
+	gradeRemain_ = frames;
 }
 
 void EffectManager::StartAfterImage(EntityID target, float frames)
@@ -345,6 +370,7 @@ void EffectManager::Update(float timeScale, IActorWorld* world)
 			SpawnGhost(actor->GetTransform().modelId);
 		}
 	}
+	if (gradeRemain_ > 0.0f) gradeRemain_ -= 1.0f;
 }
 
 void EffectManager::SpawnGhost(int srcModel)
@@ -525,6 +551,54 @@ void EffectManager::DrawDistort(void)
 	SetUseTextureToShader(0, distortCopy_);
 	SetUseTextureToShader(DISTORT_MASK_SLOT, distortMask_);
 
+	DrawFullscreen();
+
+	// ④ 付けたものを全部外す（ShaderKit の後の処理に残さない）
+	SetUseTextureToShader(0, -1);
+	SetUseTextureToShader(DISTORT_MASK_SLOT, -1);
+	SetUsePixelShader(-1);
+	SetDrawBlendMode(prevBlend, prevParam);
+}
+
+void EffectManager::DrawScreenGrade(void)
+{
+	if (gradeRemain_ <= 0.0f || distortCopy_ == -1 || gradePS_ == -1 || gradeCB_ == -1) return;
+
+	float elapsed = gradeTotal_ - gradeRemain_;
+	float amount = (std::min)(elapsed / GRADE_FADE_IN, 1.0f) * (std::min)(gradeRemain_ / GRADE_FADE_OUT, 1.0f);
+
+	int prevScreen = GetDrawScreen();
+	MATRIX view = GetCameraViewMatrix();
+	MATRIX proj = GetCameraProjectionMatrix();
+	int prevBlend, prevParam;
+	GetDrawBlendMode(&prevBlend, &prevParam);
+
+	// ① 今の絵を写し取る
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 255);
+	SetDrawScreen(distortCopy_);
+	DrawGraph(0, 0, prevScreen, FALSE);
+
+	// ② 色を変えて元の画面に描く
+	SetDrawScreen(prevScreen);
+	SetCameraViewMatrix(view);
+	SetupCamera_ProjectionMatrix(proj);
+
+	GradeParams* p = static_cast<GradeParams*>(GetBufferShaderConstantBuffer(gradeCB_));
+	*p = { GRADE_DESAT, GRADE_DARKEN, amount, 0.0f };
+	UpdateShaderConstantBuffer(gradeCB_);
+	SetShaderConstantBuffer(gradeCB_, DX_SHADERTYPE_PIXEL, DISTORT_CB_SLOT);
+	SetUsePixelShader(gradePS_);
+	SetUseTextureToShader(0, distortCopy_);
+	DrawFullscreen();
+
+	// ③ 全部外す
+	SetUseTextureToShader(0, -1);
+	SetUsePixelShader(-1);
+	SetDrawBlendMode(prevBlend, prevParam);
+}
+
+void EffectManager::DrawFullscreen(void)
+{
 	float w = (float)distortW_, h = (float)distortH_;
 	VERTEX2DSHADER v[4];
 	const float pos[4][4] = { { 0, 0, 0, 0 }, { w, 0, 1, 0 }, { w, h, 1, 1 }, { 0, h, 0, 1 } };	// x, y, u, v
@@ -541,12 +615,6 @@ void EffectManager::DrawDistort(void)
 	}
 	const unsigned short idx[6] = { 0, 1, 3, 1, 2, 3 };
 	DrawPolygonIndexed2DToShader(v, 4, idx, 2);
-
-	// ④ 付けたものを全部外す（ShaderKit の後の処理に残さない）
-	SetUseTextureToShader(0, -1);
-	SetUseTextureToShader(DISTORT_MASK_SLOT, -1);
-	SetUsePixelShader(-1);
-	SetDrawBlendMode(prevBlend, prevParam);
 }
 
 EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)

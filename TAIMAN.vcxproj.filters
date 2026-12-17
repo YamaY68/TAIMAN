@@ -614,6 +614,9 @@
     <FxCompile Include="Shader\GhostPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\GradeScreenPS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\FxPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>

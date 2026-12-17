@@ -275,6 +275,7 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 		PlaySe(justEvadeSe_);
 		justEvadeDebugTimer_ = 60;
 		EffectManager::GetInstance().StartAfterImage(GetEntityID(), 36.0f);	// c‘œ
+		EffectManager::GetInstance().StartScreenGrade(36.0f);				// ‰æ–Ê‚ÌF‚ğ”²‚­
 		return CounterResult::JUST_EVADE;
 	}
 	return CounterResult::NONE;

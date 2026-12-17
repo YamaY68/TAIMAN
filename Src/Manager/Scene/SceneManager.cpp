@@ -94,6 +94,7 @@ void SceneManager::Init(void)
 #endif
 			// 後ろを歪ませるエフェクト（描き先を替えるので最後に）
 			EffectManager::GetInstance().DrawDistort();
+			EffectManager::GetInstance().DrawScreenGrade();	// 画面全体の色（ゆがみの後）
 		});
 
 	//デルタタイム
