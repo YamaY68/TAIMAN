@@ -38,6 +38,8 @@ public:
 	void Update(float timeScale, IActorWorld* world);
 	// 描く（Renderer に Submit する）
 	void Draw3D(void);
+	// 後ろを歪ませるエフェクトの形をマスクに描く（半透明の直後に SceneManager から呼ぶ）
+	void DrawDistortMask(void);
 
 private:
 	// 付いていく先
@@ -67,6 +69,7 @@ private:
 		VECTOR offset = {};
 		std::string frameName;
 		int frameIndex = -2;	// -2：まだ探していない、-1：骨なし（相手の位置）
+		float alpha = 1.0f;		// 今の不透明度（Draw3D で決め、マスクを描く時にも使う）
 	};
 	static constexpr int MAX_INSTANCES = 512;
 
@@ -86,4 +89,9 @@ private:
 	std::vector<int> freeModels_[(int)EFFECT::MAX];	// 使い終わった複製（次に出すときに使い回す）
 	std::vector<Instance> instances_;
 	EffectID nextId_ = 0;
+
+	// 後ろを歪ませる（陽炎）
+	int distortMask_ = -1;					// 歪ませる強さを描く画面
+	sk::PostEffect* distortPost_ = nullptr;	// マスクを読んで後ろをずらすポストエフェクト
+	float distortTime_ = 0.0f;				// 揺らぎを動かす時間（フレーム）
 };

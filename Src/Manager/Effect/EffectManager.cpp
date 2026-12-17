@@ -13,6 +13,18 @@ namespace
 		sk::Float4 option;	// x：1 なら明るさを不透明度にする
 	};
 
+	// DistortPS の cbDistort と同じ並び（16バイト）
+	struct DistortParams
+	{
+		float strength;
+		float time;
+		float waveScale;
+		float pad;
+	};
+	constexpr int DISTORT_MASK_SLOT = 5;		// マスクを渡すテクスチャの番号（DistortPS の t5）
+	constexpr float DISTORT_STRENGTH = 0.015f;	// 一番強い所のずらし量（画面の幅に対する割合）
+	constexpr float DISTORT_WAVE_SCALE = 40.0f;	// 揺らぎの細かさ
+
 	// 子の出し方
 	enum class CHILD_SPAWN
 	{
@@ -51,6 +63,7 @@ namespace
 		float toCamera = 0.0f;				// 描く時にカメラの方へ寄せる距離（体に埋もれないように）
 		bool alphaFromBrightness = false;	// テクスチャの明るさを不透明度にするか（黒い背景の絵を ALPHA で描く時）
 		float followFrame = 0.0f;			// 付いていくフレーム数（過ぎたらその場に残る。0：ずっと）
+		float distort = 0.0f;				// 後ろを歪ませる強さ（0：歪ませない）
 		// 動き（付いていかない時）
 		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
 		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
@@ -96,7 +109,7 @@ namespace
 		// SLASH_WAVE
 		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
-		  .stopWithTarget = true, .alphaFromBrightness = true },
+		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f },
 	};
 
 	// -1～1 の乱数
@@ -143,6 +156,13 @@ EffectManager::EffectManager(sk::Renderer& renderer)
 		m.SetPSParams(FxParams{ d.color, { d.alphaFromBrightness ? 1.0f : 0.0f, 0.0f, 0.0f, 0.0f } });
 		materials_[i] = &m;
 	}
+
+	// 後ろを歪ませる（マスクの画面と、それを読むポストエフェクト）
+	int w, h;
+	GetDrawScreenSize(&w, &h);
+	distortMask_ = MakeScreen(w, h, FALSE);
+	distortPost_ = &renderer.PostEffects().Add("DistortPS.cso");
+	distortPost_->SetEnabled(false);
 }
 
 EffectManager::~EffectManager(void)
@@ -153,6 +173,8 @@ EffectManager::~EffectManager(void)
 		for (int model : freeModels_[i]) MV1DeleteModel(model);
 		if (baseModels_[i] != -1) MV1DeleteModel(baseModels_[i]);
 	}
+	SetUseTextureToShader(DISTORT_MASK_SLOT, -1);
+	if (distortMask_ != -1) DeleteGraph(distortMask_);
 }
 
 EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)
@@ -199,6 +221,7 @@ void EffectManager::Clear(void)
 
 void EffectManager::Update(float timeScale, IActorWorld* world)
 {
+	distortTime_ += timeScale;
 	for (auto& e : instances_)
 	{
 		if (!e.active) continue;
@@ -257,6 +280,7 @@ void EffectManager::Draw3D(void)
 		{
 			alpha = 1.0f - (rate - d.fadeStart) / (1.0f - d.fadeStart);
 		}
+		e.alpha = alpha;
 
 		// 描く位置（カメラの方へ寄せる）
 		VECTOR toCam = VSub(GetCameraPosition(), e.pos);
@@ -289,6 +313,52 @@ void EffectManager::Draw3D(void)
 		sk::Float4 inst = { d.uvSpeedU * e.frame, d.uvSpeedV * e.frame, alpha, 0.0f };
 		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
 	}
+}
+
+void EffectManager::DrawDistortMask(void)
+{
+	// 前のフレームで付けたマスクを外す（付けたままだと描き込めない）
+	SetUseTextureToShader(DISTORT_MASK_SLOT, -1);
+
+	bool any = false;
+	for (const auto& e : instances_)
+	{
+		if (e.active && TABLE[(int)e.type].distort > 0.0f) { any = true; break; }
+	}
+	distortPost_->SetEnabled(any);
+	if (!any || distortMask_ == -1) return;
+
+	// 描き先をマスクに替える（カメラはそのまま）
+	int prevScreen = GetDrawScreen();
+	MATRIX view = GetCameraViewMatrix();
+	MATRIX proj = GetCameraProjectionMatrix();
+	SetDrawScreen(distortMask_);
+	SetCameraViewMatrix(view);
+	SetupCamera_ProjectionMatrix(proj);
+	ClearDrawScreen();
+
+	// 絵の明るさを、そのまま歪ませる強さとして加算で描く（位置・向き・大きさは Draw3D で決めたもの）
+	SetUseLighting(FALSE);
+	for (const auto& e : instances_)
+	{
+		if (!e.active) continue;
+		const EffectDef& d = TABLE[(int)e.type];
+		if (d.distort <= 0.0f) continue;
+		int num = MV1GetMaterialNum(e.model);
+		for (int i = 0; i < num; i++) MV1SetMaterialDrawBlendMode(e.model, i, DX_BLENDMODE_ADD);
+		MV1SetOpacityRate(e.model, e.alpha * d.distort);
+		MV1DrawModel(e.model);
+		MV1SetOpacityRate(e.model, 1.0f);
+		for (int i = 0; i < num; i++) MV1SetMaterialDrawBlendMode(e.model, i, d.blendMode);
+	}
+	SetUseLighting(TRUE);
+
+	// 描き先を戻し、マスクをポストエフェクトに渡す
+	SetDrawScreen(prevScreen);
+	SetCameraViewMatrix(view);
+	SetupCamera_ProjectionMatrix(proj);
+	SetUseTextureToShader(DISTORT_MASK_SLOT, distortMask_);
+	distortPost_->SetParams(DistortParams{ DISTORT_STRENGTH, distortTime_, DISTORT_WAVE_SCALE, 0.0f });
 }
 
 EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)

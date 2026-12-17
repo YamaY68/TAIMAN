@@ -348,6 +348,9 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\TestEnemy\TestEnemy.h" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="Shader\DistortPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shader\FxPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
