@@ -118,7 +118,7 @@ void SwordsMan::LoadAnimation(void)
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_2, 65, ANIM_PATH + "HeavyAttack/HeavyAttack2.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_3, 65, ANIM_PATH + "HeavyAttack/HeavyAttack3.mv1");
 	animationController_->Add((int)ANIMATION_TYPE::HEAVY_ATTACK_4, 65, ANIM_PATH + "HeavyAttack/HeavyAttack4.mv1");
-	animationController_->Add((int)ANIMATION_TYPE::FINISH, 70, ANIM_PATH + "FinishAttack/Finish.mv1");
+	animationController_->Add((int)ANIMATION_TYPE::FINISH, 65, ANIM_PATH + "FinishAttack/Finish.mv1");
 
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_1, ANIM_PATH + "LightAttack/Notifies_LightAttack1.json");
 	AddNotifies((int)ANIMATION_TYPE::LIGHT_ATTACK_2, ANIM_PATH + "LightAttack/Notifies_LightAttack2.json");
