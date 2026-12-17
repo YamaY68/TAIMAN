@@ -50,6 +50,7 @@ namespace
 		bool stopWithTarget = false;		// 付いていく相手が消えたら一緒に消えるか（false ならその場に残る）
 		float toCamera = 0.0f;				// 描く時にカメラの方へ寄せる距離（体に埋もれないように）
 		bool alphaFromBrightness = false;	// テクスチャの明るさを不透明度にするか（黒い背景の絵を ALPHA で描く時）
+		float followFrame = 0.0f;			// 付いていくフレーム数（過ぎたらその場に残る。0：ずっと）
 		// 動き（付いていかない時）
 		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
 		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
@@ -84,6 +85,14 @@ namespace
 		  {.path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.4f, 0.2f, 0.01f, 15.0f },		 
 		  .lifeFrame = 8.0f, .startScale = 0.3f, .endScale = 1.0f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 40.0f, .alphaFromBrightness = true },
+		// SLASH
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.9f, 0.95f, 1.0f, 3.0f },
+		  .lifeFrame = 10.0f, .startScale = 0.9f, .endScale = 1.15f, .fadeStart = 0.2f,
+		  .alphaFromBrightness = true, .followFrame = 4.0f },
+		// SLASH_HEAVY
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
+		  .lifeFrame = 14.0f, .startScale = 1.0f, .endScale = 1.3f, .fadeStart = 0.2f,
+		  .alphaFromBrightness = true, .followFrame = 6.0f },
 	};
 
 	// -1～1 の乱数
@@ -142,18 +151,18 @@ EffectManager::~EffectManager(void)
 	}
 }
 
-EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir)
+EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)
 {
-	Instance* e = Spawn(type, pos, scale, dir);
+	Instance* e = Spawn(type, pos, scale, dir, rollDeg);
 	if (!e) return INVALID_EFFECT_ID;
 	EffectID id = e->id;
 	SpawnChildren(*e);
 	return id;
 }
 
-EffectID EffectManager::PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale, const std::string& frameName)
+EffectID EffectManager::PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale, const std::string& frameName, float rollDeg)
 {
-	Instance* e = Spawn(type, VGet(0.0f, 0.0f, 0.0f), scale, VGet(0.0f, 0.0f, 1.0f));
+	Instance* e = Spawn(type, VGet(0.0f, 0.0f, 0.0f), scale, VGet(0.0f, 0.0f, 1.0f), rollDeg);
 	if (!e) return INVALID_EFFECT_ID;
 	e->follow = FOLLOW::ACTOR;
 	e->target = target;
@@ -273,7 +282,7 @@ void EffectManager::Draw3D(void)
 	}
 }
 
-EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir)
+EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg)
 {
 	if (type == EFFECT::NONE) return nullptr;
 	int t = (int)type;
@@ -321,7 +330,8 @@ EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, fl
 	slot->model = model;
 	slot->pos = pos;
 	slot->scale = scale;
-	slot->roll = d.randomRoll ? GetRand(359) * DX_PI_F / 180.0f : 0.0f;
+	// 面の中の角度（ランダムでなければ指定の傾き）
+	slot->roll = d.randomRoll ? GetRand(359) * DX_PI_F / 180.0f : rollDeg * DX_PI_F / 180.0f;
 
 	// 向きと速さ（ばらつきを足す）
 	VECTOR v = (VSize(dir) > 0.0001f) ? VNorm(dir) : VGet(0.0f, 0.0f, 1.0f);
@@ -380,6 +390,13 @@ void EffectManager::UpdateFollow(Instance& e, IActorWorld* world)
 		}
 		e.pos = VAdd(parent->pos, e.offset);
 		e.dir = parent->dir;
+		return;
+	}
+
+	// 決めたフレームを過ぎたら、その場に残す
+	if (d.followFrame > 0.0f && e.frame >= d.followFrame)
+	{
+		e.follow = FOLLOW::NONE;
 		return;
 	}
 

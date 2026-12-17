@@ -10,6 +10,8 @@ enum class EFFECT
 	HIT_DAMAGE,	// プレイヤーが被弾した時の閃光（赤）
 	PARRY,		// パリィが成功した時の閃光（青白）
 	GUARD,		// ガードで防いだ時の火花
+	SLASH,		// 斬撃（弱）
+	SLASH_HEAVY,// 斬撃（強・フィニッシュ）
 	MAX,
 	NONE = MAX,	// 出さない
 };

@@ -17,4 +17,6 @@ struct AttackParam
 	bool opensPostureWindow = false;// 体幹が削れる窓を開く契機になるか（通常コンボのフィニッシュなど）
 	bool isBreakAttack = false;		// ブレイク攻撃か（ブレイク中の敵に当たると大きく怯ませる）
 	EFFECT hitEffect = EFFECT::HIT;	// 当たった時に出すエフェクト（NONE なら出さない）
+	EFFECT slashEffect = EFFECT::NONE;	// 攻撃が出た時の斬撃（NONE なら出さない）
+	float slashRoll = 0.0f;			// 斬撃の傾き（度。前方向を軸に回す。0：水平、90：縦）
 };

@@ -22,6 +22,12 @@ void AttackObject::SubInit(void)
 		transform_.pos = VAdd(t.pos, 
 			VAdd(VScale(dir_, param_.forwardOffset),VGet(0.0f, param_.height, 0.0f))
 		);
+		// 斬撃（攻撃した人に少しの間付いていく。向きは攻撃した人の前、傾きは攻撃ごと）
+		if (param_.slashEffect != EFFECT::NONE)
+		{
+			EffectManager::GetInstance().PlayFollow(param_.slashEffect, ownerID_,
+				VGet(0.0f, param_.height, 0.0f), 1.0f, "", param_.slashRoll);
+		}
 	}
 	else
 	{

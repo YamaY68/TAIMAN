@@ -151,12 +151,14 @@ void SwordsMan::InitAnimation(void)
 	lightMeleeAttack.forwardOffset = 40.0f;
 	lightMeleeAttack.height = 50.0f;
 	lightMeleeAttack.damage = 5;
+	lightMeleeAttack.slashEffect = EFFECT::SLASH;
 
 	AttackParam heavyMeleeAttack;
 	heavyMeleeAttack.radius = 60.0f;
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
 	heavyMeleeAttack.damage = 20;
+	heavyMeleeAttack.slashEffect = EFFECT::SLASH_HEAVY;
 	heavyMeleeAttack.hitEffect = EFFECT::HIT_HEAVY;	// 強攻撃は大きい閃光
 
 	RegisterAttack("LightAttack", lightMeleeAttack);
@@ -167,6 +169,7 @@ void SwordsMan::InitAnimation(void)
 	finish.forwardOffset = 50.0f;
 	finish.height = 50.0f;
 	finish.damage = 50;
+	finish.slashEffect = EFFECT::SLASH_HEAVY;
 	finish.opensPostureWindow = true;	// 通常コンボのフィニッシュは体幹の窓を開く
 	RegisterAttack("FinishAttack", finish);
 
@@ -248,6 +251,20 @@ void SwordsMan::RequestAttack(void)
 void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)
 {
 	auto* state = GetCurrentState();
+
+	// 段ごとの斬撃の傾き（度。モーションの振りに合わせて調整する）
+	struct SlashRoll { decltype(state) s; float roll; };
+	const SlashRoll ROLLS[] =
+	{
+		{ GetState<SwordsMan_LightAttack1>(), 0.0f },	{ GetState<SwordsMan_LightAttack2>(), 20.0f },
+		{ GetState<SwordsMan_LightAttack3>(), -20.0f },	{ GetState<SwordsMan_LightAttack4>(), 0.0f },
+		{ GetState<SwordsMan_HeavyAttack1>(), 45.0f },	{ GetState<SwordsMan_HeavyAttack2>(), -45.0f },
+		{ GetState<SwordsMan_HeavyAttack3>(), 90.0f },	{ GetState<SwordsMan_HeavyAttack4>(), 0.0f },
+	};
+	for (const auto& r : ROLLS)
+	{
+		if (state == r.s) { param.slashRoll = r.roll; break; }
+	}
 
 	// ラッシュ中のFinishは体幹の窓を開かない
 	if (state == GetState<SwordsMan_Rush>())

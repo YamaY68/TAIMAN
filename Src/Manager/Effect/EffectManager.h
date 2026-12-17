@@ -24,9 +24,9 @@ public:
 	static void DeleteInstance(void);
 
 	// その場に出す（dir：向き。飛ぶ向き、カメラを向かない種類の面の向き）
-	EffectID Play(EFFECT type, const VECTOR& pos, float scale = 1.0f, const VECTOR& dir = VGet(0.0f, 0.0f, 1.0f));
+	EffectID Play(EFFECT type, const VECTOR& pos, float scale = 1.0f, const VECTOR& dir = VGet(0.0f, 0.0f, 1.0f), float rollDeg = 0.0f);
 	// アクターに付いていく（offset：相手から見た 右・上・前 のずらし、frameName：骨の名前。空なら相手の位置）
-	EffectID PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale = 1.0f, const std::string& frameName = "");
+	EffectID PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale = 1.0f, const std::string& frameName = "", float rollDeg = 0.0f);
 	// 付いていくのをやめて、その場に残す
 	void Detach(EffectID id);
 	// 途中で消す
@@ -74,7 +74,7 @@ private:
 	explicit EffectManager(sk::Renderer& renderer);
 	~EffectManager(void);
 
-	Instance* Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir);
+	Instance* Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir, float rollDeg = 0.0f);	// rollDeg：面の中の角度（度）
 	void SpawnChildren(const Instance& parent);	// 親が出た時の子（ONCE / FOLLOW）
 	void UpdateFollow(Instance& e, IActorWorld* world);
 	Instance* Find(EffectID id);
