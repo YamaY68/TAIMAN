@@ -1,0 +1,12 @@
+#pragma once
+
+// エフェクトの種類（増やすときは、ここに1つと、EffectManager.cpp の表に1行）
+// ※AttackParam などから使うので、ここには種類だけを置く（ShaderKit を読み込まない）
+enum class EFFECT
+{
+	HIT,		// 攻撃が当たった時の閃光（弱）
+	HIT_HEAVY,	// 攻撃が当たった時の閃光（強）
+	HIT_BREAK,	// 攻撃が当たった時の閃光（ブレイク）
+	MAX,
+	NONE = MAX,	// 出さない
+};

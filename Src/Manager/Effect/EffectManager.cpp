@@ -1,0 +1,392 @@
+#include "EffectManager.h"
+#include"../../Object/Actor/IActorWorld.h"
+#include"../../Object/Actor/ActorBase.h"
+
+EffectManager* EffectManager::instance_ = nullptr;
+
+namespace
+{
+	// FxPS の cbMaterial と同じ並び（16バイト）
+	struct FxParams
+	{
+		sk::Float4 color;	// rgb：色、a：光る強さ
+	};
+
+	// 子の出し方
+	enum class CHILD_SPAWN
+	{
+		ONCE,	// 親が出た時に count 個出す（その場に残る）
+		FOLLOW,	// 親が出た時に count 個出し、親に付いていく（周りの光など）
+		TRAIL,	// interval フレームごとに count 個、親の位置に置いていく（通った跡の粒など）
+	};
+
+	// 子の設定
+	struct ChildDef
+	{
+		EFFECT type = EFFECT::NONE;			// NONE なら使わない
+		CHILD_SPAWN spawn = CHILD_SPAWN::ONCE;
+		float interval = 1.0f;				// TRAIL の間隔（フレーム）
+		int count = 1;						// 1回に出す数
+		VECTOR offset = { 0.0f, 0.0f, 0.0f };	// 親からのずらし（ワールド）
+		float offsetRandom = 0.0f;			// ずらしのばらつき（この半径の中でランダム）
+	};
+	constexpr int MAX_CHILDREN = 3;
+
+	// 種類ごとの設定（並びは EFFECT と同じ順。書かなかった項目は右の値）
+	struct EffectDef
+	{
+		const char* path = nullptr;			// モデル
+		int blendMode = DX_BLENDMODE_ADD;	// DX_BLENDMODE_ADD（光る）/ DX_BLENDMODE_ALPHA（煙など）
+		sk::Float4 color = { 1.0f, 1.0f, 1.0f, 1.0f };	// rgb：色、a：光る強さ
+		float lifeFrame = 30.0f;			// 出ているフレーム数
+		float startScale = 1.0f;			// 拡大率（出た時）
+		float endScale = 1.0f;				// 拡大率（消える時）
+		float fadeStart = 0.5f;				// 消え始める割合（0～1）
+		float uvSpeedU = 0.0f;				// UV が流れる速さ（1フレームあたり）
+		float uvSpeedV = 0.0f;
+		bool billboard = false;				// カメラを向くか
+		bool randomRoll = false;			// 出るたびに面の中の角度を変えるか
+		bool stopWithTarget = false;		// 付いていく相手が消えたら一緒に消えるか（false ならその場に残る）
+		// 動き（付いていかない時）
+		float speed = 0.0f;					// 向きの方へ進む速さ（1フレームあたり）
+		float speedRandom = 0.0f;			// 速さのばらつき（0～この値を足す）
+		float dirRandom = 0.0f;				// 向きのばらつき（0：まっすぐ、1：大きく散る）
+		float gravity = 0.0f;				// 1フレームごとに下へ足す速さ
+		// 子
+		ChildDef children[MAX_CHILDREN] = {};
+	};
+	const EffectDef TABLE[(int)EFFECT::MAX] =
+	{
+		// HIT
+		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.9f, 0.6f, 1.5f },
+		  .lifeFrame = 9.0f, .startScale = 0.3f, .endScale = 1.2f, .fadeStart = 0.3f,
+		  .billboard = true, .randomRoll = true },
+		// HIT_HEAVY
+		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 0.6f, 0.25f, 2.5f },
+		  .lifeFrame = 14.0f, .startScale = 0.5f, .endScale = 2.0f, .fadeStart = 0.3f,
+		  .billboard = true, .randomRoll = true },
+		// HIT_BREAK
+		{ .path = "Data/Model/Effect/Hit.mv1", .color = { 1.0f, 1.0f, 1.0f, 4.0f },
+		  .lifeFrame = 20.0f, .startScale = 0.8f, .endScale = 3.0f, .fadeStart = 0.3f,
+		  .billboard = true, .randomRoll = true },
+	};
+
+	// -1～1 の乱数
+	float RandSigned(void)
+	{
+		return GetRand(20000) / 10000.0f - 1.0f;
+	}
+
+	// 半径 r の中のランダムなずれ
+	VECTOR RandOffset(float r)
+	{
+		if (r <= 0.0f) return VGet(0.0f, 0.0f, 0.0f);
+		return VGet(RandSigned() * r, RandSigned() * r, RandSigned() * r);
+	}
+}
+
+void EffectManager::CreateInstance(sk::Renderer& renderer)
+{
+	if (instance_ == nullptr) instance_ = new EffectManager(renderer);
+}
+
+EffectManager& EffectManager::GetInstance(void)
+{
+	return *instance_;
+}
+
+void EffectManager::DeleteInstance(void)
+{
+	delete instance_;
+	instance_ = nullptr;
+}
+
+EffectManager::EffectManager(sk::Renderer& renderer)
+	: renderer_(renderer)
+{
+	instances_.resize(MAX_INSTANCES);
+	for (int i = 0; i < (int)EFFECT::MAX; i++)
+	{
+		const EffectDef& d = TABLE[i];
+		baseModels_[i] = MV1LoadModel(d.path);	// 無ければ -1（そのエフェクトは出ないだけ）
+		sk::Material& m = renderer.CreateMaterial("StdModelVS", "FxPS.cso", sk::RenderPass::Transparent);
+		m.SetBlendMode(d.blendMode);
+		m.SetCastShadow(false);
+		m.SetPSParams(FxParams{ d.color });
+		materials_[i] = &m;
+	}
+}
+
+EffectManager::~EffectManager(void)
+{
+	Clear();
+	for (int i = 0; i < (int)EFFECT::MAX; i++)
+	{
+		for (int model : freeModels_[i]) MV1DeleteModel(model);
+		if (baseModels_[i] != -1) MV1DeleteModel(baseModels_[i]);
+	}
+}
+
+EffectID EffectManager::Play(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir)
+{
+	Instance* e = Spawn(type, pos, scale, dir);
+	if (!e) return INVALID_EFFECT_ID;
+	EffectID id = e->id;
+	SpawnChildren(*e);
+	return id;
+}
+
+EffectID EffectManager::PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale, const std::string& frameName)
+{
+	Instance* e = Spawn(type, VGet(0.0f, 0.0f, 0.0f), scale, VGet(0.0f, 0.0f, 1.0f));
+	if (!e) return INVALID_EFFECT_ID;
+	e->follow = FOLLOW::ACTOR;
+	e->target = target;
+	e->offset = offset;
+	e->frameName = frameName;
+	e->frameIndex = frameName.empty() ? -1 : -2;
+	e->velocity = VGet(0.0f, 0.0f, 0.0f);
+	EffectID id = e->id;
+	SpawnChildren(*e);	// ※子の位置は、最初の Update で親が付いていった後に合う
+	return id;
+}
+
+void EffectManager::Detach(EffectID id)
+{
+	if (Instance* e = Find(id)) e->follow = FOLLOW::NONE;
+}
+
+void EffectManager::Stop(EffectID id)
+{
+	if (Instance* e = Find(id)) Deactivate(*e);
+}
+
+void EffectManager::Clear(void)
+{
+	for (auto& e : instances_)
+	{
+		if (e.active) Deactivate(e);
+	}
+}
+
+void EffectManager::Update(float timeScale, IActorWorld* world)
+{
+	for (auto& e : instances_)
+	{
+		if (!e.active) continue;
+		const EffectDef& d = TABLE[(int)e.type];
+
+		e.frame += timeScale;
+		if (e.frame >= d.lifeFrame)
+		{
+			Deactivate(e);
+			continue;
+		}
+
+		if (e.follow != FOLLOW::NONE)
+		{
+			UpdateFollow(e, world);
+			if (!e.active) continue;
+		}
+		else
+		{
+			// 自分で飛ぶ
+			e.velocity.y -= d.gravity * timeScale;
+			e.pos = VAdd(e.pos, VScale(e.velocity, timeScale));
+		}
+
+		// 通った跡に子を置いていく
+		const EffectID selfId = e.id;
+		for (int i = 0; i < MAX_CHILDREN && e.id == selfId; i++)
+		{
+			const ChildDef& c = d.children[i];
+			if (c.type == EFFECT::NONE || c.spawn != CHILD_SPAWN::TRAIL) continue;
+			e.trailTimer[i] += timeScale;
+			while (e.id == selfId && e.trailTimer[i] >= c.interval)
+			{
+				e.trailTimer[i] -= c.interval;
+				for (int n = 0; n < c.count; n++)
+				{
+					VECTOR pos = VAdd(VAdd(e.pos, c.offset), RandOffset(c.offsetRandom));
+					Spawn(c.type, pos, e.scale, e.dir);
+				}
+			}
+		}
+	}
+}
+
+void EffectManager::Draw3D(void)
+{
+	for (auto& e : instances_)
+	{
+		if (!e.active) continue;
+		const EffectDef& d = TABLE[(int)e.type];
+
+		float rate = e.frame / d.lifeFrame;
+		float scale = e.scale * (d.startScale + (d.endScale - d.startScale) * rate);
+		float alpha = 1.0f;
+		if (rate > d.fadeStart && d.fadeStart < 1.0f)
+		{
+			alpha = 1.0f - (rate - d.fadeStart) / (1.0f - d.fadeStart);
+		}
+
+		// 向き（板の面の向き＝モデルの Z 軸。両面を描くので表裏は気にしない）
+		if (d.billboard)
+		{
+			VECTOR toCam = VSub(GetCameraPosition(), e.pos);
+			if (VSize(toCam) > 0.0001f)
+			{
+				MV1SetRotationZYAxis(e.model, VNorm(toCam), GetCameraUpVector(), e.roll);
+			}
+		}
+		else if (VSize(e.dir) > 0.0001f)
+		{
+			MV1SetRotationZYAxis(e.model, VNorm(e.dir), VGet(0.0f, 1.0f, 0.0f), e.roll);
+		}
+		MV1SetScale(e.model, VGet(scale, scale, scale));
+		MV1SetPosition(e.model, e.pos);
+
+		sk::Float4 inst = { d.uvSpeedU * e.frame, d.uvSpeedV * e.frame, alpha, 0.0f };
+		renderer_.Submit(e.model, *materials_[(int)e.type], inst);
+	}
+}
+
+EffectManager::Instance* EffectManager::Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir)
+{
+	if (type == EFFECT::NONE) return nullptr;
+	int t = (int)type;
+	if (baseModels_[t] == -1) return nullptr;
+
+	// 空きを探す（無ければ一番古いものを消して使う）
+	Instance* slot = nullptr;
+	for (auto& e : instances_)
+	{
+		if (!e.active) { slot = &e; break; }
+		if (!slot || e.id < slot->id) slot = &e;
+	}
+	if (slot->active) Deactivate(*slot);
+
+	// モデル（使い終わった複製があれば使い回す）
+	int model = -1;
+	if (!freeModels_[t].empty())
+	{
+		model = freeModels_[t].back();
+		freeModels_[t].pop_back();
+	}
+	else
+	{
+		model = MV1DuplicateModel(baseModels_[t]);
+		if (model == -1) return nullptr;
+		// エフェクトは両面を描き、奥行きには書かない（重なっても欠けないように）
+		for (int i = 0; i < MV1GetMeshNum(model); i++)
+		{
+			MV1SetMeshBackCulling(model, i, DX_CULLING_NONE);
+		}
+		MV1SetWriteZBuffer(model, FALSE);
+	}
+
+	const EffectDef& d = TABLE[t];
+	*slot = Instance{};
+	slot->active = true;
+	slot->id = nextId_++;
+	slot->type = type;
+	slot->model = model;
+	slot->pos = pos;
+	slot->scale = scale;
+	slot->roll = d.randomRoll ? GetRand(359) * DX_PI_F / 180.0f : 0.0f;
+
+	// 向きと速さ（ばらつきを足す）
+	VECTOR v = (VSize(dir) > 0.0001f) ? VNorm(dir) : VGet(0.0f, 0.0f, 1.0f);
+	if (d.dirRandom > 0.0f)
+	{
+		VECTOR r = VAdd(v, RandOffset(d.dirRandom));
+		if (VSize(r) > 0.0001f) v = VNorm(r);
+	}
+	slot->dir = v;
+	float speed = d.speed + d.speedRandom * (RandSigned() * 0.5f + 0.5f);
+	slot->velocity = VScale(v, speed);
+	return slot;
+}
+
+void EffectManager::SpawnChildren(const Instance& parent)
+{
+	const EffectDef& d = TABLE[(int)parent.type];
+	EffectID parentId = parent.id;
+	VECTOR parentPos = parent.pos;
+	VECTOR parentDir = parent.dir;
+	float parentScale = parent.scale;
+
+	for (int i = 0; i < MAX_CHILDREN; i++)
+	{
+		const ChildDef& c = d.children[i];
+		if (c.type == EFFECT::NONE || c.spawn == CHILD_SPAWN::TRAIL) continue;
+		for (int n = 0; n < c.count; n++)
+		{
+			VECTOR ofs = VAdd(c.offset, RandOffset(c.offsetRandom));
+			Instance* child = Spawn(c.type, VAdd(parentPos, ofs), parentScale, parentDir);
+			if (!child) continue;
+			if (c.spawn == CHILD_SPAWN::FOLLOW)
+			{
+				child->follow = FOLLOW::EFFECT;
+				child->parent = parentId;
+				child->offset = ofs;
+				child->velocity = VGet(0.0f, 0.0f, 0.0f);
+			}
+		}
+	}
+}
+
+void EffectManager::UpdateFollow(Instance& e, IActorWorld* world)
+{
+	const EffectDef& d = TABLE[(int)e.type];
+
+	if (e.follow == FOLLOW::EFFECT)
+	{
+		// 親のエフェクトに付いていく（ずらしはワールドのまま）
+		Instance* parent = Find(e.parent);
+		if (!parent)
+		{
+			if (d.stopWithTarget) Deactivate(e);
+			else e.follow = FOLLOW::NONE;
+			return;
+		}
+		e.pos = VAdd(parent->pos, e.offset);
+		e.dir = parent->dir;
+		return;
+	}
+
+	// アクターに付いていく（相手はアクターが動いた後の位置）
+	ActorBase* actor = world ? world->GetActor(e.target) : nullptr;
+	if (!actor)
+	{
+		if (d.stopWithTarget) Deactivate(e);
+		else e.follow = FOLLOW::NONE;	// その場に残す
+		return;
+	}
+	const Transform& t = actor->GetTransform();
+	if (e.frameIndex == -2)
+	{
+		e.frameIndex = (t.modelId != -1) ? MV1SearchFrame(t.modelId, e.frameName.c_str()) : -1;
+		if (e.frameIndex < 0) e.frameIndex = -1;	// 見つからなければ相手の位置
+	}
+	VECTOR base = (e.frameIndex >= 0) ? MV1GetFramePosition(t.modelId, e.frameIndex) : t.pos;
+	VECTOR ofs = VAdd(VAdd(VScale(t.GetRight(), e.offset.x), VScale(t.GetUp(), e.offset.y)), VScale(t.GetForward(), e.offset.z));
+	e.pos = VAdd(base, ofs);
+	e.dir = t.GetForward();
+}
+
+EffectManager::Instance* EffectManager::Find(EffectID id)
+{
+	if (id == INVALID_EFFECT_ID) return nullptr;
+	for (auto& e : instances_)
+	{
+		if (e.active && e.id == id) return &e;
+	}
+	return nullptr;
+}
+
+void EffectManager::Deactivate(Instance& e)
+{
+	if (e.model != -1) freeModels_[(int)e.type].push_back(e.model);	// 消さずに取っておく
+	e = Instance{};
+}

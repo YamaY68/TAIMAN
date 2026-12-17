@@ -1,0 +1,89 @@
+#pragma once
+#include<DxLib.h>
+#include<cstdint>
+#include<string>
+#include<vector>
+#include<ShaderKit/ShaderKit.h>
+#include"EffectType.h"
+
+class IActorWorld;
+using EntityID = uint32_t;
+
+using EffectID = int;
+constexpr EffectID INVALID_EFFECT_ID = -1;
+
+// エフェクト（Blender で作ったモデル＋FxPS）を出す・動かす・消す
+// ・時間はフレームで数える（60FPS 固定。バレットタイムの速さを掛けて進める）
+// ・親のエフェクトが子のエフェクトを出せる（周りの光、通った跡の粒など。設定は cpp の表）
+// ※モデルとマテリアルは種類ごとに最初に1回だけ作る（SceneManager が作り、ゲームの終わりまで持つ）
+class EffectManager
+{
+public:
+	static void CreateInstance(sk::Renderer& renderer);
+	static EffectManager& GetInstance(void);
+	static void DeleteInstance(void);
+
+	// その場に出す（dir：向き。飛ぶ向き、カメラを向かない種類の面の向き）
+	EffectID Play(EFFECT type, const VECTOR& pos, float scale = 1.0f, const VECTOR& dir = VGet(0.0f, 0.0f, 1.0f));
+	// アクターに付いていく（offset：相手から見た 右・上・前 のずらし、frameName：骨の名前。空なら相手の位置）
+	EffectID PlayFollow(EFFECT type, EntityID target, const VECTOR& offset, float scale = 1.0f, const std::string& frameName = "");
+	// 付いていくのをやめて、その場に残す
+	void Detach(EffectID id);
+	// 途中で消す
+	void Stop(EffectID id);
+	// 全部消す（シーンの始めと終わり）
+	void Clear(void);
+
+	// 1フレーム進める（timeScale：バレットタイムの速さ、world：付いていく相手を探す）
+	void Update(float timeScale, IActorWorld* world);
+	// 描く（Renderer に Submit する）
+	void Draw3D(void);
+
+private:
+	// 付いていく先
+	enum class FOLLOW
+	{
+		NONE,	// 付いていかない（自分で飛ぶ）
+		ACTOR,	// アクター
+		EFFECT,	// 親のエフェクト
+	};
+
+	struct Instance
+	{
+		bool active = false;
+		EffectID id = INVALID_EFFECT_ID;
+		EFFECT type = EFFECT::NONE;
+		int model = -1;
+		VECTOR pos = {};
+		VECTOR dir = {};		// 面の向き
+		VECTOR velocity = {};	// 1フレームに進む量
+		float scale = 1.0f;
+		float roll = 0.0f;		// 板の面の中での回転（ラジアン）
+		float frame = 0.0f;		// 出てからのフレーム数
+		float trailTimer[3] = {};	// 子を置いていく間隔の計測（子の設定ごと。数は cpp の MAX_CHILDREN と同じ）
+		FOLLOW follow = FOLLOW::NONE;
+		EntityID target = 0xffffffff;
+		EffectID parent = INVALID_EFFECT_ID;
+		VECTOR offset = {};
+		std::string frameName;
+		int frameIndex = -2;	// -2：まだ探していない、-1：骨なし（相手の位置）
+	};
+	static constexpr int MAX_INSTANCES = 512;
+
+	static EffectManager* instance_;
+	explicit EffectManager(sk::Renderer& renderer);
+	~EffectManager(void);
+
+	Instance* Spawn(EFFECT type, const VECTOR& pos, float scale, const VECTOR& dir);
+	void SpawnChildren(const Instance& parent);	// 親が出た時の子（ONCE / FOLLOW）
+	void UpdateFollow(Instance& e, IActorWorld* world);
+	Instance* Find(EffectID id);
+	void Deactivate(Instance& e);
+
+	sk::Renderer& renderer_;
+	int baseModels_[(int)EFFECT::MAX] = {};
+	const sk::Material* materials_[(int)EFFECT::MAX] = {};
+	std::vector<int> freeModels_[(int)EFFECT::MAX];	// 使い終わった複製（次に出すときに使い回す）
+	std::vector<Instance> instances_;
+	EffectID nextId_ = 0;
+};

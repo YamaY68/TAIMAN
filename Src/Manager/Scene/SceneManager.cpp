@@ -6,6 +6,7 @@
 #include"../Input/KeyManager.h"
 #include"../Event/EventManager.h"
 #include"../Material/MaterialManager.h"
+#include"../Effect/EffectManager.h"
 
 #include"../../Scene/SceneBase.h"
 #include<iterator>
@@ -79,6 +80,8 @@ void SceneManager::Init(void)
 
 	// マテリアル（全種類をここで作る）
 	MaterialManager::CreateInstance(renderer_);
+	// エフェクト（モデルと種類ごとのマテリアルをここで作る）
+	EffectManager::CreateInstance(renderer_);
 
 	// 半透明の直後に呼ぶ（ShaderKit を通さない3D：Effekseer、デバッグ用の3D表示）
 	renderer_.SetAfterTransparent([this]()
@@ -246,6 +249,7 @@ void SceneManager::Destroy(void)
 	scenes_.clear();
 
 	// マテリアル → ShaderKit の順に終わる（DxLib_End より前）
+	EffectManager::DeleteInstance();
 	MaterialManager::DeleteInstance();
 	renderer_.SetAfterTransparent(nullptr);
 	renderer_.Shutdown();

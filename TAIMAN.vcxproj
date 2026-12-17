@@ -113,6 +113,11 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
     </ClCompile>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <AdditionalIncludeDirectories>$(ProjectDir)Library\ShaderKit\shaders</AdditionalIncludeDirectories>
+      <ObjectFileOutput>$(ProjectDir)Data\Shader\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -133,6 +138,11 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
     </ClCompile>
+    <FxCompile>
+      <ShaderModel>5.0</ShaderModel>
+      <AdditionalIncludeDirectories>$(ProjectDir)Library\ShaderKit\shaders</AdditionalIncludeDirectories>
+      <ObjectFileOutput>$(ProjectDir)Data\Shader\%(Filename).cso</ObjectFileOutput>
+    </FxCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
@@ -210,6 +220,7 @@
     <ClCompile Include="Src\Manager\Loading\Loading.cpp" />
     <ClCompile Include="Src\Manager\Resource\Resource.cpp" />
     <ClCompile Include="Src\Manager\Material\MaterialManager.cpp" />
+    <ClCompile Include="Src\Manager\Effect\EffectManager.cpp" />
     <ClCompile Include="Src\Manager\Resource\ResourceManager.cpp" />
     <ClCompile Include="Src\Utility\AsoUtility.cpp" />
     <ClCompile Include="Src\Object\Manager\TimeManager\TimeManager.cpp" />
@@ -313,6 +324,8 @@
     <ClInclude Include="Src\Manager\Loading\Loading.h" />
     <ClInclude Include="Src\Manager\Resource\Resource.h" />
     <ClInclude Include="Src\Manager\Material\MaterialManager.h" />
+    <ClInclude Include="Src\Manager\Effect\EffectManager.h" />
+    <ClInclude Include="Src\Manager\Effect\EffectType.h" />
     <ClInclude Include="Src\Manager\Resource\ResourceManager.h" />
     <ClInclude Include="Src\Manager\Resource\ResourceName.h" />
     <ClInclude Include="Src\Manager\Resource\ResourceType.h" />
@@ -333,6 +346,11 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\LightAttack\SwordsMan_LightAttack3.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\SowrdsMan\Attack\LightAttack\SwordsMan_LightAttack4.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\TestEnemy\TestEnemy.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <FxCompile Include="Shader\FxPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

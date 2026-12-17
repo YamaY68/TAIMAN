@@ -157,6 +157,7 @@ void SwordsMan::InitAnimation(void)
 	heavyMeleeAttack.forwardOffset = 50.0f;
 	heavyMeleeAttack.height = 50.0f;
 	heavyMeleeAttack.damage = 20;
+	heavyMeleeAttack.hitEffect = EFFECT::HIT_HEAVY;	// ã≠çUåÇÇÕëÂÇ´Ç¢ëMåı
 
 	RegisterAttack("LightAttack", lightMeleeAttack);
 	RegisterAttack("HeavyAttack", heavyMeleeAttack);
@@ -261,5 +262,6 @@ void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)
 		param.opensPostureWindow = false;
 		param.isBreakAttack = true;
 		param.damage = BREAK_ATTACK_DAMAGE;
+		param.hitEffect = EFFECT::HIT_BREAK;
 	}
 }

@@ -22,6 +22,7 @@
 #include"Game/GameModeBoss.h"
 
 #include"../../Object/Actor/AttackObject/AttackObject.h"
+#include"../../Manager/Effect/EffectManager.h"
 
 SceneGame::SceneGame(void)
 {
@@ -54,6 +55,7 @@ void SceneGame::SubInit(void)
 	{
 		handler->Init(nullptr);
 	}
+	EffectManager::GetInstance().Clear();
 }
 
 void SceneGame::SubUpdate(void)
@@ -70,6 +72,8 @@ void SceneGame::SubUpdate(void)
 	collisionManager_->Update();
 	actorManager_->PostUpdate();
 	cameraManager_->Update();
+	// エフェクト（アクターが動いた後に進める。付いていく物の位置がずれないように）
+	EffectManager::GetInstance().Update(timeScale, actorManager_.get());
 
 	// テスト：Zキーでプレイヤーの前に攻撃を出す
 	if (CheckHitKey(KEY_INPUT_Z))
@@ -118,6 +122,7 @@ bool SceneGame::SubPrepare3D(VECTOR& camPos)
 void SceneGame::SubDraw3D(void)
 {
 	actorManager_->Draw3D();
+	EffectManager::GetInstance().Draw3D();
 }
 
 bool SceneGame::SubGetShadowCenter(VECTOR& center)
@@ -215,6 +220,7 @@ void SceneGame::SubRelease(void)
 	if (actorManager_)     actorManager_->Release();
 	if (collisionManager_) collisionManager_->Clear();
 	if (factoryManager_)   factoryManager_->Clear();
+	EffectManager::GetInstance().Clear();
 }
 
 void SceneGame::ChangeMode(std::unique_ptr<GameModeBase> nextMode)

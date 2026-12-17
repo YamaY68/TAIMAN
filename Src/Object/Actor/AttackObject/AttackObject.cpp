@@ -5,6 +5,7 @@
 #include"../Damage/DamageInfo.h"
 #include"../Damage/IDamageable.h"
 #include"../Charactor/CharactorBase.h"
+#include"../../../Manager/Effect/EffectManager.h"
 
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
@@ -134,6 +135,12 @@ void AttackObject::OnHit(const HitContext& context)
 		break;
 	case DamageResult::HIT:
 		damagedList_.push_back(id);
+		// ƒqƒbƒg‚Ì‘MŒõiUŒ‚‚ÌˆÊ’u‚Æ‘ŠŽè‚Ì’†ŠÔ‚Éo‚·BŽí—Þ‚ÍUŒ‚‚²‚Æ‚Ì hitEffectj
+		{
+			VECTOR targetPos = context.otherActor->GetTransform().pos;
+			VECTOR hitPos = VScale(VAdd(transform_.pos, VGet(targetPos.x, transform_.pos.y, targetPos.z)), 0.5f);
+			EffectManager::GetInstance().Play(param_.hitEffect, hitPos);
+		}
 		if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner()))
 		{
 			owner->OnAttackHit();
