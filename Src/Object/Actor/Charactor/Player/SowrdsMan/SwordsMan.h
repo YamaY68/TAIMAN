@@ -18,6 +18,8 @@ public:
     void SubDraw(void)override;
     //解放
     void SubRelease(void)override;
+    //3Dの描画（体と剣を分けて登録。剣は溜めで光る）
+    void Draw3D(void)override;
 
     //ブレイク攻撃の固定ダメージ
     static constexpr int BREAK_ATTACK_DAMAGE = 50;
@@ -31,4 +33,9 @@ private:
     void CreateAttack(void)override;
     void RequestAttack(void)override;
 
+    //剣の光る強さ（今のアニメに Notify "Charge" がある時だけ。0～SWORD_GLOW_MAX）
+    float GetSwordGlow(void)const;
+    static constexpr const char* SWORD_FRAME_NAME = "Paladin_J_Nordstrom";	// 剣のメッシュ（名前が入れ替わっている）
+    static constexpr float SWORD_GLOW_MAX = 3.0f;	// 溜め切った時の剣の光る強さ
+    int swordFrame_ = -1;
 };

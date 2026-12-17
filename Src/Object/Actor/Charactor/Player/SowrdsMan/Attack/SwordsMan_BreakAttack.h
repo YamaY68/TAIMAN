@@ -22,7 +22,10 @@ private:
     static constexpr int   DASH_MAX_FRAMES = 20;    // 届かなくてもこのフレームで攻撃開始
     static constexpr float APPROACH_DIST = 30.0f;   // 敵の体からどれだけ離れて止まるか
     static constexpr float SEARCH_RANGE = 300.0f;   // 対象を探す距離
+    static constexpr float BULLET_SCALE = 0.1f;         // 演出中の周りの速さ
+    static constexpr float BULLET_MAX_FRAMES = 600.0f;  // 保険の上限（通常は Exit で解除）
 
     uint32_t targetId_ = 0xffffffff;
     bool isAttacking_ = false;
+    bool isDirecting_ = false;  // バレットタイム・無敵を掛けたか
 };

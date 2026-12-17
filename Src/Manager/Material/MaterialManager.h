@@ -8,6 +8,7 @@ enum class MATERIAL
 	STAGE,		// 床・ステージ（影は受けるだけで落とさない）
 	SKYDOME,	// 光を当てず光りもしない（テクスチャそのまま）
 	PLAYER,		// プレイヤー（通常と同じで、色だけ明るくする）
+	PLAYER_SWORD,	// プレイヤーの剣（光る量を Submit ごとに渡す）
 	MAX,
 };
 

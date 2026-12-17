@@ -11,8 +11,15 @@
 #include"../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../Application.h"
 #include"../../Enemy/EnemyBase.h"
+#include"../../../../../Manager/Scene/SceneManager.h"
+#include"../../../../../Manager/Material/MaterialManager.h"
 
 const std::string ANIM_PATH = "Data/Model/Player/SowrdMan/";
+
+namespace
+{
+	const VECTOR SWORD_GLOW_COLOR = { 0.2f, 0.5f, 1.0f };	// 剣の光る色（青）
+}
 
 SwordsMan::SwordsMan(CameraManager* cameramanager)
 	:PlayerBase(cameramanager)
@@ -40,6 +47,7 @@ void SwordsMan::SubInit(void)
 	justEvadeSe_ = LoadSoundMem((Application::PATH_SOUND + "JustEvade.mp3").c_str());
 
 	InitAnimation();
+	swordFrame_ = MV1SearchFrame(transform_.modelId, SWORD_FRAME_NAME);
 	kind_ = ENTITY_KIND::PLAYER;
 	bodyType_ = BodyType::DYNAMIC;
 	ChangeState<IdleState>();
@@ -72,6 +80,43 @@ void SwordsMan::SubDraw(void)
 void SwordsMan::SubRelease(void)
 {
 	PlayerBase::SubRelease();
+}
+
+void SwordsMan::Draw3D(void)
+{
+	if (transform_.modelId == -1 || material_ == nullptr) return;
+	auto& renderer = SceneManager::GetInstance().GetRenderer();
+	if (swordFrame_ < 0)
+	{
+		renderer.Submit(transform_.modelId, *material_);	// 剣が見つからない時は今まで通り
+		return;
+	}
+	const float g = GetSwordGlow();
+	renderer.SubmitExcluding(transform_.modelId, { swordFrame_ }, *material_);
+	renderer.Submit(transform_.modelId, swordFrame_, MaterialManager::GetInstance().Get(MATERIAL::PLAYER_SWORD),
+		{ SWORD_GLOW_COLOR.x * g, SWORD_GLOW_COLOR.y * g, SWORD_GLOW_COLOR.z * g, 0.0f });
+}
+
+// 溜め（Charge）で強くなり、攻撃（Attack）の間に消える
+float SwordsMan::GetSwordGlow(void) const
+{
+	if (!animationController_) return 0.0f;
+	float cs = 0.0f, ce = 0.0f;
+	if (!GetNotifyRange("Charge", cs, ce) || ce <= cs) return 0.0f;	// 溜めの無いアニメは光らない
+	float as = 0.0f, ae = 0.0f;
+	const bool hasAttack = GetNotifyRange("Attack", as, ae) && ae > as;
+
+	const float rate = animationController_->GetProgressRate();
+	if (rate < cs) return 0.0f;
+	if (rate < ce)
+	{
+		const float t = (rate - cs) / (ce - cs);
+		return SWORD_GLOW_MAX * t * t;
+	}
+	if (!hasAttack) return 0.0f;
+	if (rate < as) return SWORD_GLOW_MAX;	// 溜め終わり～攻撃の間は最大のまま
+	if (rate < ae) return SWORD_GLOW_MAX * (1.0f - (rate - as) / (ae - as));
+	return 0.0f;
 }
 
 void SwordsMan::InitCollider(void)

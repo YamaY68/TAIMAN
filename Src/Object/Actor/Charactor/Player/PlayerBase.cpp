@@ -288,6 +288,11 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	{
 		return DamageResult::IGNORED;
 	}
+	// ââèoíÜÇ»Ç«ÇÃã≠êßñ≥ìG
+	if (forceInvincible_)
+	{
+		return DamageResult::IGNORED;
+	}
 	if (IsInNotify("Parry"))
 	{
 		return DamageResult::PARRIED;

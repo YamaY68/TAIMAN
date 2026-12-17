@@ -109,6 +109,8 @@ public:
 	VECTOR GetKnockbackDir(void)const { return knockbackDir_; }
 	//被弾後の無敵を開始（HitState終了時）
 	void StartPostHitInvincible(void) { postHitInvincibleTimer_ = POST_HIT_INVINCIBLE_FRAMES; }
+	//演出中などで強制的に無敵にする
+	void SetForceInvincible(bool flag) { forceInvincible_ = flag; }
 	//カウンターセンサー（ジャスト回避・パリィ）の判定
 	CounterResult OnCounterSensor(void)override;
 	void OnParrySucceeded(void)override;
@@ -144,6 +146,7 @@ protected:
 	int lastDamage_ = 0;			//デバッグ：最後に受けたダメージ
 	static constexpr int POST_HIT_INVINCIBLE_FRAMES = 15;	//被弾後の無敵フレーム
 	int postHitInvincibleTimer_ = 0;
+	bool forceInvincible_ = false;	//演出中などの強制無敵
 	VECTOR knockbackDir_ = { 0.0f, 0.0f, 0.0f };
 	int counterSensorIndex_ = -1;	//カウンターセンサーのコライダー番号
 	// サウンド（仮：後でSoundManagerへ移行）

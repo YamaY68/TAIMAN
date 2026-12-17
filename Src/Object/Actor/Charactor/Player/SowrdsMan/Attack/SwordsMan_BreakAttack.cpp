@@ -4,12 +4,15 @@
 #include"../../../Enemy/EnemyBase.h"
 #include"../../../../../Common/AnimationController.h"
 #include"../../State/IdleState.h"
+#include"../../../../../../Manager/Event/EventManager.h"
+#include"../../../../../../Manager/Event/Events.h"
 
 void SwordsMan_BreakAttack::Enter(ActorBase* owner)
 {
 	isLoop_ = false;
 	stateFrame_ = 0;
 	isAttacking_ = false;
+	isDirecting_ = false;
 
 	auto* player = static_cast<PlayerBase*>(owner);
 	EnemyBase* target = player->FindRushTarget(SEARCH_RANGE);
@@ -19,6 +22,16 @@ void SwordsMan_BreakAttack::Enter(ActorBase* owner)
 		return;
 	}
 	targetId_ = target->GetEntityID();
+
+	// 演出中：自分以外をバレットタイムに、自分は等速で無敵
+	owner->SetIgnoreTimeScale(true);
+	BulletTimeEvent ev;
+	ev.timeScale_ = BULLET_SCALE;
+	ev.duration_ = BULLET_MAX_FRAMES;
+	EventManager::GetInstance().Publish(ev);
+	player->SetForceInvincible(true);
+	isDirecting_ = true;
+
 	if (auto* anim = owner->GetAnimationController())
 	{
 		anim->Play((int)PlayerBase::ANIMATION_TYPE::RUN);
@@ -76,4 +89,9 @@ void SwordsMan_BreakAttack::Update(ActorBase* owner)
 
 void SwordsMan_BreakAttack::Exit(ActorBase* owner)
 {
+	if (!isDirecting_) return;
+	isDirecting_ = false;
+	owner->SetIgnoreTimeScale(false);
+	EventManager::GetInstance().Publish(BulletTimeEndEvent{});
+	static_cast<PlayerBase*>(owner)->SetForceInvincible(false);
 }
