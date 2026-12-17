@@ -20,6 +20,8 @@ protected:
 
 private:
 	ActorBase* GetOwner(void)const;
+	// エフェクトを出す位置（攻撃の位置と相手の中間。高さは攻撃の高さ）
+	VECTOR GetHitPos(const ActorBase* other) const;
 	void UpdatePosition(void);
 	void UpdateLifeTime(void);
 	EntityID ownerID_ = 0xffffffff; 

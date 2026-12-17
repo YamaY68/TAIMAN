@@ -91,6 +91,7 @@ void AttackObject::OnHit(const HitContext& context)
         case CharactorBase::CounterResult::PARRY:
             if (!contains(hitList_, id)) hitList_.push_back(id);
             if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner())) owner->OnAttackParried();
+            EffectManager::GetInstance().Play(EFFECT::PARRY, GetHitPos(context.otherActor));
             isDead_ = true;
             break;
         default:
@@ -131,16 +132,13 @@ void AttackObject::OnHit(const HitContext& context)
 		{
 			c->OnParrySucceeded();
 		}
+		EffectManager::GetInstance().Play(EFFECT::PARRY, GetHitPos(context.otherActor));
 		isDead_ = true;
 		break;
 	case DamageResult::HIT:
 		damagedList_.push_back(id);
-		// ヒットの閃光（攻撃の位置と相手の中間に出す。種類は攻撃ごとの hitEffect）
-		{
-			VECTOR targetPos = context.otherActor->GetTransform().pos;
-			VECTOR hitPos = VScale(VAdd(transform_.pos, VGet(targetPos.x, transform_.pos.y, targetPos.z)), 0.5f);
-			EffectManager::GetInstance().Play(param_.hitEffect, hitPos);
-		}
+		// ヒットの閃光（種類は攻撃ごとの hitEffect）
+		EffectManager::GetInstance().Play(param_.hitEffect, GetHitPos(context.otherActor));
 		if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner()))
 		{
 			owner->OnAttackHit();
@@ -149,6 +147,12 @@ void AttackObject::OnHit(const HitContext& context)
 	case DamageResult::IGNORED:
 		break;
 	}
+}
+
+VECTOR AttackObject::GetHitPos(const ActorBase* other) const
+{
+	VECTOR targetPos = other->GetTransform().pos;
+	return VScale(VAdd(transform_.pos, VGet(targetPos.x, transform_.pos.y, targetPos.z)), 0.5f);
 }
 
 ActorBase* AttackObject::GetOwner(void) const
