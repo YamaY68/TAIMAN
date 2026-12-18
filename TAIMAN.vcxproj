@@ -171,6 +171,8 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyAttackState.cpp" />
     <ClCompile Include="Src\Manager\Event\Handler\BattleEventHandler.cpp" />
     <ClCompile Include="Src\Manager\Event\Handler\CameraEventHandler.cpp" />
+    <ClCompile Include="Src\Manager\Sky\SkyPreset.cpp" />
+    <ClCompile Include="Src\Manager\Event\Handler\SkyEventHandler.cpp" />
     <ClCompile Include="Src\Object\Actor\Camera\VirtualCameraBase.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\EnemyBase.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\CharactorBase.cpp" />
@@ -263,6 +265,10 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyStateBase.h" />
     <ClInclude Include="Src\Manager\Event\Handler\BattleEventHandler.h" />
     <ClInclude Include="Src\Manager\Event\Handler\CameraEventHandler.h" />
+    <ClInclude Include="Src\Common\GameSettings.h" />
+    <ClInclude Include="Src\Manager\Sky\SkyType.h" />
+    <ClInclude Include="Src\Manager\Sky\SkyPreset.h" />
+    <ClInclude Include="Src\Manager\Event\Handler\SkyEventHandler.h" />
     <ClInclude Include="Src\Manager\Event\Handler\Handlers.h" />
     <ClInclude Include="Src\Manager\Event\Handler\IEventHandler.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\EnemyBase.h" />

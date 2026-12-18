@@ -8,10 +8,7 @@
 // 雲のドーム（空のドームより少し小さい）：雲を半透明で描き、後ろの空と太陽を透かす
 // 太陽に近い向きでは、雲の薄い縁が後ろからの光で明るく光る（シルバーライニング）
 
-cbuffer cbMaterial : register(SK_B(SK_CB_MATERIAL))
-{
-    float4 g_diffColor; // 全体に掛ける色
-}
+// 雲の色・量は SkyCommon.hlsli の cbMaterial（空の種類ごとに SkyEventHandler が書き込む）
 
 // 出力先：0番は色、1番は光る量（半透明は2枚とも必ず出す）
 struct FxOutput
@@ -29,9 +26,14 @@ FxOutput main(PS_INPUT PSInput)
         discard;
     }
 
+    // 雲の模様だけを回す：CloudDome が g_instance.z で渡す角度（ラジアン）で向きを Y 軸まわりに回す
+    // （光の当たり方は回さない向きで計算するので、太陽側の縁は太陽側のまま）
+    float s, c;
+    sincos(g_instance.z, s, c);
+    float2 rxz = float2(c * dir.x - s * dir.z, s * dir.x + c * dir.z);
+
     // 雲の濃さ：空の高いところに平らな層があるとして、向きをその面に写す
-    // 流れは CloudDome が g_instance.xy で渡す（風でずらす量）
-    float2 cp = dir.xz / (e + 0.12f) * CLOUD_SCALE + g_instance.xy;
+    float2 cp = rxz / (e + 0.12f) * CLOUD_SCALE;
     float2 stretch = float2(1.0f, 2.5f);   // 横に長い雲
     float n = SkyFbm(cp * stretch);
     float nUp = SkyFbm((cp + float2(0.0f, 0.05f)) * stretch);
@@ -55,7 +57,7 @@ FxOutput main(PS_INPUT PSInput)
     float alpha = dens * CLOUD_ALPHA;
 
     FxOutput output;
-    output.color = float4(col * g_diffColor.rgb, alpha);
+    output.color = float4(col, alpha);
     output.emissive = float4(SUN_GLOW * silver * 0.6f, alpha);   // 光る縁だけブルーム
     return output;
 }

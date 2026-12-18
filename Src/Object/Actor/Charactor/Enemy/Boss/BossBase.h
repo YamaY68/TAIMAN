@@ -87,6 +87,9 @@ protected:
 	//ボスのHUD（画面下部のHPバーと体幹ゲージ）
 	void DrawBossHud(void);
 
+	// 空の段階（最初の更新で第1段階、HPが減ったら第2段階）
+	void UpdateSkyPhase(void);
+
 private:
 	std::vector<BossAttack> attacks_;
 	std::vector<int> cooldownTimers_;	// 技ごとのクールダウン
@@ -96,6 +99,7 @@ private:
 	int counterAttack_ = -1;		// 反撃技（-1でガード反撃なし）
 	bool isCounterBullet_ = false;	// 反撃スロー中
 	bool isJumping_ = false;		// JumpMove区間中
+	int skyPhase_ = 0;				// 空の段階（0：まだ 1：第1段階 2：第2段階）
 	VECTOR jumpStartPos_ = { 0.0f, 0.0f, 0.0f };
 	VECTOR jumpLandPos_ = { 0.0f, 0.0f, 0.0f };
 };

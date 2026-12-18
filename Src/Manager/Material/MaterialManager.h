@@ -6,10 +6,10 @@ enum class MATERIAL
 {
 	STANDARD,	// 通常（光が当たり、影も落とす）：キャラクター、敵など
 	STAGE,		// 床・ステージ（影は受けるだけで落とさない）
-	SKYDOME,	// 光を当てず光りもしない（テクスチャそのまま）
+	SKYDOME,	// 空（SkyPS。色は SkyEventHandler が空の種類ごとに書き込む）
 	PLAYER,		// プレイヤー（通常と同じで、色だけ明るくする）
 	PLAYER_SWORD,	// プレイヤーの剣（光る量を Submit ごとに渡す）
-	CLOUD,		// 雲のドーム（半透明。後ろの空と太陽を透かす）
+	CLOUD,		// 雲のドーム（半透明。後ろの空と太陽を透かす。値は SKYDOME と同じ）
 	MAX,
 };
 
@@ -23,6 +23,9 @@ public:
 	static void DeleteInstance(void);
 
 	const sk::Material& Get(MATERIAL type) const;
+
+	// 書き換え用（空と雲だけ。1つしかない物なので、全体の値として書き換えてよい：SkyEventHandler）
+	sk::Material& GetEditable(MATERIAL type);
 
 private:
 	static MaterialManager* instance_;

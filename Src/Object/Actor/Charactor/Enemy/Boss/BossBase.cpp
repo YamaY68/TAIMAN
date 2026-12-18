@@ -125,11 +125,33 @@ void BossBase::EnemyUpdate(void)
 		if (t > 0) t--;
 	}
 
+	UpdateSkyPhase();
+
 	// 保険：回避・攻撃以外に移ったら反撃スローを解除（被弾・死亡などで中断）
 	auto* s = GetCurrentState();
 	if (isCounterBullet_ && s != GetState<BossEvadeState>() && s != GetState<BossAttackState>())
 	{
 		EndCounterBulletTime();
+	}
+}
+
+void BossBase::UpdateSkyPhase(void)
+{
+	const int diff = (int)GameSettings::GetDifficulty();
+	EventManager& ev = EventManager::GetInstance();
+
+	// 第1段階：戦闘開始（最初の更新）ですぐ切り替える
+	if (skyPhase_ == 0)
+	{
+		ev.Publish(SkyChangeEvent{ param_.skyPhase[diff][0], 0.0f });
+		skyPhase_ = 1;
+	}
+
+	// 第2段階：HP割合が phase2HpRate 以下になったら、時間をかけて移る（1回だけ）
+	if (skyPhase_ == 1 && GetMaxHp() > 0 && (float)GetHp() / (float)GetMaxHp() <= param_.phase2HpRate)
+	{
+		ev.Publish(SkyChangeEvent{ param_.skyPhase[diff][1], param_.skyChangeSec });
+		skyPhase_ = 2;
 	}
 }
 

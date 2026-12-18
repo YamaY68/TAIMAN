@@ -1,5 +1,7 @@
 #pragma once
 #include "../CharactorBase.h"
+#include"../../../../Common/GameSettings.h"
+#include"../../../../Manager/Sky/SkyType.h"
 
 /// <summary>
 /// 敵の調整用パラメータ（微調整はここ）
@@ -52,6 +54,16 @@ struct EnemyParam
 	float impactShakePower = 5.0f;		// 揺れの強さ（0で揺らさない）
 	float impactForward = 0.0f;			// 衝撃の中心（体の前へずらす距離）
 	int impactDustCount = 12;			// 土ぼこりの数（輪に並べる）
+
+	// 空（ボス）：戦闘開始で第1段階の空、HP割合が phase2HpRate 以下で第2段階の空に移る
+	float phase2HpRate = 0.5f;			// 第2段階に入るHP割合
+	float skyChangeSec = 4.0f;			// 第2段階の空に移るまでの秒数
+	SKY_TYPE skyPhase[(int)DIFFICULTY::MAX][2] =	// 難易度ごとの空 {第1段階, 第2段階}
+	{
+		{ SKY_TYPE::DAY,  SKY_TYPE::DAY   },	// EASY：ずっと青空
+		{ SKY_TYPE::DAY,  SKY_TYPE::DUSK  },	// NORMAL：HP半分で夕方
+		{ SKY_TYPE::DUSK, SKY_TYPE::NIGHT },	// HARD：最初から夕方、HP半分で夜
+	};
 };
 
 class EnemyBase :

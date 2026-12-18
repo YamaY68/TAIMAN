@@ -1,5 +1,6 @@
 #include "MaterialManager.h"
 #include<DxLib.h>
+#include"../Sky/SkyPreset.h"
 
 MaterialManager* MaterialManager::instance_ = nullptr;
 
@@ -10,10 +11,6 @@ namespace
 	{
 		sk::Float4 color;
 	};
-
-	// 空の描き方：true＝SkyPS（向きから色を計算）、false＝UnlitPS（skyDome.png をそのまま貼る）
-	constexpr bool USE_SKY_SHADER = true;
-	constexpr const char* SKY_PS = USE_SKY_SHADER ? "SkyPS.cso" : "UnlitPS.cso";
 
 	// 種類ごとの設定（並びは MATERIAL と同じ順）
 	struct MaterialDef
@@ -29,10 +26,10 @@ namespace
 	{
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, true,  false },	// STANDARD
 		{ "StdModelVS", "StagePS.cso",   sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, true  },	// STAGE（接線を画面上の変化から求める。床の mv1 は接線が 0 のため）
-		{ "StdModelVS", SKY_PS,          sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, false },	// SKYDOME（夕焼け。空は霧を受けない）
+		{ "StdModelVS", "SkyPS.cso",     sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, false },	// SKYDOME（空は霧を受けない。color は使わない）
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true,  false },	// PLAYER（明るさはここの 1.4 で調整）
 		{ "StdModelVS", "SwordGlowPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true,  false },	// PLAYER_SWORD（PLAYER と同じ色。光る量は Submit で渡す）
-		{ "StdModelVS", "CloudPS.cso",   sk::RenderPass::Transparent, { 1.0f, 1.0f, 1.0f, 1.0f }, false, false },	// CLOUD（アルファで重ねる）
+		{ "StdModelVS", "CloudPS.cso",   sk::RenderPass::Transparent, { 1.0f, 1.0f, 1.0f, 1.0f }, false, false },	// CLOUD（アルファで重ねる。color は使わない）
 	};
 }
 
@@ -70,9 +67,19 @@ MaterialManager::MaterialManager(sk::Renderer& renderer)
 		if (!d.receiveFog) m.SetSurfaceId(noFogId);
 		materials_[i] = &m;
 	}
+
+	// 空と雲は SkyPS / CloudPS 用の値（SkyEventHandler が来るまでの初期値。ゲーム以外の画面でもこれ）
+	const SkyShaderParams& sky = GetSkyPreset(SKY_TYPE::DUSK).shader;
+	materials_[(int)MATERIAL::SKYDOME]->SetPSParams(sky);
+	materials_[(int)MATERIAL::CLOUD]->SetPSParams(sky);
 }
 
 const sk::Material& MaterialManager::Get(MATERIAL type) const
+{
+	return *materials_[(int)type];
+}
+
+sk::Material& MaterialManager::GetEditable(MATERIAL type)
 {
 	return *materials_[(int)type];
 }

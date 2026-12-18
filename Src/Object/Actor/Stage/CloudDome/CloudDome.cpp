@@ -1,6 +1,8 @@
 #include "CloudDome.h"
 #include"../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../Manager/Scene/SceneManager.h"
+#include<cmath>
+#include<DxLib.h>
 
 CloudDome::CloudDome(void)
 {
@@ -19,8 +21,7 @@ void CloudDome::SubInit(void)
 
 void CloudDome::SubUpdate(void)
 {
-	windX_ += WIND_X;
-	windZ_ += WIND_Z;
+	rot_ = std::fmod(rot_ + ROT_SPEED * DX_PI_F / 180.0f, DX_TWO_PI_F);
 	transform_.Update();
 }
 
@@ -35,6 +36,6 @@ void CloudDome::SubRelease(void)
 void CloudDome::Draw3D(void)
 {
 	if (transform_.modelId == -1 || material_ == nullptr) return;
-	// g_instance.xy：雲を風でずらす量（CloudPS）
-	SceneManager::GetInstance().GetRenderer().Submit(transform_.modelId, *material_, { windX_, windZ_, 0.0f, 0.0f });
+	// g_instance.z：雲を回す角度（CloudPS）
+	SceneManager::GetInstance().GetRenderer().Submit(transform_.modelId, *material_, { 0.0f, 0.0f, rot_, 0.0f });
 }

@@ -2,22 +2,33 @@
 #ifndef SKY_COMMON_HLSLI
 #define SKY_COMMON_HLSLI
 
-// ---- 太陽（月にするなら色・大きさ・光の強さを替える） ----
-static const float SUN_ELEV = 0.10f;                       // 高さ（ラジアン。0 で地平線）
-static const float SUN_SIZE = 0.025f;                      // 円の大きさ（ラジアン）
-static const float3 SUN_DISK = float3(1.2f, 1.1f, 0.9f);   // 円の色
-static const float3 SUN_GLOW = float3(1.0f, 0.65f, 0.35f); // 周りの光の色
-static const float SUN_GLOW_POWER = 1.0f;                  // 周りの光の強さ
+// ---- 空・太陽・雲の値（SkyEventHandler が空の種類ごとに書き込む。C++ の SkyShaderParams と同じ並び） ----
+cbuffer cbMaterial : register(SK_B(SK_CB_MATERIAL))
+{
+    float4 g_sky[5];      // 空の色：0 地平線 → 4 天頂
+    float4 g_skyBelow;    // 地平線より下
+    float4 g_sunDisk;     // 太陽（月）の円の色、w：大きさ
+    float4 g_sunGlow;     // 周りの光の色、w：強さ
+    float4 g_cloudDark;   // 太陽と反対側の雲、w：縁が光る強さ
+    float4 g_cloudLit;    // 太陽側の雲、w：不透明度
+    float4 g_skyMisc;     // x：太陽（月）の高さ、y：星の量、z：雲の量
+}
 
-// ---- 雲 ----
-static const float CLOUD = 1.0f;                           // 雲の量（0 でなし）
-static const float CLOUD_SCALE = 1.6f;                     // 雲の細かさ
-static const float CLOUD_ALPHA = 0.9f;                     // 一番濃い所の不透明度
-static const float SILVER = 2.5f;                          // 太陽側の薄い縁が光る強さ
-static const float3 CLOUD_DARK = float3(0.28f, 0.14f, 0.30f);  // 太陽と反対側の雲
-static const float3 CLOUD_LIT = float3(1.0f, 0.62f, 0.50f);    // 太陽側の雲
+#define SUN_ELEV        (g_skyMisc.x)        // 高さ（ラジアン。0 で地平線）
+#define SUN_SIZE        (g_sunDisk.w)        // 円の大きさ（ラジアン）
+#define SUN_DISK        (g_sunDisk.rgb)      // 円の色
+#define SUN_GLOW        (g_sunGlow.rgb)      // 周りの光の色
+#define SUN_GLOW_POWER  (g_sunGlow.w)        // 周りの光の強さ
+#define STARS           (g_skyMisc.y)        // 星の量（0 でなし）
+#define CLOUD           (g_skyMisc.z)        // 雲の量（0 でなし）
+#define CLOUD_ALPHA     (g_cloudLit.w)       // 一番濃い所の不透明度
+#define SILVER          (g_cloudDark.w)      // 太陽側の薄い縁が光る強さ
+#define CLOUD_DARK      (g_cloudDark.rgb)    // 太陽と反対側の雲
+#define CLOUD_LIT       (g_cloudLit.rgb)     // 太陽側の雲
 
-// 太陽の向き（方位は平行光源の向き、高さは SUN_ELEV）
+static const float CLOUD_SCALE = 1.6f;      // 雲の細かさ（空の種類で変えない）
+
+// 太陽（月）の向き（方位は平行光源の向き、高さは SUN_ELEV）
 float3 SunDir(void)
 {
     float3 h = normalize(float3(-g_lightDir.x, 0.0f, -g_lightDir.z) + float3(0.0f, 0.0f, 1e-5f));

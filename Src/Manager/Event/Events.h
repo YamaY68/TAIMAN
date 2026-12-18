@@ -2,6 +2,7 @@
 #include<DxLib.h>
 #include<cstdint>
 #include"../../Object/Actor/EntityKind.h"
+#include"../Sky/SkyType.h"
 using EntityID = uint32_t;
 
 struct LockonToggleEvent
@@ -37,6 +38,13 @@ struct CameraShakeEvent
 {
 	float sec_ = 0.0f;
 	float power_ = 0.0f;
+};
+
+//空を変える（ボスの段階など。sec 秒かけて移る。0 ですぐ）
+struct SkyChangeEvent
+{
+	SKY_TYPE type_ = SKY_TYPE::DUSK;
+	float sec_ = 0.0f;
 };
 
 //死亡アニメーション終了（Enqueueで通知）

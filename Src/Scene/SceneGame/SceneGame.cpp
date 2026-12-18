@@ -42,6 +42,7 @@ void SceneGame::SubLoad(void)
 	actorManager_->SetCollisionManager(collisionManager_.get());
 	eventHandlers_.push_back(std::make_unique<BattleEventHandler>(timeManager_.get(), cameraManager_.get()));
 	eventHandlers_.push_back(std::make_unique<CameraEventHandler>(actorManager_.get(), cameraManager_.get()));
+	eventHandlers_.push_back(std::make_unique<SkyEventHandler>());
 	ChangeMode(std::make_unique<GameModeBoss>(this));
 }
 
@@ -61,7 +62,7 @@ void SceneGame::SubInit(void)
 	// フォグ（空間だけ。キャラとエフェクトにはかからない。SubRelease で止める）
 	sk::FogSettings& fog = SceneManager::GetInstance().GetRenderer().Fog();
 	fog.enabled = true;
-	fog.color = { 0.30f, 0.15f, 0.25f };	// 夕焼けの地平線に合わせた、くすんだピンクと紫
+	// 色は SkyEventHandler（空の種類ごと）
 	fog.start = 100.0f;
 	fog.end = 1200.0f;
 	fog.maxAmount = 0.9f;
@@ -90,6 +91,10 @@ void SceneGame::SubUpdate(void)
 		EffectManager::GetInstance().SetAmbientCenter(player->GetTransform().pos);	// もやはプレイヤーの周りに出す
 	}
 	EffectManager::GetInstance().Update(timeScale, actorManager_.get());
+	for (auto& handler : eventHandlers_)
+	{
+		handler->Update();	// 空の切り替えなど
+	}
 
 	// テスト：Zキーでプレイヤーの前に攻撃を出す
 	if (CheckHitKey(KEY_INPUT_Z))
