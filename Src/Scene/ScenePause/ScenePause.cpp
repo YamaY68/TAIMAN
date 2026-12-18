@@ -47,6 +47,12 @@ void ScenePause::SubInit(void)
 	menuItems_.push_back({ under == SCENE_ID::GAME ? "ゲームに戻る" : "戻る", [this]() { Close(); } });
 	if (under == SCENE_ID::GAME)
 	{
+		menuItems_.push_back({ "操作説明", [this]() {
+			update_ = &ScenePause::ControlsUpdate;
+			draw_ = &ScenePause::ControlsDraw; } });
+	}
+	if (under == SCENE_ID::GAME)
+	{
 		menuItems_.push_back({ "リトライ", [this]() {
 			OpenYesNo("リトライしますか？", []() { SceneManager::GetInstance().ChangeScene(SCENE_ID::GAME); }); } });
 	}
@@ -153,6 +159,16 @@ void ScenePause::YesNoUpdate(void)
 	}
 }
 
+void ScenePause::ControlsUpdate(void)
+{
+	auto& key = KEY::GetInstance();
+	if (key.GetInfo(KEY_TYPE::ENTER).down || key.GetInfo(KEY_TYPE::PAUSE).down)
+	{
+		update_ = &ScenePause::NormalUpdate;
+		draw_ = &ScenePause::NormalDraw;
+	}
+}
+
 void ScenePause::ExpandDraw(void)
 {
 	DrawFrame(static_cast<float>(frame_) / static_cast<float>(EXPAND_FRAMES));
@@ -249,6 +265,51 @@ void ScenePause::YesNoDraw(void)
 		GameFont::Draw(x, y, items[i], color, FONT_SIZE::MEDIUM);
 		x += YESNO_GAP;
 	}
+}
+
+void ScenePause::ControlsDraw(void)
+{
+	DrawFrame(1.0f);
+
+	// 操作・キーボード・コントローラー
+	struct Row { const char* action; const char* keyboard; const char* pad; };
+	static const Row ROWS[] =
+	{
+		{ "移動",         "W A S D",            "左スティック" },
+		{ "カメラ",       "← ↑ → ↓",            "右スティック" },
+		{ "弱攻撃",       "J",                  "X" },
+		{ "強攻撃",       "H",                  "A" },
+		{ "回避",         "K",                  "B" },
+		{ "ガード",       "L（押し続け）",      "RB（押し続け）" },
+		{ "パリィ",       "ガード中に J",       "ガード中に X" },
+		{ "ロックオン",   "I",                  "右スティック押し込み" },
+		{ "ラッシュ",     "スロー中に J 連打",  "スロー中に X 連打" },
+		{ "ブレイク攻撃", "ブレイク中に H",     "ブレイク中に A" },
+		{ "ポーズ",       "ESC",                "START" },
+	};
+	constexpr int ROW_H = 36;
+	constexpr int COL_ACTION = 230;		// 各列の左端（x）
+	constexpr int COL_KEYBOARD = 470;
+	constexpr int COL_PAD = 770;
+	constexpr unsigned int TEXT_COLOR = 0x000000;
+	constexpr unsigned int HEAD_COLOR = 0xff6600;
+	const int count = (int)(sizeof(ROWS) / sizeof(ROWS[0]));
+
+	int y = 110;
+	GameFont::DrawCenter(Application::SCREEN_WIDTH / 2, y, "操作説明", TEXT_COLOR, FONT_SIZE::MEDIUM);
+	y += 56;
+	GameFont::Draw(COL_KEYBOARD, y, "キーボード", HEAD_COLOR, FONT_SIZE::SMALL);
+	GameFont::Draw(COL_PAD, y, "コントローラー", HEAD_COLOR, FONT_SIZE::SMALL);
+	y += ROW_H;
+	for (int i = 0; i < count; i++)
+	{
+		GameFont::Draw(COL_ACTION, y, ROWS[i].action, TEXT_COLOR, FONT_SIZE::SMALL);
+		GameFont::Draw(COL_KEYBOARD, y, ROWS[i].keyboard, TEXT_COLOR, FONT_SIZE::SMALL);
+		GameFont::Draw(COL_PAD, y, ROWS[i].pad, TEXT_COLOR, FONT_SIZE::SMALL);
+		y += ROW_H;
+	}
+
+	GameFont::DrawCenter(Application::SCREEN_WIDTH / 2, y + 14, "決定 / ESC で戻る", TEXT_COLOR, FONT_SIZE::SMALL);
 }
 
 void ScenePause::OpenYesNo(const std::string& title, std::function<void(void)> yesAction)

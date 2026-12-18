@@ -54,12 +54,16 @@ private:
 	void NormalUpdate(void);
 	void DisappearUpdate(void);
 	void YesNoUpdate(void);
+	//操作説明：決定かポーズで閉じてメニューへ戻る
+	void ControlsUpdate(void);
 	//何もしない（Pop・遷移の予約後に二重実行しないため）
 	void WaitUpdate(void) {}
 
 	void ExpandDraw(void);
 	void NormalDraw(void);
 	void YesNoDraw(void);
+	//操作説明（キーボードとコントローラーの表）
+	void ControlsDraw(void);
 
 	void DrawFrame(float rate);
 	void DrawMenu(void);
