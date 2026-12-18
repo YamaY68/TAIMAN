@@ -91,6 +91,11 @@ protected:
 	// 空の段階（最初の更新で第1段階、HPが減ったら第2段階）
 	void UpdateSkyPhase(void);
 
+	// 第2段階（HP割合が phase2HpRate 以下）に入っているか
+	bool IsPhase2(void)const { return skyPhase_ == 2; }
+	// 第2段階に入った瞬間に1回呼ばれる（派生で演出などを足す）
+	virtual void OnPhase2(void) {}
+
 private:
 	std::vector<BossAttack> attacks_;
 	std::vector<int> cooldownTimers_;	// 技ごとのクールダウン

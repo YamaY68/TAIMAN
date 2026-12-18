@@ -152,6 +152,7 @@ void BossBase::UpdateSkyPhase(void)
 	{
 		ev.Publish(SkyChangeEvent{ param_.skyPhase[diff][1], param_.skyChangeSec });
 		skyPhase_ = 2;
+		OnPhase2();
 	}
 }
 

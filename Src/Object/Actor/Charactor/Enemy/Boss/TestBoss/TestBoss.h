@@ -24,7 +24,21 @@ public:
 	void SubRelease(void) override;
 	void InitCollider(void) override;
 
+protected:
+	void EnemyUpdate(void) override;
+	// 第2段階：横斬り・振り下ろしの判定が出たら赤黒い斬撃を飛ばす
+	void OnAttackSpawned(const AttackParam& param) override;
+
 private:
+	// 第2段階の刃のオーラ（左手の先の刃に沿って CLAW_AURA を出す）
+	static constexpr int AURA_INTERVAL = 2;			// 出す間隔（フレーム）
+	static constexpr int AURA_COUNT = 2;			// 1回に出す数
+	static constexpr float BLADE_LEN_RATE = 1.6f;	// 刃の長さ（前腕の長さに対する倍率）
+	int auraTimer_ = 0;
+	int handFrame_ = -1;		// mixamorig:LeftHand
+	int foreArmFrame_ = -1;		// mixamorig:LeftForeArm
+	void UpdateBladeAura(void);
+
 	void LoadAnimation(void)override;
 	void InitAnimation(void)override;
 	void CreateState(void)override;

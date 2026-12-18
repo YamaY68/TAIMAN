@@ -14,6 +14,7 @@
 #include"../../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../../Utility/AsoUtility.h"
 #include"../../../../../../Common/GameSettings.h"
+#include"../../../../../../Manager/Effect/EffectManager.h"
 
 namespace
 {
@@ -32,13 +33,14 @@ namespace
 		int breakFrames;		// ブレイクの長さ
 		bool useJumpAttack;		// ジャンプ攻撃を使うか（false ならガード反撃もなし）
 		float counterHpRate;	// HP割合がこれ未満でガード反撃を使う
+		bool useClawWave;		// 第2段階で赤黒い斬撃を飛ばすか
 	};
 	const BossDifficulty DIFFICULTY_TABLE[(int)DIFFICULTY::MAX] =
 	{
-		//  hp   dmg   idle      cool  move  posture break jump   counter
-		{ 350, 0.7f, 40, 70,   70,  2.0f,  70.0f, 360, false, 0.0f },	// EASY
-		{ 500, 1.0f, 20, 40,   40,  2.5f, 100.0f, 300, true,  0.5f },	// NORMAL
-		{ 650, 1.3f, 10, 25,   25,  3.0f, 130.0f, 240, true,  0.7f },	// HARD
+		//  hp   dmg   idle      cool  move  posture break jump   counter wave
+		{ 350, 0.7f, 40, 70,   70,  2.0f,  70.0f, 360, false, 0.0f, false },	// EASY
+		{ 500, 1.0f, 20, 40,   40,  2.5f, 100.0f, 300, true,  0.5f, true  },	// NORMAL
+		{ 650, 1.3f, 10, 25,   25,  3.0f, 130.0f, 240, true,  0.7f, true  },	// HARD
 	};
 
 	const BossDifficulty& Tune(void)
@@ -70,6 +72,8 @@ void TestBoss::SubLoad(void)
 	// モデルの正面合わせ（向きが逆ならここを調整）
 	transform_.quaRotLocal = Quaternion::Euler(VGet(0, AsoUtility::Deg2RadF(180), 0));
 	animationController_ = std::make_unique<AnimationController>(transform_.modelId);
+	handFrame_ = MV1SearchFrame(transform_.modelId, "mixamorig:LeftHand");
+	foreArmFrame_ = MV1SearchFrame(transform_.modelId, "mixamorig:LeftForeArm");
 }
 
 void TestBoss::SubInit(void)
@@ -242,6 +246,67 @@ void TestBoss::InitAnimation(void)
 	jump.hitShakeSec = 0.2f;
 	jump.hitShakePower = 5.0f;
 	RegisterAttack("JumpAttack", jump);
+
+	// 第2段階の赤黒い斬撃（近接の判定とは別。自分の寿命で前へ飛んで消える。プレイヤーの HeavyWave と同じ作り）
+	AttackParam clawWave;
+	clawWave.radius = 50.0f;
+	clawWave.forwardOffset = 60.0f;
+	clawWave.height = 50.0f;
+	clawWave.damage = ScaleDamage(8);
+	clawWave.speed = 10.0f;				// 前へ飛ぶ（1フレームあたり）
+	clawWave.lifeTime = 1.0f;			// 飛んでいる秒数
+	clawWave.maxHitCount = -1;			// 貫通（同じ相手には1回）
+	clawWave.slashEffect = EFFECT::SLASH_WAVE_DARK;
+	clawWave.slashFollowSelf = true;	// エフェクトを斬撃そのものに付ける
+	clawWave.hitEffect = EFFECT::HIT_DAMAGE;
+	clawWave.hitShakeSec = 0.12f;
+	clawWave.hitShakePower = 3.0f;
+	RegisterAttack("ClawWave", clawWave);
+}
+
+void TestBoss::EnemyUpdate(void)
+{
+	BossBase::EnemyUpdate();
+	UpdateBladeAura();
+}
+
+void TestBoss::UpdateBladeAura(void)
+{
+	if (!IsPhase2() || IsHpZero() || handFrame_ == -1 || foreArmFrame_ == -1) return;
+	if (++auraTimer_ < AURA_INTERVAL) return;
+	auraTimer_ = 0;
+
+	// 刃：手から、前腕→手の向きへ前腕の BLADE_LEN_RATE 倍まで伸びているとして、その上のランダムな位置に出す
+	const VECTOR hand = MV1GetFramePosition(transform_.modelId, handFrame_);
+	const VECTOR foreArm = MV1GetFramePosition(transform_.modelId, foreArmFrame_);
+	const VECTOR arm = VSub(hand, foreArm);
+	const float armLen = VSize(arm);
+	if (armLen < 0.001f) return;
+	const VECTOR dir = VScale(arm, 1.0f / armLen);
+
+	auto& fx = EffectManager::GetInstance();
+	for (int i = 0; i < AURA_COUNT; i++)
+	{
+		const float t = GetRand(1000) / 1000.0f;
+		const VECTOR pos = VAdd(hand, VScale(dir, armLen * BLADE_LEN_RATE * t));
+		fx.Play(EFFECT::CLAW_AURA, pos, 1.0f, VGet(0.0f, 1.0f, 0.0f));	// 上へ昇る
+	}
+}
+
+void TestBoss::OnAttackSpawned(const AttackParam& param)
+{
+	BossBase::OnAttackSpawned(param);
+	if (!IsPhase2() || !Tune().useClawWave) return;
+
+	// 横斬りは水平、振り下ろしは縦の斬撃
+	float roll = 0.0f;
+	if (param.animType == (int)BOSS_ANIM::HORIZON) roll = 0.0f;
+	else if (param.animType == (int)BOSS_ANIM::OVERHAND) roll = 90.0f;
+	else return;
+
+	AttackParam wave = GetAttackParam("ClawWave");
+	wave.slashRoll = roll;
+	SpawnAttack(wave, GetAttackLayer());
 }
 
 void TestBoss::CreateState(void)

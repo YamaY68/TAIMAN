@@ -19,6 +19,8 @@ enum class EFFECT
 	CHARGE_MOTE,// 溜めで剣に集まる粒（青白い）
 	MOTE,		// 粒（白。色は Play の tint で変える。いろんな所で使う）
 	DUST,		// 土ぼこり（地面の衝撃。光らない。色は tint でも変えられる）
+	CLAW_AURA,	// ボスの刃にまとう赤黒いもや（第2段階。少し昇って消える）
+	SLASH_WAVE_DARK,// 飛ぶ斬撃（赤黒。ボスの第2段階）
 	MAX,
 	NONE = MAX,	// 出さない
 };
