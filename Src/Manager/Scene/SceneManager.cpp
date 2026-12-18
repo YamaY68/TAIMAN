@@ -138,6 +138,13 @@ void SceneManager::Update(void)
 
 	if (isChangeRequested_)
 	{
+		// 1フレーム目：ロード画面だけを出す（このフレームの Draw でロード画面を描いてから、次のフレームで読み込む）
+		if (!Loading::GetInstance()->IsLoading())
+		{
+			Loading::GetInstance()->Begin();
+			return;
+		}
+
 		auto it = sceneFactories_.find(nextSceneID_);
 		if (it != sceneFactories_.end())
 		{
@@ -172,7 +179,8 @@ void SceneManager::Update(void)
 		Loading::GetInstance()->Update();
 		if (Loading::GetInstance()->IsLoading() == false)
 		{
-			scenes_.back()->Init();
+			// ロード画面を閉じた（シーンの Init は読み込みの直後に済んでいる）
+			ResetDeltaTime();
 		}
 	}
 	else
