@@ -38,13 +38,14 @@ namespace
 		float counterHpRate;	// HP割合がこれ未満でガード反撃を使う
 		bool useClawWave;		// 強化中（第2段階）に赤黒い斬撃を飛ばすか
 		bool enragedFromStart;	// 最初から強化（刃の光・オーラ・斬撃）した状態で始めるか
+		bool useEnrage;			// 第2段階で強化（刃の光・オーラ）するか（false なら第2段階でも見た目は変えない）
 	};
 	const BossDifficulty DIFFICULTY_TABLE[(int)DIFFICULTY::MAX] =
 	{
-		//  hp   dmg   idle      cool  move  posture break jump   counter wave   fromStart
-		{ 350, 0.7f, 40, 70,   70,  2.0f,  70.0f, 360, false, 0.0f, false, false },	// EASY
-		{ 500, 1.0f, 20, 40,   40,  2.5f, 100.0f, 300, true,  0.5f, true,  false },	// NORMAL
-		{ 650, 1.3f, 10, 25,   25,  3.0f, 130.0f, 240, true,  0.7f, true,  true  },	// HARD：最初からふつうの第2段階
+		//  hp   dmg   idle      cool  move  posture break jump   counter wave   fromStart enrage
+		{ 350, 0.7f, 40, 70,   70,  2.0f,  70.0f, 360, false, 0.0f, false, false,    false },	// EASY：爪は光らない
+		{ 500, 1.0f, 20, 40,   40,  2.5f, 100.0f, 300, true,  0.5f, true,  false,    true  },	// NORMAL
+		{ 650, 1.3f, 10, 25,   25,  3.0f, 130.0f, 240, true,  0.7f, true,  true,     true  },	// HARD：最初からふつうの第2段階
 	};
 
 	const BossDifficulty& Tune(void)
@@ -269,8 +270,10 @@ void TestBoss::InitAnimation(void)
 }
 
 // 強化中か：第2段階（HP割合が phase2HpRate 以下）か、最初から強化する難易度（むずかしい）
+// かんたん（useEnrage が false）は第2段階でも強化しない
 bool TestBoss::IsEnraged(void) const
 {
+	if (!Tune().useEnrage) return false;
 	return IsPhase2() || Tune().enragedFromStart;
 }
 
