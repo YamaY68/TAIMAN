@@ -26,6 +26,8 @@ namespace
 
 	constexpr float SKY_CHANGE_SEC = 0.4f;	// 空が切り替わるまでの秒数
 	constexpr float SUN_X = 0.82f;			// 太陽（月）の横位置（画面に対する割合）
+	// 太陽（月）の高さ（画面の上からの割合）。並びは SKY_TYPE と同じ順で、昼→夕方→夜と下がる
+	constexpr float SUN_Y[(int)SKY_TYPE::MAX] = { 0.25f, 0.45f, 0.65f };
 	constexpr float SUN_SIZE = 2400.0f;		// 円の大きさ（sunDisk.w）をピクセルにする倍率
 	constexpr int GLOW_RING = 24;			// 周りの光を重ねる数
 	constexpr float GLOW_SIZE = 4.0f; 		// 周りの光の広がり（円の半径に対する倍率）
@@ -35,6 +37,12 @@ namespace
 	int ToByte(float v)
 	{
 		return (int)((std::min)((std::max)(v, 0.0f), 1.0f) * 255.0f);
+	}
+
+	// 最初と最後をゆっくりにする（0～1）
+	float Smooth(float t)
+	{
+		return t * t * (3.0f - 2.0f * t);
 	}
 
 	COLOR_U8 ToColor(const sk::Float4& c, float a = 1.0f)
@@ -63,6 +71,7 @@ void SceneSelect::SubInit(void)
 	// 最初は切り替えなしでその空から
 	skyTo_ = SKY_OF[selectedIndex_];
 	skyFrom_ = GetSkyPreset(skyTo_);
+	sunYFrom_ = SUN_Y[(int)skyTo_];
 	skyBlend_ = 1.0f;
 	time_ = 0.0f;
 
@@ -87,7 +96,9 @@ void SceneSelect::SubUpdate(void)
 	time_ += dt;
 	if (SKY_OF[selectedIndex_] != skyTo_)
 	{
-		skyFrom_ = LerpSkyPreset(skyFrom_, GetSkyPreset(skyTo_), skyBlend_);
+		const float t = Smooth(skyBlend_);		// 今見えている所から始める
+		skyFrom_ = LerpSkyPreset(skyFrom_, GetSkyPreset(skyTo_), t);
+		sunYFrom_ += (SUN_Y[(int)skyTo_] - sunYFrom_) * t;
 		skyTo_ = SKY_OF[selectedIndex_];
 		skyBlend_ = 0.0f;
 	}
@@ -137,7 +148,7 @@ void SceneSelect::DrawSky(void)
 	const float sh = (float)Application::SCREEN_HEIGHT;
 
 	// なめらかに混ぜる（最初と最後をゆっくり）
-	const float t = skyBlend_ * skyBlend_ * (3.0f - 2.0f * skyBlend_);
+	const float t = Smooth(skyBlend_);
 	const SkyShaderParams sky = LerpSkyPreset(skyFrom_, GetSkyPreset(skyTo_), t).shader;
 
 	// ---- 空のグラデーション（下＝地平線 → 上＝天頂の5色） ----
@@ -177,9 +188,9 @@ void SceneSelect::DrawSky(void)
 		}
 	}
 
-	// ---- 太陽（月）：高さは misc.x（ラジアン）から決める ----
+	// ---- 太陽（月）：高さは難易度ごとの SUN_Y へなめらかに動かす ----
 	const float sunX = sw * SUN_X;
-	const float sunY = sh * (0.85f - sky.misc.x * 0.9f);
+	const float sunY = sh * (sunYFrom_ + (SUN_Y[(int)skyTo_] - sunYFrom_) * t);
 	const float radius = sky.sunDisk.w * SUN_SIZE;
 
 	// 周りの光（大きい円から薄く重ねる）

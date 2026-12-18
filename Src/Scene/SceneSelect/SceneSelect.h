@@ -27,6 +27,7 @@ private:
 
     static constexpr int STAR_NUM = 80;
     SkyPreset skyFrom_ = {};        // 切り替え前の空
+    float sunYFrom_ = 0.0f;         // 切り替え前の太陽（月）の高さ
     SKY_TYPE skyTo_ = SKY_TYPE::DUSK; // 切り替え先の空
     float skyBlend_ = 1.0f;         // 切り替えの進み（0～1）
     float time_ = 0.0f;             // 経過秒（星のまたたき用）
