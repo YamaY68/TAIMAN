@@ -85,7 +85,7 @@ void PlayerBase::SubDraw(void)
 		hpBar_.Draw(X, Y, W, H, rate);
 	}
 
-	// コンボ表（下の真ん中。このコンボで出した攻撃は、次の入力の受付が切れるまで青）
+	// コンボ表（左の真ん中。このコンボで出した攻撃は、次の入力の受付が切れるまで青）
 	comboGuide_.Draw(GetCurrentStateName(), comboBufferTimer_ > 0.0f);
 
 #ifdef _DEBUG

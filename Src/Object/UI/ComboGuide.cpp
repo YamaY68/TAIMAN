@@ -3,7 +3,6 @@
 #include<cmath>
 #include<cstring>
 #include"../../Application.h"
-#include"../../Common/GameFont.h"
 
 namespace
 {
@@ -12,7 +11,7 @@ namespace
 	constexpr int COMBO_NUM = 4;			// 弱・強の段数（列1～列4。列5 が Finish）
 
 	// ---- 配置（ピクセル） ----
-	constexpr float MARGIN = 20.0f;			// 画面の下の端からの距離（横は画面の真ん中）
+	constexpr float MARGIN = 20.0f;			// 画面の左の端からの距離（縦は画面の真ん中）
 	constexpr float PAD = 30.0f;			// 板の端から最初の丸の中心まで
 	constexpr float STEP = 56.0f;			// 列の間隔
 	constexpr float ROW_GAP = 50.0f;		// 上の段（弱）と下の段（強）の間隔
@@ -24,7 +23,9 @@ namespace
 	constexpr float PANEL_W = PAD + STEP * COMBO_NUM + FINISH_SHIFT + FINISH_W * 0.5f + 16.0f;
 	constexpr float PANEL_H = 32.0f * 2.0f + ROW_GAP;
 	constexpr int PANEL_ALPHA = 150;		// 板の濃さ
-	constexpr float LABEL_OFFSET_Y = 10.0f;	// 文字を中心から上にずらす量（文字の高さの半分）
+	const char* LABEL_FONT = "Arial";		// ボタンの文字のフォント（無ければ標準フォント）
+	constexpr int LABEL_SIZE = 16;			// ボタンの文字の大きさ
+	constexpr int LABEL_THICK = 7;			// ボタンの文字の太さ（0～9）
 
 	// ---- 色 ----
 	constexpr unsigned int NORMAL_COLOR = 0xffffff;	// ふだん（白）
@@ -74,6 +75,31 @@ namespace
 	}
 }
 
+ComboGuide::~ComboGuide(void)
+{
+	if (font_ != -1 && DxLib_IsInit()) DeleteFontToHandle(font_);
+	font_ = -1;
+}
+
+void ComboGuide::DrawLabel(float x, float y, const char* text, unsigned int color) const
+{
+	if (font_ == -1)
+	{
+		font_ = CreateFontToHandle(LABEL_FONT, LABEL_SIZE, LABEL_THICK, DX_FONTTYPE_ANTIALIASING_8X8);
+	}
+	const int len = static_cast<int>(std::strlen(text));
+	if (font_ != -1)
+	{
+		const int w = GetDrawStringWidthToHandle(text, len, font_);
+		DrawStringToHandle((int)(x - w * 0.5f), (int)(y - LABEL_SIZE * 0.5f), text, color, font_);
+	}
+	else
+	{
+		const int w = GetDrawStringWidth(text, len);
+		DrawString((int)(x - w * 0.5f), (int)(y - 8.0f), text, color);
+	}
+}
+
 void ComboGuide::Draw(const char* stateName, bool inCombo)
 {
 	// ---- コントローラーがつながっているか（抜き差しに合わせて切り替える） ----
@@ -91,8 +117,8 @@ void ComboGuide::Draw(const char* stateName, bool inCombo)
 	visited_ |= ToBit(now);
 	lastActive_ = now;
 
-	const float left = ((float)Application::SCREEN_WIDTH - PANEL_W) * 0.5f;	// 横は真ん中
-	const float top = (float)Application::SCREEN_HEIGHT - MARGIN - PANEL_H;
+	const float left = MARGIN;												// 画面の左
+	const float top = ((float)Application::SCREEN_HEIGHT - PANEL_H) * 0.5f;	// 縦は真ん中
 	const float lightY = top + 32.0f;		// 上の段（弱）の中心
 	const float heavyY = lightY + ROW_GAP;	// 下の段（強）の中心
 	const float finishX = left + PAD + STEP * COMBO_NUM + FINISH_SHIFT;
@@ -153,7 +179,7 @@ void ComboGuide::DrawButton(float x, float y, bool isLight, bool isActive) const
 		label = isLight ? "J" : "H";
 	}
 
-	GameFont::DrawCenter((int)x, (int)(y - LABEL_OFFSET_Y), label, text, FONT_SIZE::SMALL);
+	DrawLabel(x, y, label, text);
 }
 
 void ComboGuide::DrawFinish(float x, float y, bool isActive) const
@@ -162,5 +188,5 @@ void ComboGuide::DrawFinish(float x, float y, bool isActive) const
 	const unsigned int text = isActive ? ACTIVE_TEXT : NORMAL_TEXT;
 	const float hw = FINISH_W * 0.5f, hh = FINISH_H * 0.5f;
 	DrawRoundRectAA(x - hw, y - hh, x + hw, y + hh, hh, hh, 16, fill, TRUE);
-	GameFont::DrawCenter((int)x, (int)(y - LABEL_OFFSET_Y), "Finish", text, FONT_SIZE::SMALL);
+	DrawLabel(x, y, "Finish", text);
 }
