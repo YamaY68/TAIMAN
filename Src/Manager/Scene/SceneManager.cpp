@@ -231,6 +231,7 @@ void SceneManager::Draw(void)
 				renderer_.Shadow().center = { center.x, center.y, center.z };
 			}
 		}
+		renderer_.SetNormalMapEnabled(CheckHitKey(KEY_INPUT_N) == 0);	// 一時的：N を押している間は法線マップなし（効いているかの確認用）
 		renderer_.BeginFrame({ camPos.x, camPos.y, camPos.z });
 		for (auto& scene : scenes_) {
 			scene->Draw3D();
