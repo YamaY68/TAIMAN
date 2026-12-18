@@ -1,5 +1,6 @@
 #include "CameraManager.h"
 #include<cstdint>
+#include<cmath>
 CameraManager::CameraManager(void)
 {
 }
@@ -91,6 +92,9 @@ void CameraManager::Update(void)
         currentState_ = currentCamera_->GetState();
     }
 
+    // ステージの縁の遺跡に埋まらないように（シェイクはこの後に足す）
+    KeepInsideStage(currentState_);
+
     // カメラシェイク処理
     shakeOffset_ = { 0.0f, 0.0f, 0.0f };
     if (shakeTime_ < shakeDuration_)
@@ -147,4 +151,37 @@ VirtualCameraBase* CameraManager::FindHighestPriorityCamera(void)
         }
     }
     return best;
+}
+
+void CameraManager::KeepInsideStage(CameraState& state) const
+{
+    const VECTOR p = state.position;
+    const float r2 = CAMERA_RADIUS * CAMERA_RADIUS;
+    if (p.x * p.x + p.z * p.z <= r2) return;
+
+    const VECTOR t = state.target;
+    if (t.x * t.x + t.z * t.z < r2)
+    {
+        // 注視点に向かって前へずらし、円と交わる所に置く（|p + s(t - p)| = R を s で解く）
+        const float dx = t.x - p.x;
+        const float dz = t.z - p.z;
+        const float a = dx * dx + dz * dz;
+        const float b = 2.0f * (p.x * dx + p.z * dz);
+        const float c = p.x * p.x + p.z * p.z - r2;
+        const float d = b * b - 4.0f * a * c;
+        if (a > 0.0001f && d >= 0.0f)
+        {
+            const float s = (-b - std::sqrt(d)) / (2.0f * a);
+            if (s >= 0.0f && s <= 1.0f)
+            {
+                state.position = VAdd(p, VScale(VSub(t, p), s));
+                return;
+            }
+        }
+    }
+
+    // 注視点も外にあるとき：円の上に戻す（高さはそのまま）
+    const float k = CAMERA_RADIUS / std::sqrt(p.x * p.x + p.z * p.z);
+    state.position.x = p.x * k;
+    state.position.z = p.z * k;
 }

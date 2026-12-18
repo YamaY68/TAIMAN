@@ -12,5 +12,5 @@ public:
 private:
 	static constexpr float CENTER_X = 0.0f;		// 円の中心（床の位置）
 	static constexpr float CENTER_Z = 0.0f;
-	static constexpr float RADIUS = 950.0f;		// 出られる範囲（床の縁は約1000。少し内側）
+	static constexpr float RADIUS = 1200.0f;	// 出られる範囲（床の縁は 1400。カメラが後ろ 150 にいても遺跡に届かないように）
 };

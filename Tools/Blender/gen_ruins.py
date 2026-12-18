@@ -2,22 +2,23 @@
 blender -b --python gen_ruins.py -- export <Ruins.fbx>
 blender -b --python gen_ruins.py -- preview <Stage_floor.fbx> <out.png>
 
-大きさ：1 = ゲームの 100（アクターの拡大 1 のとき）。床は半径 10（ゲームで 1000）、上面は高さ 0.25 くらい。
+大きさ：1 = ゲームの 100（アクターの拡大 1 のとき）。床は半径 FLOOR_R（Floor の SCALE_XZ × 5）、上面は高さ 0.25 くらい。
 テクスチャは床と同じ Stage.fbm/StageFloor.png（_n.png）。石1個の各面に床のタイル1枚ぶんを貼る。
 """
 import bpy, bmesh, sys, os, math, random
 from mathutils import Vector, Matrix, Euler
 
 SEED = 7
-WALL_R = 10.45        # 壁の中心の半径（床の縁 10 の少し外）
+FLOOR_R = 14.0        # 床の半径（ゲームで 1400。Floor.h の SCALE_XZ 2.8 × 5）
+WALL_R = FLOOR_R + 0.45   # 壁の中心の半径（床の縁の少し外）
 WALL_T = 0.7          # 壁の厚さ
 ROW_H = 0.45          # 石1段の高さ
 BLOCK_L = 0.95        # 石の長さ（目安）
 WALL_H = 2.6          # 壁の高さ（目安。崩れた所は低くなる）
 BASE_Z = 0.2          # 壁の根元（床の上面より少し下）
-PILLARS = 9           # 柱の数
-ARCHES = 2            # アーチの数
-FALLEN = 40           # 転がった石の数
+PILLARS = 12          # 柱の数
+ARCHES = 3            # アーチの数
+FALLEN = 55           # 転がった石の数
 TILES = 36            # 床のテクスチャのタイル数（gen_floor.py の T）
 
 rnd = random.Random(SEED)
@@ -122,7 +123,7 @@ for a0 in arch_at:
 # ---- 転がった石：壁の手前に散らばる ----
 for i in range(FALLEN):
     a = rnd.uniform(0, 2 * math.pi)
-    R = rnd.uniform(9.55, 10.0)
+    R = rnd.uniform(FLOOR_R - 0.45, FLOOR_R)
     sz = rnd.uniform(0.6, 1.0)
     add_block((math.cos(a) * R, math.sin(a) * R, BASE_Z + sz * 0.2),
               (BLOCK_L * sz, WALL_T * sz, ROW_H * sz),
@@ -178,18 +179,18 @@ else:
     bpy.ops.object.select_all(action='DESELECT')
     bpy.context.view_layer.objects.active = fl; fl.select_set(True)
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-    fl.scale = (2, 2, 0.5)       # Floor の拡大（ゲームの y が Blender の z）
+    fl.scale = (FLOOR_R / 5, FLOOR_R / 5, 0.5)       # Floor の拡大（ゲームの y が Blender の z）
     fl.data.materials.clear(); fl.data.materials.append(mat)
     # 人の大きさの目安（高さ 1.7）
-    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=1.7, location=(0, -8.6, 0.25 + 0.85))
+    bpy.ops.mesh.primitive_cylinder_add(radius=0.3, depth=1.7, location=(0, -12.0, 0.25 + 0.85))
     sc = bpy.context.scene
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
-    co.location = (2.0, 0.5, 2.4)
-    d = Vector((-1.0, -10.5, 1.0)) - co.location
+    co.location = (2.0, -4.0, 2.4)
+    d = Vector((-1.0, -14.5, 1.0)) - co.location
     co.rotation_euler = d.to_track_quat('-Z', 'Y').to_euler()
     cam.lens = 22
     if os.environ.get("RUINS_CAM") == "top":     # 全体を斜め上から
-        co.location = (0, 13, 9)
+        co.location = (0, 18, 12)
         co.rotation_euler = (Vector((0, -2, 0)) - co.location).to_track_quat('-Z', 'Y').to_euler()
     sun = bpy.data.lights.new('s', 'SUN'); sun.energy = 4
     so = bpy.data.objects.new('s', sun); sc.collection.objects.link(so); so.rotation_euler = (0.9, 0.0, 2.4)

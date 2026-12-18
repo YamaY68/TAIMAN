@@ -38,6 +38,10 @@ public:
 	}
 	VirtualCameraBase* FindCameraByKind(CAMERA_KIND kind);
 private:
+	// カメラを円の内側に留める（ステージの縁の遺跡に埋まらないように。中心 (0,0)、xz だけ見る）
+	static constexpr float CAMERA_RADIUS = 1340.0f;
+	void KeepInsideStage(CameraState& state) const;
+
 	VirtualCameraBase* FindHighestPriorityCamera(void);
 
 	std::vector<VirtualCameraBase*>cameras_;
