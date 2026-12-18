@@ -60,9 +60,9 @@ struct EnemyParam
 	float skyChangeSec = 4.0f;			// 第2段階の空に移るまでの秒数
 	SKY_TYPE skyPhase[(int)DIFFICULTY::MAX][2] =	// 難易度ごとの空 {第1段階, 第2段階}
 	{
-		{ SKY_TYPE::DAY,  SKY_TYPE::DAY   },	// EASY：ずっと青空
-		{ SKY_TYPE::DAY,  SKY_TYPE::DUSK  },	// NORMAL：HP半分で夕方
-		{ SKY_TYPE::DUSK, SKY_TYPE::NIGHT },	// HARD：最初から夕方、HP半分で夜
+		{ SKY_TYPE::DAY,   SKY_TYPE::DAY   },	// EASY：ずっと昼（朝）
+		{ SKY_TYPE::DUSK,  SKY_TYPE::DUSK  },	// NORMAL：ずっと夕方
+		{ SKY_TYPE::NIGHT, SKY_TYPE::NIGHT },	// HARD：ずっと夜
 	};
 };
 

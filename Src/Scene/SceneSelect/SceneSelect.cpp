@@ -11,13 +11,12 @@ namespace
 	struct DifficultyItem
 	{
 		const char* label;
-		const char* desc;
 	};
 	const DifficultyItem ITEMS[(int)DIFFICULTY::MAX] =
 	{
-		{ "かんたん", "ずっと青空" },
-		{ "ふつう",   "ボスのHPが半分で夕方に" },
-		{ "むずかしい", "最初から夕方、ボスのHPが半分で夜に" },
+		{ "かんたん" },
+		{ "ふつう" },
+		{ "むずかしい" },
 	};
 }
 
@@ -62,7 +61,6 @@ void SceneSelect::SubDraw(void)
 	constexpr unsigned int ITEM_COLOR = 0xffffff;
 	constexpr unsigned int SELECTED_COLOR = 0xff6600;
 	constexpr unsigned int INDICATOR_COLOR = 0xff0000;
-	constexpr unsigned int DESC_COLOR = 0xaaaaaa;
 
 	const int n = (int)DIFFICULTY::MAX;
 	const int left = Application::SCREEN_WIDTH / 2 - 100;
@@ -83,10 +81,6 @@ void SceneSelect::SubDraw(void)
 		GameFont::Draw(x, y, ITEMS[i].label, color, FONT_SIZE::LARGE);
 		y += ITEM_HEIGHT;
 	}
-
-	// 選んでいる難易度の説明
-	GameFont::Draw(left, y, ITEMS[selectedIndex_].desc, DESC_COLOR, FONT_SIZE::SMALL);
-	GameFont::Draw(left, y + 40, "上下：選ぶ　Enter / Space：決定", DESC_COLOR, FONT_SIZE::SMALL);
 }
 
 void SceneSelect::SubRelease(void)
