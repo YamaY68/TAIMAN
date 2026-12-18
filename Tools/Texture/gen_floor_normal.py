@@ -15,7 +15,7 @@ for r0,w in [(0.09,0.004),(0.16,0.006),(0.175,0.003),(0.30,0.006),(0.315,0.003),
 tick=(r>0.285)&(r<0.298)&(((ang/(2*np.pi))*48)%1<0.5); h[tick]-=0.2
 moss=fbm(10,21); mm=np.clip((r-0.33)/0.12,0,1)*np.clip((moss-0.45)*4,0,1)
 h+=0.1*mm*fbm(60,61,2)
-S=6.0   # 強さ
+S=30.0  # 強さ（切り分け用に強め。元は 6）
 gx=(np.roll(h,-1,1)-np.roll(h,1,1))*S*N/1024; gy=(np.roll(h,-1,0)-np.roll(h,1,0))*S*N/1024
 n=np.dstack([-gx, gy, np.ones_like(h)])            # DirectX/OpenGL は下で確認
 n/=np.linalg.norm(n,axis=2,keepdims=True)
