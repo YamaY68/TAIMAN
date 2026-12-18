@@ -139,21 +139,21 @@ namespace
 		  .lifeFrame = 8.0f, .startScale = 0.3f, .endScale = 1.0f, .fadeStart = 0.3f,
 		  .billboard = true, .randomRoll = true, .toCamera = 40.0f, .alphaFromBrightness = true },
 		// SLASH
-		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.9f, 0.95f, 1.0f, 3.0f },
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.8f, 0.92f, 1.0f, 3.0f },
 		  .lifeFrame = 10.0f, .startScale = 0.9f, .endScale = 1.15f, .fadeStart = 0.2f,
 		  .alphaFromBrightness = true, .followFrame = 4.0f,
-		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 5, .offsetRandom = 40.0f, .tint = FxTint(230, 242, 255) } } },
-		// SLASH_HEAVY
-		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 5, .offsetRandom = 40.0f, .tint = FxTint(200, 230, 255) } } },
+		// SLASH_HEAVY（青白）
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.65f, 0.85f, 1.0f, 5.0f },
 		  .lifeFrame = 14.0f, .startScale = 1.0f, .endScale = 1.3f, .fadeStart = 0.2f,
 		  .alphaFromBrightness = true, .followFrame = 6.0f,
-		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 8, .offsetRandom = 40.0f, .tint = FxTint(255, 179, 77) } } },
-		// SLASH_WAVE
-		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.7f, 0.3f, 5.0f },
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 8, .offsetRandom = 40.0f, .tint = FxTint(165, 215, 255) } } },
+		// SLASH_WAVE（青白）
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.65f, 0.85f, 1.0f, 5.0f },
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
 		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f,
 		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::TRAIL, .interval = 2.0f, .count = 2,
-		                  .offsetRandom = 30.0f, .tint = FxTint(255, 179, 77) } } },
+		                  .offsetRandom = 30.0f, .tint = FxTint(165, 215, 255) } } },
 		// MIASMA
 		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.8f, 0.05f, 0.02f, 1.5f },
 		  .lifeFrame = 120.0f, .startScale = 0.6f, .endScale = 1.2f, .fadeStart = 0.5f, .uvSpeedV = 0.004f,
@@ -164,10 +164,12 @@ namespace
 		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA,
 		  .lifeFrame = 18.0f, .startScale = 0.5f, .endScale = 6.0f, .fadeStart = 0.2f,
 		  .billboard = true, .alphaFromBrightness = true, .distort = 2.0f, .distortOnly = true, .realTime = true },
-		// SLASH_BREAK（SLASH_HEAVY の青白版。ブレイク攻撃中は周りがスローなので等速で消す）
-		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.6f, 0.85f, 1.0f, 5.0f },
-		  .lifeFrame = 14.0f, .startScale = 1.0f, .endScale = 1.3f, .fadeStart = 0.2f,
-		  .alphaFromBrightness = true, .followFrame = 6.0f, .realTime = true },
+		// SLASH_BREAK（巨大な青い斬撃。粒と衝撃波も出す。ブレイク攻撃中は周りがスローなので等速で消す）
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.4f, 0.75f, 1.0f, 8.0f },
+		  .lifeFrame = 24.0f, .startScale = 3.5f, .endScale = 4.5f, .fadeStart = 0.2f,
+		  .alphaFromBrightness = true, .followFrame = 6.0f, .distort = 1.5f, .realTime = true,
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::ONCE, .count = 30, .offsetRandom = 150.0f, .tint = FxTint(150, 205, 255) },
+		                { .type = EFFECT::SHOCKWAVE, .spawn = CHILD_SPAWN::ONCE, .count = 1 } } },
 		// CHARGE_MOTE（出た所から dir の方へ進み、lifeFrame で中心に着く）
 		{ .path = "Data/Model/Effect/Hit/Hit.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.4f, 0.7f, 1.0f, 4.0f },
 		  .lifeFrame = 20.0f, .startScale = 0.15f, .endScale = 0.04f, .fadeStart = 0.8f,
