@@ -659,6 +659,9 @@
     <FxCompile Include="Shader\HpBarPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\TitlePS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\MiasmaPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>

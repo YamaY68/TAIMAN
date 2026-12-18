@@ -370,6 +370,9 @@
     <FxCompile Include="Shader\HpBarPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
+    <FxCompile Include="Shader\TitlePS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
     <FxCompile Include="Shader\MiasmaPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
