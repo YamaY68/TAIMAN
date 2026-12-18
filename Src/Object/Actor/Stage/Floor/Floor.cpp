@@ -12,7 +12,6 @@ Floor::~Floor(void)
 void Floor::SubLoad(void)
 {
 	transform_.modelId = ResourceManager::GetInstance().LoadModelDuplicate(SRC::STAGE);
-
 }
 
 void Floor::SubInit(void)
