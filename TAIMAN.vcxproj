@@ -365,7 +365,7 @@
     <FxCompile Include="Shader\SwordGlowPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
-    <FxCompile Include="Shader\StageDebugPS.hlsl">
+    <FxCompile Include="Shader\StagePS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shader\FxPS.hlsl">

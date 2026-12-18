@@ -231,9 +231,6 @@ void SceneManager::Draw(void)
 				renderer_.Shadow().center = { center.x, center.y, center.z };
 			}
 		}
-#ifndef _DEBUG	// Debug は F1 で切り替える
-		renderer_.SetDebugView(CheckHitKey(KEY_INPUT_N) ? sk::DebugView::Normal : sk::DebugView::None);	// 一時的：N を押している間は法線を色で映す（確認用）
-#endif
 		renderer_.BeginFrame({ camPos.x, camPos.y, camPos.z });
 		for (auto& scene : scenes_) {
 			scene->Draw3D();
