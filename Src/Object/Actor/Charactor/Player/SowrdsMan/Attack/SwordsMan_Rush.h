@@ -14,6 +14,15 @@ public:
 	void HandleInput(ActorBase* owner) override;
 	void Update(ActorBase* owner) override;
 	void Exit(ActorBase* owner) override;
+
+	// UI 用：弱攻撃を受け付けているか（高速移動中・攻撃中）
+	bool IsAcceptingInput(void) const { return phase_ == PHASE::DASH || phase_ == PHASE::ATTACK; }
+	// UI 用：時間切れまでの残り（0～1。入力1回ぶんの EXTEND_ON_INPUT を 1 とする）
+	float GetRemainRate(void) const
+	{
+		const float rate = (float)remainFrames_ / EXTEND_ON_INPUT;
+		return rate < 0.0f ? 0.0f : (rate > 1.0f ? 1.0f : rate);
+	}
 private:
 	enum class PHASE { DASH, ATTACK, FINISH, END };
 	void StartAttack(ActorBase* owner);

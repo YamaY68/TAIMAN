@@ -2,16 +2,15 @@
 #include<DxLib.h>
 #include<cmath>
 #include<cstring>
-#include"../../Application.h"
+#include"ButtonIcon.h"
 
 namespace
 {
-	constexpr int CHECK_PAD_FRAME = 30;		// コントローラーを調べる間隔（フレーム）
-
 	constexpr int COMBO_NUM = 4;			// 弱・強の段数（列1～列4。列5 が Finish）
 
 	// ---- 配置（ピクセル） ----
-	constexpr float MARGIN = 20.0f;			// 画面の左の端からの距離（縦は画面の真ん中）
+	constexpr float POS_X = 20.0f;			// 板の左上（HP バーの左端にそろえる）
+	constexpr float POS_Y = 40.0f;			// 板の上の端（HP バー y=20・高さ 6 のすぐ下）
 	constexpr float PAD = 30.0f;			// 板の端から最初の丸の中心まで
 	constexpr float STEP = 56.0f;			// 列の間隔
 	constexpr float ROW_GAP = 50.0f;		// 上の段（弱）と下の段（強）の間隔
@@ -23,9 +22,7 @@ namespace
 	constexpr float PANEL_W = PAD + STEP * COMBO_NUM + FINISH_SHIFT + FINISH_W * 0.5f + 16.0f;
 	constexpr float PANEL_H = 32.0f * 2.0f + ROW_GAP;
 	constexpr int PANEL_ALPHA = 150;		// 板の濃さ
-	const char* LABEL_FONT = "Arial";		// ボタンの文字のフォント（無ければ標準フォント）
 	constexpr int LABEL_SIZE = 16;			// ボタンの文字の大きさ
-	constexpr int LABEL_THICK = 7;			// ボタンの文字の太さ（0～9）
 
 	// ---- 色 ----
 	constexpr unsigned int NORMAL_COLOR = 0xffffff;	// ふだん（白）
@@ -75,40 +72,8 @@ namespace
 	}
 }
 
-ComboGuide::~ComboGuide(void)
-{
-	if (font_ != -1 && DxLib_IsInit()) DeleteFontToHandle(font_);
-	font_ = -1;
-}
-
-void ComboGuide::DrawLabel(float x, float y, const char* text, unsigned int color) const
-{
-	if (font_ == -1)
-	{
-		font_ = CreateFontToHandle(LABEL_FONT, LABEL_SIZE, LABEL_THICK, DX_FONTTYPE_ANTIALIASING_8X8);
-	}
-	const int len = static_cast<int>(std::strlen(text));
-	if (font_ != -1)
-	{
-		const int w = GetDrawStringWidthToHandle(text, len, font_);
-		DrawStringToHandle((int)(x - w * 0.5f), (int)(y - LABEL_SIZE * 0.5f), text, color, font_);
-	}
-	else
-	{
-		const int w = GetDrawStringWidth(text, len);
-		DrawString((int)(x - w * 0.5f), (int)(y - 8.0f), text, color);
-	}
-}
-
 void ComboGuide::Draw(const char* stateName, bool inCombo)
 {
-	// ---- コントローラーがつながっているか（抜き差しに合わせて切り替える） ----
-	if (--checkTimer_ <= 0)
-	{
-		usePad_ = GetJoypadNum() > 0;
-		checkTimer_ = CHECK_PAD_FRAME;
-	}
-
 	// ---- 一度出した攻撃を覚える（コンボが終わったら忘れる） ----
 	const int now = FindActive(stateName);
 	const bool isStart = (now == 0 || now == 10);		// 弱1・強1 は新しいコンボの始まり
@@ -117,8 +82,8 @@ void ComboGuide::Draw(const char* stateName, bool inCombo)
 	visited_ |= ToBit(now);
 	lastActive_ = now;
 
-	const float left = MARGIN;												// 画面の左
-	const float top = ((float)Application::SCREEN_HEIGHT - PANEL_H) * 0.5f;	// 縦は真ん中
+	const float left = POS_X;		// 左上の HP バーの下
+	const float top = POS_Y;
 	const float lightY = top + 32.0f;		// 上の段（弱）の中心
 	const float heavyY = lightY + ROW_GAP;	// 下の段（強）の中心
 	const float finishX = left + PAD + STEP * COMBO_NUM + FINISH_SHIFT;
@@ -165,21 +130,7 @@ void ComboGuide::DrawButton(float x, float y, bool isLight, bool isActive) const
 	const unsigned int fill = isActive ? ACTIVE_COLOR : NORMAL_COLOR;
 	const unsigned int text = isActive ? ACTIVE_TEXT : NORMAL_TEXT;
 
-	const char* label = nullptr;
-	if (usePad_)
-	{
-		// コントローラー：丸いボタン
-		DrawCircleAA(x, y, RADIUS, 32, fill, TRUE);
-		label = isLight ? "X" : "A";
-	}
-	else
-	{
-		// キーボード：角丸の四角いキー
-		DrawRoundRectAA(x - RADIUS, y - RADIUS, x + RADIUS, y + RADIUS, 5.0f, 5.0f, 8, fill, TRUE);
-		label = isLight ? "J" : "H";
-	}
-
-	DrawLabel(x, y, label, text);
+	ButtonIcon::Draw(x, y, RADIUS, isLight, fill, text, LABEL_SIZE);
 }
 
 void ComboGuide::DrawFinish(float x, float y, bool isActive) const
@@ -188,5 +139,5 @@ void ComboGuide::DrawFinish(float x, float y, bool isActive) const
 	const unsigned int text = isActive ? ACTIVE_TEXT : NORMAL_TEXT;
 	const float hw = FINISH_W * 0.5f, hh = FINISH_H * 0.5f;
 	DrawRoundRectAA(x - hw, y - hh, x + hw, y + hh, hh, hh, 16, fill, TRUE);
-	DrawLabel(x, y, "Finish", text);
+	ButtonIcon::DrawLabel(x, y, "Finish", text, LABEL_SIZE);
 }

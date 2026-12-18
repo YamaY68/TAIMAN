@@ -85,6 +85,17 @@ void SwordsMan::SubDraw(void)
 	DrawFormatString(0, 60, 0xffffff, "pos:[%.2f, %.2f, %.2f]", transform_.pos.x, transform_.pos.y, transform_.pos.z);
 #endif
 	PlayerBase::SubDraw();
+
+	// ラッシュ中（入力受付中）だけ、プレイヤーの横に弱攻撃ボタンを出す
+	auto* rush = dynamic_cast<SwordsMan_Rush*>(GetCurrentState());
+	if (rush && rush->IsAcceptingInput())
+	{
+		rushPrompt_.Draw(transform_.pos, rush->GetRemainRate());
+	}
+	else
+	{
+		rushPrompt_.Reset();
+	}
 }
 
 void SwordsMan::SubRelease(void)

@@ -2,6 +2,7 @@
 #include"../PlayerBase.h"
 #include"../../../Collider/HitContext.h"
 #include"../../../Camera/BreakAttackVirtualCamera.h"
+#include"../../../../UI/RushPrompt.h"
 
 class SwordsMan :
     public PlayerBase
@@ -64,4 +65,7 @@ private:
     static constexpr float IMPACT_FLASH_FRAMES = 8.0f;   // 白い光が消えるまで（フレーム）
 
     std::unique_ptr<BreakAttackVirtualCamera> breakCamera_ = nullptr;
+
+    // ラッシュ中にプレイヤーの横へ出す弱攻撃ボタン
+    RushPrompt rushPrompt_;
 };
