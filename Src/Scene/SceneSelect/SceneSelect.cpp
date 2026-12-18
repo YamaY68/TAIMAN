@@ -32,7 +32,7 @@ namespace
 	constexpr int GLOW_RING = 24;			// 周りの光を重ねる数
 	constexpr float GLOW_SIZE = 4.0f; 		// 周りの光の広がり（円の半径に対する倍率）
 	constexpr float STAR_AREA = 0.7f;		// 星を置く範囲（画面の上から）
-	constexpr int TEXT_OFFSET_Y = 100;		// 文字をまとめて画面中央から下げる量（ピクセル）
+	constexpr int TEXT_OFFSET_Y = 50;		// 文字をまとめて画面中央から下げる量（ピクセル）
 
 	int ToByte(float v)
 	{
