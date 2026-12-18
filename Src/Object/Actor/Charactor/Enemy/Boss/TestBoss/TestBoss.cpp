@@ -13,10 +13,45 @@
 #include"../../../../../Common/AnimationController.h"
 #include"../../../../../../Manager/Resource/ResourceManager.h"
 #include"../../../../../../Utility/AsoUtility.h"
+#include"../../../../../../Common/GameSettings.h"
 
 namespace
 {
 	const std::string ANIM_PATH = "Data/Model/Enemy/TestEnemy/Animation/";
+
+	// 難易度ごとの値（並びは DIFFICULTY と同じ順）
+	struct BossDifficulty
+	{
+		int hp;					// HP
+		float damageScale;		// 攻撃力の倍率（技のダメージに掛ける）
+		int idleMinFrames;		// 攻撃の前の待ち（最小）
+		int idleMaxFrames;		// 攻撃の前の待ち（最大）
+		int attackCooldown;		// 技と技の間の最低間隔
+		float moveSpeed;		// 移動の速さ
+		float maxPosture;		// 体幹の最大値
+		int breakFrames;		// ブレイクの長さ
+		bool useJumpAttack;		// ジャンプ攻撃を使うか（false ならガード反撃もなし）
+		float counterHpRate;	// HP割合がこれ未満でガード反撃を使う
+	};
+	const BossDifficulty DIFFICULTY_TABLE[(int)DIFFICULTY::MAX] =
+	{
+		//  hp   dmg   idle      cool  move  posture break jump   counter
+		{ 350, 0.7f, 40, 70,   70,  2.0f,  70.0f, 360, false, 0.0f },	// EASY
+		{ 500, 1.0f, 20, 40,   40,  2.5f, 100.0f, 300, true,  0.5f },	// NORMAL
+		{ 650, 1.3f, 10, 25,   25,  3.0f, 130.0f, 240, true,  0.7f },	// HARD
+	};
+
+	const BossDifficulty& Tune(void)
+	{
+		return DIFFICULTY_TABLE[(int)GameSettings::GetDifficulty()];
+	}
+
+	// 難易度の攻撃力の倍率を掛ける（0 にはしない）
+	int ScaleDamage(int damage)
+	{
+		int d = (int)(damage * Tune().damageScale + 0.5f);
+		return d < 1 ? 1 : d;
+	}
 }
 
 TestBoss::TestBoss(void)
@@ -42,29 +77,30 @@ void TestBoss::SubInit(void)
 	kind_ = ENTITY_KIND::ENEMY;
 	bodyType_ = BodyType::DYNAMIC;
 	canLockOn_ = true;
-	InitHp(500);
+	const BossDifficulty& tune = Tune();	// 難易度ごとの値（DIFFICULTY_TABLE）
+	InitHp(tune.hp);
 
 	// ===== 調整用パラメータ =====
 	param_.searchRange = 3000.0f;
 	param_.attackRange = 100.0f;		// これより近づいたら歩くのをやめる
-	param_.moveSpeed = 2.5f;
+	param_.moveSpeed = tune.moveSpeed;
 	param_.turnRate = 0.1f;
-	param_.attackCooldown = 40;			// 技と技の間の最低間隔
+	param_.attackCooldown = tune.attackCooldown;	// 技と技の間の最低間隔
 	param_.canFlinch = true;			// Idle中のみ怯む（ステート側で制御）
 	param_.flinchGuardFrames = 120;		// 怯んだ後2秒は怯まない（ハメ防止）
 	param_.flinchInBulletTime = true;	// バレットタイム中は必ず怯む
 	param_.faceAttacker = true;
 
-	param_.maxPosture = 100.0f;
+	param_.maxPosture = tune.maxPosture;
 	param_.parryPostureDamage = 20.0f;
 	param_.windowHitPostureDamage = 10.0f;
 	param_.postureWindowFrames = 180;
-	param_.breakFrames = 300;
+	param_.breakFrames = tune.breakFrames;
 	param_.breakTimeoutRestoreRate = 1.0f;
 
 	// 行動の間合い（移動→Idle→攻撃。攻撃後は位置取りを挟む）
-	param_.idleMinFrames = 20;
-	param_.idleMaxFrames = 40;
+	param_.idleMinFrames = tune.idleMinFrames;
+	param_.idleMaxFrames = tune.idleMaxFrames;
 	param_.strafeSpeed = 2.0f;
 	param_.backSpeed = 2.0f;
 	param_.repositionMinFrames = 40;
@@ -75,8 +111,8 @@ void TestBoss::SubInit(void)
 	param_.guardMinFrames = 120;
 	param_.guardMaxFrames = 240;
 
-	// ガード反撃（HP半分未満：ガード中の被弾で回避→スロー→ジャンプ攻撃）
-	param_.counterHpRate = 0.5f;
+	// ガード反撃（HP割合が counterHpRate 未満：ガード中の被弾で回避→スロー→ジャンプ攻撃）
+	param_.counterHpRate = tune.counterHpRate;
 	param_.guardOnlyFrames = 20;
 	param_.counterBulletScale = 0.5f;
 	param_.counterBulletMaxFrames = 300;
@@ -87,9 +123,12 @@ void TestBoss::SubInit(void)
 	//          combo                                               min    max   weight cooldown
 	AddAttack({ { (int)BOSS_ANIM::THRUST },                          0.0f, 150.0f, 3,   0 });
 	AddAttack({ { (int)BOSS_ANIM::HORIZON, (int)BOSS_ANIM::OVERHAND }, 0.0f, 150.0f, 2, 120 });
-	const int jumpAttack =
-	AddAttack({ { (int)BOSS_ANIM::JUMP_ATTACK },                   300.0f, 600.0f, 1, 300 });
-	SetCounterAttack(jumpAttack);	// ガード反撃で使う
+	if (tune.useJumpAttack)
+	{
+		const int jumpAttack =
+		AddAttack({ { (int)BOSS_ANIM::JUMP_ATTACK },                   300.0f, 600.0f, 1, 300 });
+		SetCounterAttack(jumpAttack);	// ガード反撃で使う（無ければガード反撃なし）
+	}
 	// ガード（攻撃と同じく選ばれる。射程まで移動してから構える）
 	AddAttack({ { (int)ANIMATION_TYPE::GUARD },                     0.0f, 200.0f, 2, 300, BossAttack::TYPE::GUARD });
 
@@ -168,7 +207,7 @@ void TestBoss::InitAnimation(void)
 	thrust.radius = 50.0f;
 	thrust.forwardOffset = 60.0f;
 	thrust.height = 40.0f;
-	thrust.damage = 5;
+	thrust.damage = ScaleDamage(5);
 	thrust.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
 	thrust.hitShakeSec = 0.15f;
 	thrust.hitShakePower = 4.0f;
@@ -178,7 +217,7 @@ void TestBoss::InitAnimation(void)
 	horizon.radius = 90.0f;
 	horizon.forwardOffset = 50.0f;
 	horizon.height = 30.0f;
-	horizon.damage = 8;
+	horizon.damage = ScaleDamage(8);
 	horizon.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
 	horizon.hitShakeSec = 0.15f;
 	horizon.hitShakePower = 4.0f;
@@ -188,7 +227,7 @@ void TestBoss::InitAnimation(void)
 	overhand.radius = 60.0f;
 	overhand.forwardOffset = 70.0f;
 	overhand.height = 40.0f;
-	overhand.damage = 15;
+	overhand.damage = ScaleDamage(15);
 	overhand.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
 	overhand.hitShakeSec = 0.15f;
 	overhand.hitShakePower = 4.0f;
@@ -198,7 +237,7 @@ void TestBoss::InitAnimation(void)
 	jump.radius = 100.0f;
 	jump.forwardOffset = 40.0f;
 	jump.height = 20.0f;
-	jump.damage = 15;
+	jump.damage = ScaleDamage(15);
 	jump.hitEffect = EFFECT::HIT_DAMAGE;	// プレイヤーに当たった時は赤い閃光
 	jump.hitShakeSec = 0.2f;
 	jump.hitShakePower = 5.0f;
