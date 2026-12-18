@@ -542,6 +542,19 @@ void SwordsMan::OnBeforeSpawnAttack(AttackParam& param, const AnimNotify& n)
 		if (param.animType == (int)r.anim) { param.slashRoll = r.roll; break; }
 	}
 
+	// 1つのアニメで何回も斬る段は、何回目か（Notify の始まりの割合）で傾きを変える
+	// fromRate 以降に始まる Attack はこの傾き（後ろに書いた物が優先）
+	struct HitRoll { ANIMATION_TYPE anim; float fromRate; float roll; };
+	const HitRoll HIT_ROLLS[] =
+	{
+		{ ANIMATION_TYPE::HEAVY_ATTACK_3, 0.40f, 0.0f },	// 2回目（0.49～）は横
+		{ ANIMATION_TYPE::HEAVY_ATTACK_4, 0.55f, 90.0f },	// 3回目（0.59～）は縦
+	};
+	for (const auto& r : HIT_ROLLS)
+	{
+		if (param.animType == (int)r.anim && n.startRate >= r.fromRate) param.slashRoll = r.roll;
+	}
+
 	// ラッシュ中のFinishは体幹の窓を開かない
 	if (state == GetState<SwordsMan_Rush>())
 	{
