@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image
 exec(open(__file__.replace('gen_floor_normal.py','gen_floor.py')).read().split("col=np.zeros")[0])   # N, x, y, vnoise, fbm
-T=18
+T=36  # gen_floor.py と同じにする
 ty_=y*T; row=ty_.astype(int); tx_=x*T+0.5*(row%2); colid=tx_.astype(int)
 fx=tx_-colid; fy=ty_-row
 edge=np.minimum(np.minimum(fx,1-fx),np.minimum(fy,1-fy))

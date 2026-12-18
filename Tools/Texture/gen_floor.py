@@ -14,12 +14,12 @@ def fbm(f,s,o=4):
     return v/t
 col=np.zeros((N,N,3))+np.array([0.84,0.84,0.80])
 # 石畳（互い違い）
-T=18  # タイル数（横）
+T=36  # タイル数（横）
 ty_=y*T; row=ty_.astype(int); tx_=x*T+0.5*(row%2); colid=tx_.astype(int)
 fx=tx_-colid; fy=ty_-row
 tr=np.random.default_rng(7).random((T+2,T+2))
 col*= (0.94+0.08*tr[row,colid])[...,None]
-grout=(np.minimum(np.minimum(fx,1-fx),np.minimum(fy,1-fy))<0.02)
+grout=(np.minimum(np.minimum(fx,1-fx),np.minimum(fy,1-fy))<0.03)
 col[grout]*=0.75
 # 汚れ
 st=fbm(6,11); col*=(0.88+0.2*st)[...,None]
