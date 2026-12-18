@@ -14,7 +14,6 @@ namespace
 	// 並びは FONT_SIZE と同じ順
 	constexpr int SIZES[static_cast<int>(FONT_SIZE::MAX)] = { 20, 28, 48 };
 	constexpr int THICK = 6;		// 太さ（0～9。ttf 側の太さが優先されることもある）
-	constexpr int EDGE = 2;			// ふちの太さ
 }
 
 void GameFont::Load(void)
@@ -26,7 +25,7 @@ void GameFont::Load(void)
 	{
 		// 読めなかったときは標準フォントで同じ大きさのものを作る
 		handles_[i] = CreateFontToHandle(added_ ? FONT_NAME : nullptr, SIZES[i], THICK,
-			DX_FONTTYPE_ANTIALIASING_EDGE_8X8, -1, EDGE);
+			DX_FONTTYPE_ANTIALIASING_8X8);	// ふち（アウトライン）なし
 	}
 }
 
