@@ -15,10 +15,13 @@
 #include"../../../../../../Utility/AsoUtility.h"
 #include"../../../../../../Common/GameSettings.h"
 #include"../../../../../../Manager/Effect/EffectManager.h"
+#include"../../../../../../Manager/Scene/SceneManager.h"
+#include<cmath>
 
 namespace
 {
 	const std::string ANIM_PATH = "Data/Model/Enemy/TestEnemy/Animation/";
+	const VECTOR BLADE_GLOW_COLOR = { 1.0f, 0.12f, 0.06f };	// 刃の光と点光源の色
 
 	// 難易度ごとの値（並びは DIFFICULTY と同じ順）
 	struct BossDifficulty
@@ -268,6 +271,38 @@ void TestBoss::EnemyUpdate(void)
 {
 	BossBase::EnemyUpdate();
 	UpdateBladeAura();
+	if (IsPhase2() && !IsHpZero()) bladeGlowFrame_ += 1.0f;
+}
+
+// 第2段階：BLADE_GLOW_FADE_IN かけて光り切り、その後は少し脈打つ（死んだら消す）
+float TestBoss::GetBladeGlow(void) const
+{
+	if (!IsPhase2() || IsHpZero()) return 0.0f;
+	const float in = (std::min)(bladeGlowFrame_ / BLADE_GLOW_FADE_IN, 1.0f);
+	const float pulse = 1.0f - BLADE_GLOW_PULSE * 0.5f * (1.0f + std::sin(bladeGlowFrame_ * 0.08f));
+	return BLADE_GLOW_MAX * in * pulse;
+}
+
+void TestBoss::Draw3D(void)
+{
+	if (transform_.modelId == -1 || material_ == nullptr) return;
+	auto& renderer = SceneManager::GetInstance().GetRenderer();
+	const float g = GetBladeGlow();
+	renderer.Submit(transform_.modelId, *material_, { BLADE_GLOW_COLOR.x * g, BLADE_GLOW_COLOR.y * g, BLADE_GLOW_COLOR.z * g, 0.0f });
+
+	// 刃が光っている間は、周りも赤く照らす（刃の真ん中あたり）
+	if (g > 0.01f && handFrame_ != -1 && foreArmFrame_ != -1)
+	{
+		const VECTOR hand = MV1GetFramePosition(transform_.modelId, handFrame_);
+		const VECTOR foreArm = MV1GetFramePosition(transform_.modelId, foreArmFrame_);
+		const VECTOR p = VAdd(hand, VScale(VSub(hand, foreArm), BLADE_LEN_RATE * 0.5f));
+		sk::PointLight light;
+		light.position = { p.x, p.y, p.z };
+		light.color = { BLADE_GLOW_COLOR.x, BLADE_GLOW_COLOR.y, BLADE_GLOW_COLOR.z };
+		light.intensity = BLADE_LIGHT_INTENSITY * g / BLADE_GLOW_MAX;
+		light.range = BLADE_LIGHT_RANGE;
+		renderer.SubmitPointLight(light);
+	}
 }
 
 void TestBoss::UpdateBladeAura(void)

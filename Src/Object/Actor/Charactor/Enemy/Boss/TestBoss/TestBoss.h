@@ -24,7 +24,10 @@ public:
 	void SubRelease(void) override;
 	void InitCollider(void) override;
 
+	void Draw3D(void) override;
+
 protected:
+	MATERIAL GetMaterialType(void) const override { return MATERIAL::BOSS; }
 	void EnemyUpdate(void) override;
 	// 第2段階：横斬り・振り下ろしの判定が出たら赤黒い斬撃を飛ばす
 	void OnAttackSpawned(const AttackParam& param) override;
@@ -38,6 +41,15 @@ private:
 	int handFrame_ = -1;		// mixamorig:LeftHand
 	int foreArmFrame_ = -1;		// mixamorig:LeftForeArm
 	void UpdateBladeAura(void);
+
+	// 第2段階の刃の光（BossGlowPS。プレイヤーの剣の光と同じ作り）
+	static constexpr float BLADE_GLOW_MAX = 3.0f;			// 光る強さ
+	static constexpr float BLADE_GLOW_FADE_IN = 60.0f;		// 第2段階に入ってから光り切るまで（フレーム）
+	static constexpr float BLADE_GLOW_PULSE = 0.25f;		// 脈打つ幅（0：一定）
+	static constexpr float BLADE_LIGHT_INTENSITY = 15.0f;	// 周りを赤く照らす点光源の強さ
+	static constexpr float BLADE_LIGHT_RANGE = 220.0f;		// 点光源の届く範囲
+	float bladeGlowFrame_ = 0.0f;	// 第2段階に入ってからのフレーム
+	float GetBladeGlow(void) const;
 
 	void LoadAnimation(void)override;
 	void InitAnimation(void)override;

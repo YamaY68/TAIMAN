@@ -10,6 +10,7 @@ enum class MATERIAL
 	PLAYER,		// プレイヤー（通常と同じで、色だけ明るくする）
 	PLAYER_SWORD,	// プレイヤーの剣（光る量を Submit ごとに渡す）
 	CLOUD,		// 雲のドーム（半透明。後ろの空と太陽を透かす。値は SKYDOME と同じ）
+	BOSS,		// ボス（通常と同じで、刃だけ光らせられる。光る量は Submit で渡す）
 	MAX,
 };
 

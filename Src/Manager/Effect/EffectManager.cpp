@@ -184,17 +184,17 @@ namespace
 		  .billboard = true, .randomRoll = true, .alphaFromBrightness = true,
 		  .speed = 3.0f, .speedRandom = 2.0f, .dirRandom = 0.2f, .gravity = -0.02f },
 		// CLAW_AURA（MIASMA を小さくした物。外は赤、内は黒。出した所から上へ昇って消える）
-		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.9f, 0.05f, 0.03f, 2.0f },
+		{ .path = "Data/Model/Effect/Miasma/Miasma.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.08f, 0.04f, 6.0f },
 		  .lifeFrame = 24.0f, .startScale = 0.12f, .endScale = 0.3f, .fadeStart = 0.3f, .uvSpeedV = 0.01f,
 		  .billboardY = true, .randomUV = true, .ps = "MiasmaPS.cso", .color2 = { 0.02f, 0.0f, 0.0f, 0.85f }, .fadeIn = 0.2f,
 		  .stretchMin = 0.6f, .stretchMax = 1.4f, .randomGap = 0.3f,
 		  .speed = 1.0f, .speedRandom = 0.5f, .dirRandom = 0.3f },
-		// SLASH_WAVE_DARK（SLASH_WAVE の赤黒版）
-		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.6f, 0.02f, 0.02f, 4.0f },
+		// SLASH_WAVE_DARK（SLASH_WAVE の赤版。芯が強く光る）
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 1.0f, 0.12f, 0.06f, 6.0f },
 		  .lifeFrame = 120.0f, .startScale = 1.0f, .endScale = 1.0f, .fadeStart = 0.9f,
 		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f,
 		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::TRAIL, .interval = 2.0f, .count = 2,
-		                  .offsetRandom = 30.0f, .tint = FxTint(180, 20, 20) } } },
+		                  .offsetRandom = 30.0f, .tint = FxTint(255, 40, 20) } } },
 	};
 
 	// -1～1 の乱数

@@ -671,6 +671,9 @@
     <FxCompile Include="Shader\SwordGlowPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
+    <FxCompile Include="Shader\BossGlowPS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
     <FxCompile Include="Shader\StagePS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
