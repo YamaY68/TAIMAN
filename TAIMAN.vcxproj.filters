@@ -160,7 +160,7 @@
     <ClCompile Include="Src\Object\UI\ComboGuide.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
-    <ClCompile Include="Src\Object\UI\RushPrompt.cpp">
+    <ClCompile Include="Src\Object\UI\ButtonPrompt.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
     <ClCompile Include="Src\Object\UI\ButtonIcon.cpp">
@@ -492,7 +492,7 @@
     <ClInclude Include="Src\Object\UI\ComboGuide.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
-    <ClInclude Include="Src\Object\UI\RushPrompt.h">
+    <ClInclude Include="Src\Object\UI\ButtonPrompt.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\UI\ButtonIcon.h">

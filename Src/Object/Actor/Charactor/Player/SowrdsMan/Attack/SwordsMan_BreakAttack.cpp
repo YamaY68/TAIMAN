@@ -16,13 +16,21 @@ void SwordsMan_BreakAttack::Enter(ActorBase* owner)
 	isDirecting_ = false;
 
 	auto* player = static_cast<PlayerBase*>(owner);
-	EnemyBase* target = player->FindRushTarget(SEARCH_RANGE);
+	EnemyBase* target = player->FindBreakTarget(SEARCH_RANGE);
 	if (!target || !target->IsBreaking())
 	{
 		owner->ChangeState<IdleState>();
 		return;
 	}
 	targetId_ = target->GetEntityID();
+
+	// 突進速度：遠いほど速く（DASH_ARRIVE_FRAMES で着く）、最低 DASH_SPEED
+	{
+		VECTOR to = VSub(target->GetApproachPoint(owner->GetTransform().pos, APPROACH_DIST), owner->GetTransform().pos);
+		to.y = 0.0f;
+		const float need = VSize(to) / DASH_ARRIVE_FRAMES;
+		dashSpeed_ = need > DASH_SPEED ? need : DASH_SPEED;
+	}
 
 	// 演出中：自分以外をバレットタイムに、自分は等速で無敵
 	owner->SetIgnoreTimeScale(true);
@@ -87,14 +95,14 @@ void SwordsMan_BreakAttack::Update(ActorBase* owner)
 	VECTOR to = VSub(target->GetApproachPoint(t.pos, APPROACH_DIST), t.pos);
 	to.y = 0.0f;
 	const float dist = VSize(to);
-	if (dist <= DASH_SPEED || stateFrame_ >= DASH_MAX_FRAMES)
+	if (dist <= dashSpeed_ || stateFrame_ >= DASH_MAX_FRAMES)
 	{
-		if (dist <= DASH_SPEED) owner->GetMoveMent().AddFrameMovePow(to);
+		if (dist <= dashSpeed_) owner->GetMoveMent().AddFrameMovePow(to);
 		isAttacking_ = true;
 		anim->Play((int)PlayerBase::ANIMATION_TYPE::BREAK_ATTACK, false, true);
 		return;
 	}
-	owner->GetMoveMent().AddFrameMovePow(VScale(VNorm(to), DASH_SPEED));
+	owner->GetMoveMent().AddFrameMovePow(VScale(VNorm(to), dashSpeed_));
 }
 
 void SwordsMan_BreakAttack::Exit(ActorBase* owner)

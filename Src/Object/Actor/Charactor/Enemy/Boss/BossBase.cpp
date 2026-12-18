@@ -302,25 +302,7 @@ void BossBase::DrawBossHud(void)
 	const float hpRate = GetMaxHp() > 0 ? (float)GetHp() / GetMaxHp() : 0.0f;
 	hpBar_.Draw(x, hpY, BAR_W, HP_H, hpRate);
 
-	// ブレイク中は画面中央上部に表示（仮UI）
-	if (IsBreaking())
-	{
-		const char* text = "BREAK!!";
-		constexpr double SCALE = 2.0;
-		constexpr int TEXT_Y = 80;
-		const int w = (int)(GetDrawStringWidth(text, (int)strlen(text)) * SCALE);
-		const int tx = (Application::SCREEN_WIDTH - w) / 2;
-		// 縁取り（黒を周囲にずらして描く）
-		for (int dx = -2; dx <= 2; dx += 2)
-		{
-			for (int dy = -2; dy <= 2; dy += 2)
-			{
-				if (dx == 0 && dy == 0) continue;
-				DrawExtendString(tx + dx, TEXT_Y + dy, SCALE, SCALE, text, GetColor(0, 0, 0));
-			}
-		}
-		DrawExtendString(tx, TEXT_Y, SCALE, SCALE, text, GetColor(255, 80, 30));
-	}
+	// ブレイク中の表示はプレイヤー側のボタン表示（ButtonPrompt）で出す
 
 	// 体幹（窓が開いている間とブレイク中のみ表示）。満タンから減っていく表示（仮UI）
 	if (!IsPostureVisible() || GetMaxPosture() <= 0.0f) return;

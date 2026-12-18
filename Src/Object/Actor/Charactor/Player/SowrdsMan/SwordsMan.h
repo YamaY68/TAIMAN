@@ -2,7 +2,7 @@
 #include"../PlayerBase.h"
 #include"../../../Collider/HitContext.h"
 #include"../../../Camera/BreakAttackVirtualCamera.h"
-#include"../../../../UI/RushPrompt.h"
+#include"../../../../UI/ButtonPrompt.h"
 
 class SwordsMan :
     public PlayerBase
@@ -66,6 +66,7 @@ private:
 
     std::unique_ptr<BreakAttackVirtualCamera> breakCamera_ = nullptr;
 
-    // ラッシュ中にプレイヤーの横へ出す弱攻撃ボタン
-    RushPrompt rushPrompt_;
+    // プレイヤーの横へ出すボタン（ラッシュの連打・ブレイク攻撃）
+    ButtonPrompt rushPrompt_{ true, "連打!" };
+    ButtonPrompt breakPrompt_{ false, "ブレイク!" };
 };

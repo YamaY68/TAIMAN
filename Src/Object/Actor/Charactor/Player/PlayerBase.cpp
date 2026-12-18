@@ -373,3 +373,12 @@ EnemyBase* PlayerBase::FindRushTarget(float range)
 	// 死亡中（HP0）の敵は対象外
 	return (enemy && !enemy->IsHpZero()) ? enemy : nullptr;
 }
+
+EnemyBase* PlayerBase::FindBreakTarget(float range)
+{
+	if (!world_) return nullptr;
+	// 間に通常の敵がいても、ブレイク中の敵だけを対象にする
+	auto* enemy = dynamic_cast<EnemyBase*>(world_->FindNearestActorIf(ENTITY_KIND::ENEMY, transform_.pos, range,
+		[](ActorBase* a) { auto* e = dynamic_cast<EnemyBase*>(a); return e && e->IsBreaking() && !e->IsHpZero(); }));
+	return enemy;
+}

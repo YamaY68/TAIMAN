@@ -1,4 +1,4 @@
-#include "RushPrompt.h"
+#include "ButtonPrompt.h"
 #include<cmath>
 #include"ButtonIcon.h"
 #include"../../Common/GameFont.h"
@@ -39,20 +39,30 @@ namespace
 	constexpr unsigned int GAUGE_LOW_COLOR = 0xff4040;
 
 	constexpr float PI2 = 6.28318530718f;
+	constexpr int DISABLED_ALPHA = 110;		// 押せないときの濃さ
 }
 
-void RushPrompt::Reset(void)
+ButtonPrompt::ButtonPrompt(bool isLight, const char* caption)
+	: isLight_(isLight)
+	, caption_(caption)
+{
+}
+
+void ButtonPrompt::Reset(void)
 {
 	popFrame_ = 1000;
 	for (int& age : ringAge_) age = 1000;
 }
 
-void RushPrompt::Draw(float remainRate)
+void ButtonPrompt::Draw(float remainRate, bool enabled, const char* caption)
 {
 	frame_++;
 
-	// ---- 押したか ----
-	if (KeyManager::GetInstance().GetInfo(KeyManager::KEY_TYPE::LIGHTATTACK).down)
+	// ---- 押したか（強のボタンは、弱を押してもブレイク攻撃などが出るので両方見る） ----
+	auto& key = KeyManager::GetInstance();
+	const bool push = key.GetInfo(KeyManager::KEY_TYPE::LIGHTATTACK).down
+		|| (!isLight_ && key.GetInfo(KeyManager::KEY_TYPE::HEAVYATTACK).down);
+	if (enabled && push)
 	{
 		popFrame_ = 0;
 		ringAge_[nextRing_] = 0;
@@ -75,6 +85,9 @@ void RushPrompt::Draw(float remainRate)
 	{
 		int prevBlend, prevParam;
 		GetDrawBlendMode(&prevBlend, &prevParam);
+		// 押せないときは全体を薄く（ゲージとボタンと一言）
+		const int baseBlend = enabled ? DX_BLENDMODE_NOBLEND : DX_BLENDMODE_ALPHA;
+		const int baseParam = enabled ? 0 : DISABLED_ALPHA;
 
 		// ---- 広がる輪 ----
 		for (int age : ringAge_)
@@ -89,7 +102,7 @@ void RushPrompt::Draw(float remainRate)
 		const float gaugeR = RADIUS * scale + GAUGE_GAP;
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, 90);
 		DrawCircleAA(x, y, gaugeR, GAUGE_SEG, 0x000000, FALSE, GAUGE_THICK);
-		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+		SetDrawBlendMode(baseBlend, baseParam);
 		const unsigned int gaugeColor = remainRate < GAUGE_LOW ? GAUGE_LOW_COLOR : GAUGE_COLOR;
 		const int seg = (int)(GAUGE_SEG * remainRate + 0.5f);
 		for (int i = 0; i < seg; i++)
@@ -101,11 +114,11 @@ void RushPrompt::Draw(float remainRate)
 		}
 
 		// ---- ボタン ----
-		ButtonIcon::Draw(x, y, RADIUS * scale, true,
+		ButtonIcon::Draw(x, y, RADIUS * scale, isLight_,
 			pressed ? PRESS_COLOR : NORMAL_COLOR, pressed ? PRESS_TEXT : NORMAL_TEXT, FONT_SIZE_LABEL);
 
-		// ---- 「連打!」 ----
-		GameFont::DrawCenter((int)x, (int)(y + gaugeR + 6.0f), "連打!", 0xffffff, FONT_SIZE::SMALL);
+		// ---- 一言（「連打!」など） ----
+		GameFont::DrawCenter((int)x, (int)(y + gaugeR + 6.0f), caption ? caption : caption_, 0xffffff, FONT_SIZE::SMALL);
 
 		SetDrawBlendMode(prevBlend, prevParam);
 	}

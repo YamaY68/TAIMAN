@@ -65,7 +65,8 @@ namespace
 
 	// ---- 選択欄の下に敷く薄いグレーの板 ----
 	constexpr int PANEL_PAD_X = 80;			// 文字の左端からの余白（矢印の分を含む）
-	constexpr int PANEL_W = 420;			// 板の横幅
+	constexpr int PANEL_W = 420;			// 板の最小の横幅（文字が長ければ広げる）
+	constexpr int PANEL_PAD_R = 40;			// 一番長い文字の右端からの余白
 	constexpr int PANEL_PAD_Y = 24;			// 上下の余白
 	constexpr int PANEL_ALPHA = 110;		// 板の濃さ（0～255）
 	constexpr unsigned int PANEL_COLOR = 0xb4b4b4;
@@ -219,12 +220,21 @@ void SceneSelect::SubDraw(void)
 		const float px = (float)(left - PANEL_PAD_X);
 		const float py = (float)(y - ITEM_HEIGHT - PANEL_PAD_Y);
 		const float bottom = (float)(y + (n - 1) * ITEM_HEIGHT + PANEL_ITEM_H + PANEL_PAD_Y);
+		// 横幅は見出しと項目（選択中は矢印の分ずれる）の長い方に合わせる
+		int textRight = left + GameFont::GetWidth("難易度を選んでください", FONT_SIZE::MEDIUM);
+		for (int i = 0; i < n; i++)
+		{
+			const int r = left + INDENT + GameFont::GetWidth(ITEMS[i].label, FONT_SIZE::LARGE);
+			if (r > textRight) textRight = r;
+		}
+		const float pw = (float)((textRight + PANEL_PAD_R) - (left - PANEL_PAD_X));
+		const float panelW = pw > PANEL_W ? pw : (float)PANEL_W;
 		int prevBlend, prevParam;
 		GetDrawBlendMode(&prevBlend, &prevParam);
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, PANEL_ALPHA);
-		DrawRoundRectAA(px, py, px + PANEL_W, bottom, 12.0f, 12.0f, 16, PANEL_COLOR, TRUE);
+		DrawRoundRectAA(px, py, px + panelW, bottom, 12.0f, 12.0f, 16, PANEL_COLOR, TRUE);
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, PANEL_ALPHA + 60);
-		DrawRoundRectAA(px, py, px + PANEL_W, bottom, 12.0f, 12.0f, 16, 0xffffff, FALSE, 2.0f);
+		DrawRoundRectAA(px, py, px + panelW, bottom, 12.0f, 12.0f, 16, 0xffffff, FALSE, 2.0f);
 		SetDrawBlendMode(prevBlend, prevParam);
 	}
 

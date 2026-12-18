@@ -20,6 +20,7 @@ const std::string ANIM_PATH = "Data/Model/Player/SowrdMan/";
 
 namespace
 {
+	constexpr float BREAK_ATTACK_RANGE = 5000.0f;	// ブレイク攻撃が出せる距離（実質無制限、BreakAttack の SEARCH_RANGE と揃える）
 	const VECTOR SWORD_GLOW_COLOR = { 0.2f, 0.5f, 1.0f };	// 剣の光る色（青）
 }
 
@@ -95,6 +96,19 @@ void SwordsMan::SubDraw(void)
 	else
 	{
 		rushPrompt_.Reset();
+	}
+
+	// 敵がブレイク中で、まだブレイク攻撃に入っていなければ、強攻撃ボタンを出す
+	// （射程は実質無制限なので、どこからでも押せる）
+	EnemyBase* breaking = FindBreakTarget(BREAK_ATTACK_RANGE);
+	const bool inBreakAttack = dynamic_cast<SwordsMan_BreakAttack*>(GetCurrentState()) != nullptr;
+	if (breaking && !inBreakAttack && !rush)
+	{
+		breakPrompt_.Draw(breaking->GetBreakRemainRate());
+	}
+	else
+	{
+		breakPrompt_.Reset();
 	}
 }
 
@@ -418,7 +432,7 @@ void SwordsMan::RequestAttack(void)
 		return;
 	}
 	// 近くにブレイク中の敵 → ブレイク攻撃
-	if (EnemyBase* enemy = FindRushTarget(300.0f); enemy && enemy->IsBreaking())
+	if (EnemyBase* enemy = FindBreakTarget(BREAK_ATTACK_RANGE); enemy)
 	{
 		ChangeState<SwordsMan_BreakAttack>();
 		ClearCombo();

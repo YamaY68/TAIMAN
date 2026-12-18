@@ -154,6 +154,8 @@ public:
 	bool IsPostureWindowOpen(void)const;
 	//ブレイク中か（体幹0～回復まで。プレイヤーはこれを見てブレイク攻撃を出す）
 	bool IsBreaking(void)const;
+	//ブレイクの残り（0～1。ブレイク中でなければ 0）
+	float GetBreakRemainRate(void)const;
 	//体幹ゲージを表示するか（窓が開いている間とブレイク中）
 	bool IsPostureVisible(void)const;
 

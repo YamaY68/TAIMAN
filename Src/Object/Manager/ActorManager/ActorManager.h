@@ -70,6 +70,10 @@ public:
 	/// </summary>
 	ActorBase* FindNearestActor(ENTITY_KIND kind, const VECTOR& pos, float maxDistance)const override;
 	/// <summary>
+	/// 条件(pred)を満たすものの中で一番近いアクターを取得（水平距離、maxDistance以内）
+	/// </summary>
+	ActorBase* FindNearestActorIf(ENTITY_KIND kind, const VECTOR& pos, float maxDistance, const std::function<bool(ActorBase*)>& pred)const override;
+	/// <summary>
 	/// 指定種別のアクター群を取得
 	/// </summary>
 	/// <param name="kind"></param>

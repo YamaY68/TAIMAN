@@ -169,12 +169,18 @@ std::vector<ActorBase*> ActorManager::FindActorsByKind(ENTITY_KIND kind) const
 
 ActorBase* ActorManager::FindNearestActor(ENTITY_KIND kind, const VECTOR& pos, float maxDistance) const
 {
+	return FindNearestActorIf(kind, pos, maxDistance, nullptr);
+}
+
+ActorBase* ActorManager::FindNearestActorIf(ENTITY_KIND kind, const VECTOR& pos, float maxDistance, const std::function<bool(ActorBase*)>& pred) const
+{
 	ActorBase* nearest = nullptr;
 	float nearestSq = maxDistance * maxDistance;
 	for (const auto& actor : actors_)
 	{
 		if (!actor || !actor->IsActive() || actor->IsDead())continue;
 		if (actor->GetEntityKind() != kind)continue;
+		if (pred && !pred(actor.get()))continue;
 		VECTOR v = VSub(actor->GetTransform().pos, pos);
 		v.y = 0.0f;
 		const float distSq = VDot(v, v);

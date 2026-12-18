@@ -245,6 +245,13 @@ bool EnemyBase::IsBreaking(void) const
 	return breakState && GetCurrentState() == breakState;
 }
 
+float EnemyBase::GetBreakRemainRate(void) const
+{
+	if (!IsBreaking() || param_.breakFrames <= 0) return 0.0f;
+	const float rate = 1.0f - (float)GetCurrentState()->GetStateFrame() / param_.breakFrames;
+	return rate < 0.0f ? 0.0f : rate;
+}
+
 bool EnemyBase::IsInBreakSequence(void) const
 {
 	if (IsBreaking()) return true;
