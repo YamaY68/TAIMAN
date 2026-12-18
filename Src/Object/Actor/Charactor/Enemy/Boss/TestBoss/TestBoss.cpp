@@ -351,6 +351,7 @@ void TestBoss::OnAttackSpawned(const AttackParam& param)
 
 	AttackParam wave = GetAttackParam("ClawWave");
 	wave.slashRoll = roll;
+	wave.sharedHitList = param.sharedHitList;	// ’Ü‚ÆŽaŒ‚‚Í“¯‚¶‘ŠŽè‚É•Ð•û‚µ‚©“–‚½‚ç‚È‚¢
 	SpawnAttack(wave, GetAttackLayer());
 }
 

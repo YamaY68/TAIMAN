@@ -1,5 +1,6 @@
 #pragma once
 #include<vector>
+#include<memory>
 #include"../ActorBase.h"
 
 
@@ -34,7 +35,8 @@ private:
 	ColliderLayer layer_;
 	float timer_ = 0.0f;
 	VECTOR dir_ = VGet(0, 0, 0);
-	std::vector<EntityID>hitList_;
+	std::shared_ptr<std::vector<EntityID>> hitList_;	// 当たった相手（同じ組の攻撃と共有することがある）
+	int ownHitCount_ = 0;	// 自分が当たった数（maxHitCount で使う。共有していても自分の分だけ）
 	std::vector<EntityID>damagedList_;	//実際にダメージを与えた相手
 	std::vector<EntityID>evadedList_;	//ジャスト回避された相手
 	bool isDead_ = false;

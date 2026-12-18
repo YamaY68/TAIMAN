@@ -31,6 +31,8 @@ void CharactorBase::SpawnAttackFromNotify(const AnimNotify& n)
 	p.folowrOwner = true;
 	p.endRate = n.endRate;
 	p.animType = animationController_->GetPlayType();
+	// この攻撃の組（OnAttackSpawned で出す飛ぶ斬撃も同じリストを使い、同じ相手には片方しか当たらない）
+	p.sharedHitList = std::make_shared<std::vector<uint32_t>>();
 	OnBeforeSpawnAttack(p, n);
 	SpawnAttack(p, GetAttackLayer());
 	OnAttackSpawned(p);

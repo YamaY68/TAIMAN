@@ -197,6 +197,12 @@ namespace
 		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.0f,
 		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::TRAIL, .interval = 2.0f, .count = 2,
 		                  .offsetRandom = 30.0f, .tint = FxTint(255, 40, 20) } } },
+		// SLASH_WAVE_BREAK（SLASH_WAVE の大きく青い版。ブレイク攻撃中は周りがスローなので等速）
+		{ .path = "Data/Model/Effect/Slash/Slash.mv1", .blendMode = DX_BLENDMODE_ALPHA, .color = { 0.4f, 0.75f, 1.0f, 8.0f },
+		  .lifeFrame = 120.0f, .startScale = 2.5f, .endScale = 2.5f, .fadeStart = 0.9f,
+		  .stopWithTarget = true, .alphaFromBrightness = true, .distort = 1.5f, .realTime = true,
+		  .children = { { .type = EFFECT::MOTE, .spawn = CHILD_SPAWN::TRAIL, .interval = 2.0f, .count = 3,
+		                  .offsetRandom = 60.0f, .tint = FxTint(150, 205, 255) } } },
 	};
 
 	// -1～1 の乱数

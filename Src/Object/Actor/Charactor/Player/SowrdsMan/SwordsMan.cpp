@@ -393,6 +393,22 @@ void SwordsMan::InitAnimation(void)
 	breakAttack.hitEffect = EFFECT::HIT_BREAK;
 	RegisterAttack("BreakAttack", breakAttack);
 
+	// ブレイク攻撃で飛ばす大きな斬撃（HeavyWave と同じ作り。本体と同じ敵には当たらない）
+	AttackParam breakWave;
+	breakWave.radius = 120.0f;
+	breakWave.forwardOffset = 50.0f;
+	breakWave.height = 50.0f;
+	breakWave.damage = 15;
+	breakWave.speed = 25.0f;				// 前へ飛ぶ（1フレームあたり）
+	breakWave.lifeTime = 0.8f;				// 飛んでいる秒数
+	breakWave.maxHitCount = -1;				// 何体でも貫通
+	breakWave.slashEffect = EFFECT::SLASH_WAVE_BREAK;
+	breakWave.slashFollowSelf = true;
+	breakWave.hitEffect = EFFECT::HIT_HEAVY;
+	breakWave.hitShakeSec = 0.1f;
+	breakWave.hitShakePower = 2.0f;
+	RegisterAttack("BreakWave", breakWave);
+
 }
 
 void SwordsMan::CreateAttack(void)
@@ -479,6 +495,7 @@ void SwordsMan::OnAttackSpawned(const AttackParam& param)
 	{
 		AttackParam wave = GetAttackParam("HeavyWave");
 		wave.slashRoll = param.slashRoll;	// 段ごとの傾きを引き継ぐ
+		wave.sharedHitList = param.sharedHitList;	// 本体と斬撃は同じ敵に片方しか当たらない
 		SpawnAttack(wave, GetAttackLayer());
 	}
 
@@ -486,6 +503,11 @@ void SwordsMan::OnAttackSpawned(const AttackParam& param)
 	if (state == GetState<SwordsMan_BreakAttack>())
 	{
 		PlayBreakImpact(param);
+		// 大きな斬撃を前へ飛ばす（ブレイク中の敵には本体が当たるので、後ろの敵を斬る）
+		AttackParam wave = GetAttackParam("BreakWave");
+		wave.slashRoll = param.slashRoll;
+		wave.sharedHitList = param.sharedHitList;
+		SpawnAttack(wave, GetAttackLayer());
 	}
 }
 

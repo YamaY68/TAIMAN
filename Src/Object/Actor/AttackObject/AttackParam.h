@@ -1,4 +1,7 @@
 #pragma once
+#include<memory>
+#include<vector>
+#include<cstdint>
 #include"../../../Manager/Effect/EffectType.h"
 
 struct AttackParam
@@ -22,4 +25,6 @@ struct AttackParam
 	bool slashFollowSelf = false;	// 斬撃を攻撃そのものに付けるか（飛ぶ斬撃。false なら攻撃した人に付く）
 	float hitShakeSec = 0.0f;		// 当たった時に画面を揺らす秒数（0：揺らさない。ガードされた時は半分の強さ）
 	float hitShakePower = 0.0f;		// 当たった時の揺れの強さ
+	// 同じ組の攻撃（本体と飛ぶ斬撃）で当たった相手を共有する。同じ相手にはどちらか片方しか当たらない（null：自分だけ）
+	std::shared_ptr<std::vector<uint32_t>> sharedHitList;
 };

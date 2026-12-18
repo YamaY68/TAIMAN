@@ -21,6 +21,8 @@ namespace
 AttackObject::AttackObject(EntityID ownerID, IActorWorld* world, const AttackParam& param, ColliderLayer layer)
 : ownerID_(ownerID), world_(world), param_(param), layer_(layer)
 {
+	// 同じ組の攻撃があればそのリストを使う（無ければ自分だけのリスト）
+	hitList_ = param_.sharedHitList ? param_.sharedHitList : std::make_shared<std::vector<EntityID>>();
 	bodyType_ = BodyType::STATIC;
 }
 
@@ -114,10 +116,10 @@ void AttackObject::OnHit(const HitContext& context)
         {
         case CharactorBase::CounterResult::JUST_EVADE:
             evadedList_.push_back(id);
-            if (!contains(hitList_, id)) hitList_.push_back(id);	// 回避された攻撃は以後当たらない
+            if (!contains(*hitList_, id)) { hitList_->push_back(id); ownHitCount_++; }	// 回避された攻撃は以後当たらない
             break;
         case CharactorBase::CounterResult::PARRY:
-            if (!contains(hitList_, id)) hitList_.push_back(id);
+            if (!contains(*hitList_, id)) { hitList_->push_back(id); ownHitCount_++; }
             if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner())) owner->OnAttackParried();
             PlayParryFx(GetHitPos(context.otherActor));
             isDead_ = true;
@@ -134,10 +136,11 @@ void AttackObject::OnHit(const HitContext& context)
         return;	// センサー等
     }
 
-    if (contains(hitList_, id)) return;
-    if (param_.maxHitCount >= 0 && (int)hitList_.size() >= param_.maxHitCount) return;
+    if (contains(*hitList_, id)) return;	// 自分か、同じ組の攻撃がもう当たっている
+    if (param_.maxHitCount >= 0 && ownHitCount_ >= param_.maxHitCount) return;
 
-    hitList_.push_back(id);
+    hitList_->push_back(id);
+    ownHitCount_++;
 	auto* target = dynamic_cast<IDamageable*>(context.otherActor);
 	if (!target) return;                        // ダメージを受けないもの（ステージなど）
 

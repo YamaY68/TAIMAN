@@ -21,6 +21,7 @@ enum class EFFECT
 	DUST,		// 土ぼこり（地面の衝撃。光らない。色は tint でも変えられる）
 	CLAW_AURA,	// ボスの刃にまとう赤黒いもや（第2段階。少し昇って消える）
 	SLASH_WAVE_DARK,// 飛ぶ斬撃（赤黒。ボスの第2段階）
+	SLASH_WAVE_BREAK,// 飛ぶ斬撃（大きく青い。ブレイク攻撃）
 	MAX,
 	NONE = MAX,	// 出さない
 };
