@@ -36,14 +36,15 @@ namespace
 		int breakFrames;		// ブレイクの長さ
 		bool useJumpAttack;		// ジャンプ攻撃を使うか（false ならガード反撃もなし）
 		float counterHpRate;	// HP割合がこれ未満でガード反撃を使う
-		bool useClawWave;		// 第2段階で赤黒い斬撃を飛ばすか
+		bool useClawWave;		// 強化中（第2段階）に赤黒い斬撃を飛ばすか
+		bool enragedFromStart;	// 最初から強化（刃の光・オーラ・斬撃）した状態で始めるか
 	};
 	const BossDifficulty DIFFICULTY_TABLE[(int)DIFFICULTY::MAX] =
 	{
-		//  hp   dmg   idle      cool  move  posture break jump   counter wave
-		{ 350, 0.7f, 40, 70,   70,  2.0f,  70.0f, 360, false, 0.0f, false },	// EASY
-		{ 500, 1.0f, 20, 40,   40,  2.5f, 100.0f, 300, true,  0.5f, true  },	// NORMAL
-		{ 650, 1.3f, 10, 25,   25,  3.0f, 130.0f, 240, true,  0.7f, true  },	// HARD
+		//  hp   dmg   idle      cool  move  posture break jump   counter wave   fromStart
+		{ 350, 0.7f, 40, 70,   70,  2.0f,  70.0f, 360, false, 0.0f, false, false },	// EASY
+		{ 500, 1.0f, 20, 40,   40,  2.5f, 100.0f, 300, true,  0.5f, true,  false },	// NORMAL
+		{ 650, 1.3f, 10, 25,   25,  3.0f, 130.0f, 240, true,  0.7f, true,  true  },	// HARD：最初からふつうの第2段階
 	};
 
 	const BossDifficulty& Tune(void)
@@ -267,17 +268,23 @@ void TestBoss::InitAnimation(void)
 	RegisterAttack("ClawWave", clawWave);
 }
 
+// 強化中か：第2段階（HP割合が phase2HpRate 以下）か、最初から強化する難易度（むずかしい）
+bool TestBoss::IsEnraged(void) const
+{
+	return IsPhase2() || Tune().enragedFromStart;
+}
+
 void TestBoss::EnemyUpdate(void)
 {
 	BossBase::EnemyUpdate();
 	UpdateBladeAura();
-	if (IsPhase2() && !IsHpZero()) bladeGlowFrame_ += 1.0f;
+	if (IsEnraged() && !IsHpZero()) bladeGlowFrame_ += 1.0f;
 }
 
 // 第2段階：BLADE_GLOW_FADE_IN かけて光り切り、その後は少し脈打つ（死んだら消す）
 float TestBoss::GetBladeGlow(void) const
 {
-	if (!IsPhase2() || IsHpZero()) return 0.0f;
+	if (!IsEnraged() || IsHpZero()) return 0.0f;
 	const float in = (std::min)(bladeGlowFrame_ / BLADE_GLOW_FADE_IN, 1.0f);
 	const float pulse = 1.0f - BLADE_GLOW_PULSE * 0.5f * (1.0f + std::sin(bladeGlowFrame_ * 0.08f));
 	return BLADE_GLOW_MAX * in * pulse;
@@ -307,7 +314,7 @@ void TestBoss::Draw3D(void)
 
 void TestBoss::UpdateBladeAura(void)
 {
-	if (!IsPhase2() || IsHpZero() || handFrame_ == -1 || foreArmFrame_ == -1) return;
+	if (!IsEnraged() || IsHpZero() || handFrame_ == -1 || foreArmFrame_ == -1) return;
 	if (++auraTimer_ < AURA_INTERVAL) return;
 	auraTimer_ = 0;
 
@@ -331,7 +338,7 @@ void TestBoss::UpdateBladeAura(void)
 void TestBoss::OnAttackSpawned(const AttackParam& param)
 {
 	BossBase::OnAttackSpawned(param);
-	if (!IsPhase2() || !Tune().useClawWave) return;
+	if (!IsEnraged() || !Tune().useClawWave) return;
 
 	// 横斬りは水平、振り下ろしは縦の斬撃
 	float roll = 0.0f;

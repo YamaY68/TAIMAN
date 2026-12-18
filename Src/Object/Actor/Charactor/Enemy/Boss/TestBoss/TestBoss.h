@@ -51,6 +51,9 @@ private:
 	float bladeGlowFrame_ = 0.0f;	// 第2段階に入ってからのフレーム
 	float GetBladeGlow(void) const;
 
+	// 強化中（刃の光・オーラ・斬撃）か：第2段階か、最初から強化する難易度
+	bool IsEnraged(void) const;
+
 	void LoadAnimation(void)override;
 	void InitAnimation(void)override;
 	void CreateState(void)override;
