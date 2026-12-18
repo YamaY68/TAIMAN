@@ -29,7 +29,7 @@ private:
 	enum class PHASE { WAIT, INTRO, RETURN, FIGHT };
 	PHASE phase_ = PHASE::WAIT;
 	static constexpr int INTRO_CAM_PRIORITY = 60;		// ブレイク攻撃のカメラ（50）より上
-	static constexpr float INTRO_SEC = 3.0f;			// 登場カメラの長さ（秒）
+	static constexpr float INTRO_SEC = 5.0f;			// 登場カメラの長さ（秒）
 	static constexpr float INTRO_START_DIST = 180.0f;	// 始まり：ボスの前（プレイヤー側）への距離
 	static constexpr float INTRO_START_HEIGHT = 60.0f;	// 始まり：高さ（低い所から見上げる）
 	static constexpr float INTRO_END_DIST = 380.0f;		// 終わり：距離（引いていく）
