@@ -8,8 +8,8 @@
 class RushPrompt
 {
 public:
-	// playerPos：プレイヤーの足元（ワールド座標）、remainRate：時間切れまでの残り（0～1）
-	void Draw(const VECTOR& playerPos, float remainRate);
+	// remainRate：時間切れまでの残り（0～1）。画面の真ん中の右（プレイヤーの横）に出す
+	void Draw(float remainRate);
 	// ラッシュでないときに呼ぶ（次のラッシュを最初の状態から始める）
 	void Reset(void);
 

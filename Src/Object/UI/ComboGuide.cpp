@@ -11,18 +11,25 @@ namespace
 	// ---- 配置（ピクセル） ----
 	constexpr float POS_X = 20.0f;			// 板の左上（HP バーの左端にそろえる）
 	constexpr float POS_Y = 40.0f;			// 板の上の端（HP バー y=20・高さ 6 のすぐ下）
-	constexpr float PAD = 30.0f;			// 板の端から最初の丸の中心まで
-	constexpr float STEP = 56.0f;			// 列の間隔
-	constexpr float ROW_GAP = 50.0f;		// 上の段（弱）と下の段（強）の間隔
-	constexpr float RADIUS = 14.0f;			// 丸の半径（キーの四角は一辺 28）
-	constexpr float FINISH_W = 84.0f;		// Finish の札の横幅
-	constexpr float FINISH_H = 28.0f;		// Finish の札の高さ
+	// 表全体の大きさ（下の寸法すべてに掛ける）。板の横幅が HP バー（300）より小さくなるように 0.8
+	constexpr float UI_SCALE = 0.8f;
+	constexpr float PAD = 30.0f * UI_SCALE;			// 板の端から最初の丸の中心まで
+	constexpr float STEP = 56.0f * UI_SCALE;		// 列の間隔
+	constexpr float ROW_GAP = 50.0f * UI_SCALE;		// 上の段（弱）と下の段（強）の間隔
+	constexpr float RADIUS = 14.0f * UI_SCALE;		// 丸の半径
+	constexpr float FINISH_W = 84.0f * UI_SCALE;	// Finish の札の横幅
+	constexpr float FINISH_H = 28.0f * UI_SCALE;	// Finish の札の高さ
+	constexpr float TOP_PAD = 32.0f * UI_SCALE;		// 板の上の端から上の段の中心まで
+	constexpr float RIGHT_PAD = 16.0f * UI_SCALE;	// Finish の右の余白
+	constexpr float ARROW_GAP = 4.0f * UI_SCALE;	// 矢印と丸のすき間
+	constexpr float ARROW_HEAD = 6.0f * UI_SCALE;	// 矢印の先の長さ
+	constexpr float CORNER = 10.0f * UI_SCALE;		// 板の角の丸み
 	// Finish の中心：列4 から STEP ぶん右で、札の左端が丸の左端と同じ位置に来るようにずらす
 	constexpr float FINISH_SHIFT = FINISH_W * 0.5f - RADIUS;
-	constexpr float PANEL_W = PAD + STEP * COMBO_NUM + FINISH_SHIFT + FINISH_W * 0.5f + 16.0f;
-	constexpr float PANEL_H = 32.0f * 2.0f + ROW_GAP;
+	constexpr float PANEL_W = PAD + STEP * COMBO_NUM + FINISH_SHIFT + FINISH_W * 0.5f + RIGHT_PAD;	// 約272
+	constexpr float PANEL_H = TOP_PAD * 2.0f + ROW_GAP;
 	constexpr int PANEL_ALPHA = 150;		// 板の濃さ
-	constexpr int LABEL_SIZE = 16;			// ボタンの文字の大きさ
+	constexpr int LABEL_SIZE = 13;			// ボタンの文字の大きさ（16 × UI_SCALE）
 
 	// ---- 色 ----
 	constexpr unsigned int NORMAL_COLOR = 0xffffff;	// ふだん（白）
@@ -66,7 +73,7 @@ namespace
 		const float sx = x0 + ux * gap0, sy = y0 + uy * gap0;
 		const float ex = x1 - ux * gap1, ey = y1 - uy * gap1;
 		DrawLineAA(sx, sy, ex, ey, LINE_COLOR, 2.0f);
-		constexpr float HEAD = 6.0f;
+		constexpr float HEAD = ARROW_HEAD;
 		DrawLineAA(ex, ey, ex - ux * HEAD - uy * HEAD, ey - uy * HEAD + ux * HEAD, LINE_COLOR, 2.0f);
 		DrawLineAA(ex, ey, ex - ux * HEAD + uy * HEAD, ey - uy * HEAD - ux * HEAD, LINE_COLOR, 2.0f);
 	}
@@ -84,18 +91,18 @@ void ComboGuide::Draw(const char* stateName, bool inCombo)
 
 	const float left = POS_X;		// 左上の HP バーの下
 	const float top = POS_Y;
-	const float lightY = top + 32.0f;		// 上の段（弱）の中心
+	const float lightY = top + TOP_PAD;		// 上の段（弱）の中心
 	const float heavyY = lightY + ROW_GAP;	// 下の段（強）の中心
 	const float finishX = left + PAD + STEP * COMBO_NUM + FINISH_SHIFT;
 	auto isOn = [this](int id) { return (visited_ & ToBit(id)) != 0u; };
-	constexpr float GAP = RADIUS + 4.0f;
+	constexpr float GAP = RADIUS + ARROW_GAP;
 
 	int prevBlend, prevParam;
 	GetDrawBlendMode(&prevBlend, &prevParam);
 
 	// ---- 半透明の黒い板 ----
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, PANEL_ALPHA);
-	DrawRoundRectAA(left, top, left + PANEL_W, top + PANEL_H, 10.0f, 10.0f, 16, 0x000000, TRUE);
+	DrawRoundRectAA(left, top, left + PANEL_W, top + PANEL_H, CORNER, CORNER, 16, 0x000000, TRUE);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
 	// ---- 矢印：弱 → 次の弱（弱4 → Finish）、弱 → 次の列の強 ----
@@ -103,7 +110,7 @@ void ComboGuide::Draw(const char* stateName, bool inCombo)
 	{
 		const float x = left + PAD + STEP * i;
 		const bool toFinish = (i == COMBO_NUM - 1);
-		if (toFinish) DrawArrow(x, lightY, finishX, lightY, GAP, FINISH_W * 0.5f + 4.0f);
+		if (toFinish) DrawArrow(x, lightY, finishX, lightY, GAP, FINISH_W * 0.5f + ARROW_GAP);
 		else          DrawArrow(x, lightY, x + STEP, lightY, GAP, GAP);
 		if (!toFinish)
 		{

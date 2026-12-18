@@ -90,7 +90,7 @@ void SwordsMan::SubDraw(void)
 	auto* rush = dynamic_cast<SwordsMan_Rush*>(GetCurrentState());
 	if (rush && rush->IsAcceptingInput())
 	{
-		rushPrompt_.Draw(transform_.pos, rush->GetRemainRate());
+		rushPrompt_.Draw(rush->GetRemainRate());
 	}
 	else
 	{

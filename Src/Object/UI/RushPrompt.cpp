@@ -3,13 +3,13 @@
 #include"ButtonIcon.h"
 #include"../../Common/GameFont.h"
 #include"../../Manager/Input/KeyManager.h"
+#include"../../Application.h"
 
 namespace
 {
-	// ---- 位置 ----
-	constexpr float CHEST_HEIGHT = 120.0f;	// プレイヤーの足元から胸までの高さ（ワールド）
-	constexpr float OFFSET_X = 70.0f;		// 胸の位置から右へ（ピクセル）
-	constexpr float OFFSET_Y = -50.0f;		// 胸の位置から上へ（ピクセル）
+	// ---- 位置（画面に対する割合。プレイヤーは画面の真ん中あたりに映るので、その右横） ----
+	constexpr float POS_X_RATE = 0.63f;		// 横（0.5 が真ん中）
+	constexpr float POS_Y_RATE = 0.55f;		// 縦（0.5 が真ん中）
 
 	// ---- ボタン ----
 	constexpr float RADIUS = 22.0f;			// ボタンの半径
@@ -47,7 +47,7 @@ void RushPrompt::Reset(void)
 	for (int& age : ringAge_) age = 1000;
 }
 
-void RushPrompt::Draw(const VECTOR& playerPos, float remainRate)
+void RushPrompt::Draw(float remainRate)
 {
 	frame_++;
 
@@ -59,11 +59,9 @@ void RushPrompt::Draw(const VECTOR& playerPos, float remainRate)
 		nextRing_ = (nextRing_ + 1) % RING_NUM;
 	}
 
-	// ---- 画面の位置（プレイヤーの胸の右上） ----
-	const VECTOR screen = ConvWorldPosToScreenPos(VAdd(playerPos, VGet(0.0f, CHEST_HEIGHT, 0.0f)));
-	const bool visible = screen.z > 0.0f && screen.z < 1.0f;	// カメラの後ろなら描かない
-	const float x = screen.x + OFFSET_X;
-	const float y = screen.y + OFFSET_Y;
+	// ---- 画面の位置（真ん中の右。プレイヤーの横） ----
+	const float x = Application::SCREEN_WIDTH * POS_X_RATE;
+	const float y = Application::SCREEN_HEIGHT * POS_Y_RATE;
 
 	// ---- 大きさ：押した直後はポンと大きく、それ以外はゆっくり拡大縮小 ----
 	float scale = 1.0f + IDLE_SCALE * std::sin(frame_ * IDLE_SPEED);
@@ -74,7 +72,6 @@ void RushPrompt::Draw(const VECTOR& playerPos, float remainRate)
 	}
 	const bool pressed = popFrame_ < BLUE_FRAMES;
 
-	if (visible)
 	{
 		int prevBlend, prevParam;
 		GetDrawBlendMode(&prevBlend, &prevParam);
