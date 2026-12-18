@@ -61,7 +61,7 @@ void SceneGame::SubInit(void)
 	// フォグ（空間だけ。キャラとエフェクトにはかからない。SubRelease で止める）
 	sk::FogSettings& fog = SceneManager::GetInstance().GetRenderer().Fog();
 	fog.enabled = true;
-	fog.color = { 0.08f, 0.01f, 0.01f };
+	fog.color = { 0.30f, 0.15f, 0.25f };	// 夕焼けの地平線に合わせた、くすんだピンクと紫
 	fog.start = 100.0f;
 	fog.end = 1200.0f;
 	fog.maxAmount = 0.9f;

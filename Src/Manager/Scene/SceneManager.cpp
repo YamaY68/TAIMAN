@@ -73,8 +73,8 @@ void SceneManager::Init(void)
 
 	// ライト（明るさの調整はここで）
 	renderer_.Light().direction = { 0.5f, -1.0f, 0.5f };	// 斜め上からの光
-	renderer_.Light().color = { 1.1f, 1.1f, 1.1f };			// 太陽の光の強さ
-	renderer_.Light().ambient = { 0.45f, 0.45f, 0.45f };	// 環境光（光が当たらない面の明るさ）
+	renderer_.Light().color = { 1.25f, 0.95f, 0.8f };		// 太陽の光（夕日のオレンジ寄り）
+	renderer_.Light().ambient = { 0.45f, 0.38f, 0.5f };	// 環境光（光が当たらない面の明るさ。夕方の空で少し紫）
 	renderer_.Shadow().size = 1200.0f;		// 影を作る範囲の広さ（中心は毎フレームプレイヤーに合わせる。小さいほどくっきり）
 	renderer_.Shadow().bias = 0.0005f;		// 手前にずらす量（範囲×2 の割合。大きいと足元の影が消える）
 

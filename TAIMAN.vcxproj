@@ -186,6 +186,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Player\State\DeathState.cpp" />
     <ClCompile Include="Src\Object\Actor\Common\AnimNotify.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\SkyDome\SkyDome.cpp" />
+    <ClCompile Include="Src\Object\Actor\Stage\CloudDome\CloudDome.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\Floor\Floor.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\PlayerBase.cpp" />
     <ClCompile Include="Src\Scene\SceneGameOver\SceneGameOver.cpp" />
@@ -284,6 +285,7 @@
     <ClInclude Include="Src\Object\Actor\Damage\IDamageable.h" />
     <ClInclude Include="Src\Object\Actor\IActorWorld.h" />
     <ClInclude Include="Src\Object\Actor\Stage\SkyDome\SkyDome.h" />
+    <ClInclude Include="Src\Object\Actor\Stage\CloudDome\CloudDome.h" />
     <ClInclude Include="Src\Object\Actor\Stage\Floor\Floor.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\PlayerBase.h" />
     <ClInclude Include="Src\Object\Actor\Common\IState.h" />
@@ -368,6 +370,13 @@
     <FxCompile Include="Shader\StagePS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
+    <FxCompile Include="Shader\SkyPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\CloudPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <None Include="Shader\SkyCommon.hlsli" />
     <FxCompile Include="Shader\FxPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>

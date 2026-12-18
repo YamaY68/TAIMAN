@@ -9,6 +9,7 @@ enum class MATERIAL
 	SKYDOME,	// 光を当てず光りもしない（テクスチャそのまま）
 	PLAYER,		// プレイヤー（通常と同じで、色だけ明るくする）
 	PLAYER_SWORD,	// プレイヤーの剣（光る量を Submit ごとに渡す）
+	CLOUD,		// 雲のドーム（半透明。後ろの空と太陽を透かす）
 	MAX,
 };
 

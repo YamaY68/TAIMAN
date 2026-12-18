@@ -1,4 +1,5 @@
 #include "MaterialManager.h"
+#include<DxLib.h>
 
 MaterialManager* MaterialManager::instance_ = nullptr;
 
@@ -9,6 +10,10 @@ namespace
 	{
 		sk::Float4 color;
 	};
+
+	// 空の描き方：true＝SkyPS（向きから色を計算）、false＝UnlitPS（skyDome.png をそのまま貼る）
+	constexpr bool USE_SKY_SHADER = true;
+	constexpr const char* SKY_PS = USE_SKY_SHADER ? "SkyPS.cso" : "UnlitPS.cso";
 
 	// 種類ごとの設定（並びは MATERIAL と同じ順）
 	struct MaterialDef
@@ -24,9 +29,10 @@ namespace
 	{
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, true,  false },	// STANDARD
 		{ "StdModelVS", "StagePS.cso",   sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, true  },	// STAGE（接線を画面上の変化から求める。床の mv1 は接線が 0 のため）
-		{ "StdModelVS", "UnlitPS.cso",   sk::RenderPass::Opaque, { 0.3f, 0.08f, 0.08f, 1.0f }, false, true  },	// SKYDOME（フォグに合わせて暗い赤）
+		{ "StdModelVS", SKY_PS,          sk::RenderPass::Opaque, { 1.0f, 1.0f, 1.0f, 1.0f }, false, false },	// SKYDOME（夕焼け。空は霧を受けない）
 		{ "StdModelVS", "GBufferPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true,  false },	// PLAYER（明るさはここの 1.4 で調整）
 		{ "StdModelVS", "SwordGlowPS.cso", sk::RenderPass::Opaque, { 1.4f, 1.4f, 1.4f, 1.0f }, true,  false },	// PLAYER_SWORD（PLAYER と同じ色。光る量は Submit で渡す）
+		{ "StdModelVS", "CloudPS.cso",   sk::RenderPass::Transparent, { 1.0f, 1.0f, 1.0f, 1.0f }, false, false },	// CLOUD（アルファで重ねる）
 	};
 }
 
@@ -60,6 +66,7 @@ MaterialManager::MaterialManager(sk::Renderer& renderer)
 		sk::Material& m = renderer.CreateMaterial(d.vs, d.ps, d.pass);
 		m.SetPSParams(ColorParams{ d.color });
 		m.SetCastShadow(d.castShadow);
+		if (d.pass == sk::RenderPass::Transparent) m.SetBlendMode(DX_BLENDMODE_ALPHA);
 		if (!d.receiveFog) m.SetSurfaceId(noFogId);
 		materials_[i] = &m;
 	}
