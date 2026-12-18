@@ -46,6 +46,8 @@ public:
 	// 周りに出し続ける（もやなど）。中心は毎フレーム SetAmbientCenter で渡す
 	void StartAmbient(EFFECT type, float perSecond, float radius, float groundY);
 	void StopAmbient(void);
+	// 出す量だけ変える（1秒に出す数。0 で止まるが、種類はそのまま）
+	void SetAmbientRate(float perSecond);
 	void SetAmbientCenter(const VECTOR& center);
 
 	// 残像を出し始める（target のモデルのポーズを、一定の間隔で写して残す。frames：出す間）

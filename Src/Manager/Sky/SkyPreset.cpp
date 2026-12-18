@@ -23,6 +23,9 @@ namespace
 			{ 0.62f, 0.70f, 0.80f },	// 霧
 			{ 1.20f, 1.15f, 1.05f },	// 光
 			{ 0.50f, 0.55f, 0.60f },	// 環境光
+			300.0f, 2500.0f, 0.4f,		// フォグ：遠くだけ薄く
+			150.0f, 0.3f,				// 床の霧も薄く
+			0.0f,						// もやは出さない
 		},
 		// ---- DUSK（夕方。今までの値） ----
 		{
@@ -42,6 +45,9 @@ namespace
 			{ 0.30f, 0.15f, 0.25f },
 			{ 1.25f, 0.95f, 0.80f },
 			{ 0.45f, 0.38f, 0.50f },
+			100.0f, 1200.0f, 0.9f,		// フォグ（今までの値）
+			150.0f, 0.75f,
+			35.0f,						// もや
 		},
 		// ---- NIGHT（夜。月と星） ----
 		{
@@ -58,11 +64,19 @@ namespace
 				{ 0.35f, 0.40f, 0.55f, 0.8f },
 				{ 0.35f, 1.0f, 0.8f, 0.0f },		// 月は少し高め、星あり、雲は少なめ
 			},
-			{ 0.06f, 0.08f, 0.14f },
+			{ 0.12f, 0.16f, 0.28f },	// 霧（月明かりの青）
 			{ 0.45f, 0.55f, 0.80f },	// 月の光
 			{ 0.30f, 0.33f, 0.45f },	// キャラが暗くなりすぎないように
+			50.0f, 700.0f, 0.95f,		// フォグ：近くから濃く
+			250.0f, 0.9f,				// 床の霧：腰の高さまで
+			35.0f,						// もや
 		},
 	};
+
+	float Lerp1(float a, float b, float t)
+	{
+		return a + (b - a) * t;
+	}
 
 	sk::Float3 Lerp3(const sk::Float3& a, const sk::Float3& b, float t)
 	{
@@ -95,5 +109,11 @@ SkyPreset LerpSkyPreset(const SkyPreset& a, const SkyPreset& b, float t)
 	r.fog = Lerp3(a.fog, b.fog, t);
 	r.light = Lerp3(a.light, b.light, t);
 	r.ambient = Lerp3(a.ambient, b.ambient, t);
+	r.fogStart = Lerp1(a.fogStart, b.fogStart, t);
+	r.fogEnd = Lerp1(a.fogEnd, b.fogEnd, t);
+	r.fogMax = Lerp1(a.fogMax, b.fogMax, t);
+	r.fogHeightTop = Lerp1(a.fogHeightTop, b.fogHeightTop, t);
+	r.fogHeightAmount = Lerp1(a.fogHeightAmount, b.fogHeightAmount, t);
+	r.miasmaPerSec = Lerp1(a.miasmaPerSec, b.miasmaPerSec, t);
 	return r;
 }

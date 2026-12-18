@@ -21,6 +21,13 @@ struct SkyPreset
 	sk::Float3 fog;			// 霧の色
 	sk::Float3 light;		// 平行光源の色（向きは変えない）
 	sk::Float3 ambient;		// 環境光
+	// フォグの濃さ（色は fog）
+	float fogStart;			// 距離：かかり始める距離
+	float fogEnd;			// 距離：一番濃くなる距離
+	float fogMax;			// 距離：一番濃い時の割合（0～1）
+	float fogHeightTop;		// 高さ：これより下でかかる（ワールドの y）
+	float fogHeightAmount;	// 高さ：一番濃い時の割合（0～1）
+	float miasmaPerSec;		// 床から湧くもやの量（1秒に出す数。0 で出さない）
 };
 
 // 種類ごとの設定

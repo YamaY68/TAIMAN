@@ -549,6 +549,11 @@ void EffectManager::StartAmbient(EFFECT type, float perSecond, float radius, flo
 	ambient_ = { type, perSecond / 60.0f, radius, groundY, 0.0f };
 }
 
+void EffectManager::SetAmbientRate(float perSecond)
+{
+	ambient_.perFrame = perSecond / 60.0f;
+}
+
 void EffectManager::StopAmbient(void)
 {
 	ambient_.type = EFFECT::NONE;

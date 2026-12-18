@@ -53,23 +53,19 @@ void SceneGame::SubInit(void)
 	cameraManager_->ApplyDxLib();
 	SceneManager::GetInstance().SetGameResult(SceneManager::GameResult::NONE);
 	isResultShown_ = false;
+	// もやは先に始めておき、量は SkyEventHandler（空の種類ごと）が決める
+	EffectManager::GetInstance().Clear();
+	EffectManager::GetInstance().StartAmbient(EFFECT::MIASMA, 0.0f, 1500.0f, 30.0f);	// 床から湧くもや
 	for (auto& handler : eventHandlers_)
 	{
 		handler->Init(nullptr);
 	}
-	EffectManager::GetInstance().Clear();
-	EffectManager::GetInstance().StartAmbient(EFFECT::MIASMA, 35.0f, 1500.0f, 30.0f);	// 床から湧くもや
 
 	// フォグ（空間だけ。キャラとエフェクトにはかからない。SubRelease で止める）
 	sk::FogSettings& fog = SceneManager::GetInstance().GetRenderer().Fog();
 	fog.enabled = true;
-	// 色は SkyEventHandler（空の種類ごと）
-	fog.start = 100.0f;
-	fog.end = 1200.0f;
-	fog.maxAmount = 0.9f;
-	fog.heightTop = 150.0f;		// 床（上面 y=30）の少し上まで
+	// 色・濃さ・距離・高さは SkyEventHandler（空の種類ごと）
 	fog.heightRange = 120.0f;
-	fog.heightAmount = 0.75f;
 }
 
 void SceneGame::SubUpdate(void)

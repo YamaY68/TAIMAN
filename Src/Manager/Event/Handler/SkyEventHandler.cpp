@@ -4,6 +4,7 @@
 #include"../Events.h"
 #include"../../Material/MaterialManager.h"
 #include"../../Scene/SceneManager.h"
+#include"../../Effect/EffectManager.h"
 
 void SkyEventHandler::Init(GameContext* context)
 {
@@ -62,4 +63,13 @@ void SkyEventHandler::Apply(const SkyPreset& p)
 	r.Fog().color = p.fog;
 	r.Light().color = p.light;
 	r.Light().ambient = p.ambient;
+
+	// フォグの濃さと、床から湧くもやの量も空に合わせる
+	sk::FogSettings& fog = r.Fog();
+	fog.start = p.fogStart;
+	fog.end = p.fogEnd;
+	fog.maxAmount = p.fogMax;
+	fog.heightTop = p.fogHeightTop;
+	fog.heightAmount = p.fogHeightAmount;
+	EffectManager::GetInstance().SetAmbientRate(p.miasmaPerSec);
 }
