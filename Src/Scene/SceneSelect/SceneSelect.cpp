@@ -112,7 +112,6 @@ namespace
 		return MT_BASE_Y - MT_HEIGHT * (1.0f - SNOW_RATE) + SNOW_JAG * std::sin(u * 37.0f) * std::sin(u * 11.0f + 1.3f);
 	}
 }
-}
 
 SceneSelect::SceneSelect(void)
 {
