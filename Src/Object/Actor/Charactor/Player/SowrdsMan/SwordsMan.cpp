@@ -399,7 +399,7 @@ void SwordsMan::InitAnimation(void)
 	breakWave.forwardOffset = -100.0f;		// プレイヤーの後ろから出て、プレイヤーと敵を貫いていくのを見せる
 	breakWave.height = 50.0f;
 	breakWave.damage = 15;
-	breakWave.speed = 8.0f;					// 前へ飛ぶ（1フレームあたり。周りがスローなので、ゆっくり見せる）
+	breakWave.speed = 1.0f;					// 前へ飛ぶ（1フレームあたり。周りがスローなので、ゆっくり見せる）
 	breakWave.lifeTime = 2.0f;				// 飛んでいる秒数
 	breakWave.maxHitCount = -1;				// 何体でも貫通
 	breakWave.slashEffect = EFFECT::SLASH_WAVE_BREAK;
