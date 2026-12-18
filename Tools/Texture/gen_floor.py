@@ -9,11 +9,11 @@ from PIL import Image
 N = 2048            # テクスチャの大きさ
 T = 36              # タイル数（横）
 GROUT = 0.03        # 目地の幅（タイルに対する割合）
-CHIP_RATE = 0.15    # 角が欠ける割合（角1つごと）
-EDGE_CHIP = 1.0     # 縁の細かい欠けの量（0 でなし）
-CRACK_RATE = 0.10   # ひびが入るタイルの割合
-BROKEN_RATE = 0.02  # 割れて段差があるタイルの割合
-DIRT = 1.0          # 汚れ・シミの強さ（0 でなし）
+CHIP_RATE = 0.30    # 角が欠ける割合（角1つごと）
+EDGE_CHIP = 2.0     # 縁の細かい欠けの量（0 でなし）
+CRACK_RATE = 0.25   # ひびが入るタイルの割合
+BROKEN_RATE = 0.05  # 割れて段差があるタイルの割合
+DIRT = 1.8          # 汚れ・シミの強さ（0 でなし）
 CENTER_CLEAN = 0.16 # この半径（UV）より内側は汚れと欠けを弱める（攻撃範囲の表示を見やすく）
 NORMAL_S = 6.0      # 法線マップの強さ
 
@@ -106,10 +106,10 @@ col *= (0.92 + 0.10 * R(8))[..., None] * tint
 col *= (0.88 + 0.2 * fbm(6, 11))[..., None]                                       # 大きなムラ
 dirt = np.array([0.42, 0.37, 0.31])
 # シミ（茶色のまだら）
-stain = np.clip((fbm(14, 91) - 0.5) * 3, 0, 1) * 0.6 * DIRT * clean
+stain = np.clip(np.clip((fbm(14, 91) - 0.5) * 3, 0, 1) * 0.6 * DIRT * clean, 0, 0.9)
 col = col * (1 - stain[..., None]) + dirt * 1.3 * stain[..., None]
 # 目地の黒ずみ（縁に近いほど汚い）
-gdirt = np.clip(1 - edge / (GROUT + 0.04), 0, 1) * (0.5 + 0.5 * fbm(30, 95, 2)) * DIRT
+gdirt = np.clip(np.clip(1 - edge / (GROUT + 0.04), 0, 1) * (0.5 + 0.5 * fbm(30, 95, 2)) * DIRT, 0, 1)
 col = col * (1 - 0.7 * gdirt[..., None]) + dirt * 0.45 * 0.7 * gdirt[..., None]
 # 欠けたところ（中の石が見える：少し暗く、茶色っぽく）
 col = col * (1 - 0.4 * damage[..., None]) + dirt * 0.55 * 0.4 * damage[..., None]
@@ -118,6 +118,10 @@ col = col * (1 - 0.65 * crack[..., None]) + dirt * 0.4 * 0.65 * crack[..., None]
 # 同心円
 col *= (1 - 0.5 * ringm)[..., None]
 col[r < 0.16] *= 1.04
+# 細かい汚れの粒と、すすけたくすみ
+grime = np.clip((fbm(80, 97, 3) - 0.45) * 2.5, 0, 1) * 0.25 * DIRT * clean
+col = col * (1 - grime[..., None]) + dirt * 0.6 * grime[..., None]
+col *= (1 - 0.08 * DIRT * clean * fbm(3, 99, 2))[..., None]
 # 苔
 mosscol = np.array([0.36, 0.50, 0.30]) * (0.8 + 0.4 * fbm(30, 31))[..., None]
 col = col * (1 - mm[..., None]) + mosscol * mm[..., None]
