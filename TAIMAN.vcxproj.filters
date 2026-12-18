@@ -151,6 +151,9 @@
     <ClCompile Include="Src\Object\Actor\Stage\Ruins\Ruins.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Object\UI\HpBar.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Object\Actor\Stage\StageBoundary\StageBoundary.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -468,6 +471,9 @@
     <ClInclude Include="Src\Object\Actor\Stage\Ruins\Ruins.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
+    <ClInclude Include="Src\Object\UI\HpBar.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
     <ClInclude Include="Src\Object\Actor\Stage\StageBoundary\StageBoundary.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
@@ -648,6 +654,9 @@
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\DistortPS.hlsl">
+      <Filter>シェーダー ファイル</Filter>
+    </FxCompile>
+    <FxCompile Include="Shader\HpBarPS.hlsl">
       <Filter>シェーダー ファイル</Filter>
     </FxCompile>
     <FxCompile Include="Shader\MiasmaPS.hlsl">

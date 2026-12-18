@@ -289,8 +289,8 @@ void BossBase::DrawBossHud(void)
 {
 	// ===== レイアウト（調整用） =====
 	constexpr int BAR_W = 600;
-	constexpr int HP_H = 14;
-	constexpr int POSTURE_H = 8;
+	constexpr int HP_H = 6;
+	constexpr int POSTURE_H = 4;
 	constexpr int MARGIN_TOP = 30;
 	constexpr int GAP = 6;
 
@@ -299,8 +299,7 @@ void BossBase::DrawBossHud(void)
 
 	// HP
 	const float hpRate = GetMaxHp() > 0 ? (float)GetHp() / GetMaxHp() : 0.0f;
-	DrawBox(x - 2, hpY - 2, x + BAR_W + 2, hpY + HP_H + 2, GetColor(20, 20, 20), true);
-	DrawBox(x, hpY, x + (int)(BAR_W * hpRate), hpY + HP_H, GetColor(200, 40, 40), true);
+	hpBar_.Draw(x, hpY, BAR_W, HP_H, hpRate);
 
 	// ブレイク中は画面中央上部に表示（仮UI）
 	if (IsBreaking())

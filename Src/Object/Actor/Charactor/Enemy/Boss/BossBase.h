@@ -1,6 +1,7 @@
 #pragma once
 #include<vector>
 #include "../EnemyBase.h"
+#include"../../../../UI/HpBar.h"
 
 /// <summary>
 /// ボスの技1つ分の設定
@@ -100,6 +101,7 @@ private:
 	bool isCounterBullet_ = false;	// 反撃スロー中
 	bool isJumping_ = false;		// JumpMove区間中
 	int skyPhase_ = 0;				// 空の段階（0：まだ 1：第1段階 2：第2段階）
+	HpBar hpBar_{ GetColorF(0.8f, 0.16f, 0.16f, 1.0f) };	// HPバー（HpBarPS）
 	VECTOR jumpStartPos_ = { 0.0f, 0.0f, 0.0f };
 	VECTOR jumpLandPos_ = { 0.0f, 0.0f, 0.0f };
 };

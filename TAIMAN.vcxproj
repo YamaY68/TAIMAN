@@ -190,6 +190,7 @@
     <ClCompile Include="Src\Object\Actor\Stage\SkyDome\SkyDome.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\CloudDome\CloudDome.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\Ruins\Ruins.cpp" />
+    <ClCompile Include="Src\Object\UI\HpBar.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\StageBoundary\StageBoundary.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\Floor\Floor.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\PlayerBase.cpp" />
@@ -295,6 +296,7 @@
     <ClInclude Include="Src\Object\Actor\Stage\SkyDome\SkyDome.h" />
     <ClInclude Include="Src\Object\Actor\Stage\CloudDome\CloudDome.h" />
     <ClInclude Include="Src\Object\Actor\Stage\Ruins\Ruins.h" />
+    <ClInclude Include="Src\Object\UI\HpBar.h" />
     <ClInclude Include="Src\Object\Actor\Stage\StageBoundary\StageBoundary.h" />
     <ClInclude Include="Src\Object\Actor\Stage\Floor\Floor.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\PlayerBase.h" />
@@ -363,6 +365,9 @@
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="Shader\DistortPS.hlsl">
+      <ShaderType>Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="Shader\HpBarPS.hlsl">
       <ShaderType>Pixel</ShaderType>
     </FxCompile>
     <FxCompile Include="Shader\MiasmaPS.hlsl">
