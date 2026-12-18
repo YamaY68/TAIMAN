@@ -6,6 +6,7 @@ enum class SRC
 	//ステージ
 	STAGE,			//ステージ
 	SKYDOME,		//スカイドーム
+	RUINS,			//ステージの縁の遺跡
 
 	//プレイヤー
 	PLAYER_SWORDSMAN,	//剣士

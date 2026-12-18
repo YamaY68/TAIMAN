@@ -44,6 +44,8 @@ void ResourceManager::Init(void)
 	resourcesMap_.emplace(SRC::STAGE, res);
 	res = new RES(RES_T::MODEL, PATH_MDL + "SkyDome/sky.mv1");
 	resourcesMap_.emplace(SRC::SKYDOME, res);
+	res = new RES(RES_T::MODEL, PATH_MDL + "Stage/Ruins.mv1");
+	resourcesMap_.emplace(SRC::RUINS, res);
 
 	//ÉvÉåÉCÉÑÅ[
 	res = new RES(RES_T::MODEL, PATH_MDL + "Player/SowrdMan/SowrdMan.mv1");

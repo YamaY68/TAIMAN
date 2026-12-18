@@ -189,6 +189,7 @@
     <ClCompile Include="Src\Object\Actor\Common\AnimNotify.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\SkyDome\SkyDome.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\CloudDome\CloudDome.cpp" />
+    <ClCompile Include="Src\Object\Actor\Stage\Ruins\Ruins.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\StageBoundary\StageBoundary.cpp" />
     <ClCompile Include="Src\Object\Actor\Stage\Floor\Floor.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Player\PlayerBase.cpp" />
@@ -293,6 +294,7 @@
     <ClInclude Include="Src\Object\Actor\IActorWorld.h" />
     <ClInclude Include="Src\Object\Actor\Stage\SkyDome\SkyDome.h" />
     <ClInclude Include="Src\Object\Actor\Stage\CloudDome\CloudDome.h" />
+    <ClInclude Include="Src\Object\Actor\Stage\Ruins\Ruins.h" />
     <ClInclude Include="Src\Object\Actor\Stage\StageBoundary\StageBoundary.h" />
     <ClInclude Include="Src\Object\Actor\Stage\Floor\Floor.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Player\PlayerBase.h" />
