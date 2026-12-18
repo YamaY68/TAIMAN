@@ -7,6 +7,7 @@
 #include"Manager/Scene/SceneManager.h"
 #include"Manager/FPS/FPS.h"
 #include"Common/GameFont.h"
+#include"Manager/Sound/SoundManager.h"
 
 #include"Scene/SceneTitle/SceneTIile.h"
 #include"Scene/SceneSelect/SceneSelect.h"
@@ -80,6 +81,7 @@ void Application::Init(void)
 
     // 画面の文字用のフォント
     GameFont::Load();
+    SoundManager::Load();	// Data/Sound/ の音を全部読む（無いファイルは鳴らさない）
 
     // 入力制御初期化
     KeyManager::CreateIns();
@@ -119,6 +121,7 @@ void Application::Destroy(void)
     KeyManager::GetInstance().DeleteIns();
 
     GameFont::Release();
+    SoundManager::Release();
 
     Effkseer_End();
 

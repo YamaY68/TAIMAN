@@ -4,6 +4,7 @@
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Application.h"
 #include"../../Common/GameFont.h"
+#include"../../Manager/Sound/SoundManager.h"
 #include<algorithm>
 #include<cmath>
 
@@ -170,6 +171,7 @@ void SceneSelect::SubInit(void)
 		starX_[i] = (float)GetRand(1000) / 1000.0f;
 		starY_[i] = (float)GetRand(1000) / 1000.0f * STAR_AREA;
 	}
+	SoundManager::PlayBGM(BGM::SELECT);
 }
 
 void SceneSelect::SubUpdate(void)
@@ -178,8 +180,8 @@ void SceneSelect::SubUpdate(void)
 	KEY& key = KEY::GetInstance();
 	const int n = (int)DIFFICULTY::MAX;
 
-	if (key.GetInfo(KEY_TYPE::UP).down)   selectedIndex_ = (selectedIndex_ + n - 1) % n;
-	if (key.GetInfo(KEY_TYPE::DOWN).down) selectedIndex_ = (selectedIndex_ + 1) % n;
+	if (key.GetInfo(KEY_TYPE::UP).down)   { selectedIndex_ = (selectedIndex_ + n - 1) % n; SoundManager::PlaySE(SE::UI_CURSOR); }
+	if (key.GetInfo(KEY_TYPE::DOWN).down) { selectedIndex_ = (selectedIndex_ + 1) % n; SoundManager::PlaySE(SE::UI_CURSOR); }
 
 	// 選んでいる難易度の空へ切り替える（途中で変えても今の色からつなぐ）
 	const float dt = SceneManager::GetInstance().GetDeltaTime();
@@ -196,6 +198,7 @@ void SceneSelect::SubUpdate(void)
 
 	if (key.GetInfo(KEY_TYPE::ENTER).down || key.GetInfo(KEY_TYPE::SPACE).down)
 	{
+		SoundManager::PlaySE(SE::UI_DECIDE);
 		GameSettings::SetDifficulty((DIFFICULTY)selectedIndex_);
 		SceneManager::GetInstance().ChangeScene(SCENE_ID::GAME);
 	}

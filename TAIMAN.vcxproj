@@ -230,6 +230,7 @@
     <ClCompile Include="Src\Manager\FPS\FPS.cpp" />
     <ClCompile Include="Src\Manager\Input\KeyManager.cpp" />
     <ClCompile Include="Src\Manager\Loading\Loading.cpp" />
+    <ClCompile Include="Src\Manager\Sound\SoundManager.cpp" />
     <ClCompile Include="Src\Manager\Resource\Resource.cpp" />
     <ClCompile Include="Src\Manager\Material\MaterialManager.cpp" />
     <ClCompile Include="Src\Manager\Effect\EffectManager.cpp" />
@@ -348,6 +349,7 @@
     <ClInclude Include="Src\Manager\FPS\FPS.h" />
     <ClInclude Include="Src\Manager\Input\KeyManager.h" />
     <ClInclude Include="Src\Manager\Loading\Loading.h" />
+    <ClInclude Include="Src\Manager\Sound\SoundManager.h" />
     <ClInclude Include="Src\Manager\Resource\Resource.h" />
     <ClInclude Include="Src\Manager\Material\MaterialManager.h" />
     <ClInclude Include="Src\Manager\Effect\EffectManager.h" />

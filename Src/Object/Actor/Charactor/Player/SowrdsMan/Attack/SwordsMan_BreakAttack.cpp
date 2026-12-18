@@ -7,6 +7,7 @@
 #include"../SwordsMan.h"
 #include"../../../../../../Manager/Event/EventManager.h"
 #include"../../../../../../Manager/Event/Events.h"
+#include"../../../../../../Manager/Sound/SoundManager.h"
 
 void SwordsMan_BreakAttack::Enter(ActorBase* owner)
 {
@@ -23,6 +24,7 @@ void SwordsMan_BreakAttack::Enter(ActorBase* owner)
 		return;
 	}
 	targetId_ = target->GetEntityID();
+	SoundManager::PlaySE(SE::BREAK_CHARGE);
 
 	// 突進速度：遠いほど速く（DASH_ARRIVE_FRAMES で着く）、最低 DASH_SPEED
 	{

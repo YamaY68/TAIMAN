@@ -161,12 +161,6 @@ protected:
 	bool forceInvincible_ = false;	//演出中などの強制無敵
 	VECTOR knockbackDir_ = { 0.0f, 0.0f, 0.0f };
 	int counterSensorIndex_ = -1;	//カウンターセンサーのコライダー番号
-	// サウンド（仮：後でSoundManagerへ移行）
-	int attackSe_ = -1;
-	int parrySe_ = -1;
-	int justEvadeSe_ = -1;
-	static void PlaySe(int handle);
-	static void ReleaseSe(int& handle);
 	int parryDebugTimer_ = 0;		//デバッグ：パリィ成立表示の残りフレーム
 	ComboGuide comboGuide_;		// 左上の HP バーの下のコンボ表
 	HpBar hpBar_{ GetColorF(0.24f, 0.78f, 0.31f, 1.0f) };	// HPバー（HpBarPS）

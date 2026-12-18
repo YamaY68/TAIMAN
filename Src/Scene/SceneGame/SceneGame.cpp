@@ -24,6 +24,7 @@
 #include"../../Object/Actor/AttackObject/AttackObject.h"
 #include"../../Object/Actor/Stage/StageBoundary/StageBoundary.h"
 #include"../../Manager/Effect/EffectManager.h"
+#include"../../Manager/Sound/SoundManager.h"
 
 SceneGame::SceneGame(void)
 {
@@ -53,6 +54,10 @@ void SceneGame::SubInit(void)
 	cameraManager_->ApplyDxLib();
 	SceneManager::GetInstance().SetGameResult(SceneManager::GameResult::NONE);
 	isResultShown_ = false;
+	wasBulletTime_ = false;
+	// リトライでも最初から流す
+	SoundManager::StopBGM();
+	SoundManager::PlayBGM(BGM::BATTLE);
 	// もやは先に始めておき、量は SkyEventHandler（空の種類ごと）が決める
 	EffectManager::GetInstance().Clear();
 	EffectManager::GetInstance().StartAmbient(EFFECT::MIASMA, 0.0f, 1500.0f, 30.0f);	// 床から湧くもや
@@ -72,6 +77,11 @@ void SceneGame::SubUpdate(void)
 {
 	timeManager_->Update();
 	float timeScale = timeManager_->GetTimeScale();
+	// スローの開始・終了の音（ジャスト回避・ブレイク攻撃・ボスの反撃など、どのスローでも）
+	const bool isBulletTime = timeManager_->IsBulletTime();
+	if (isBulletTime && !wasBulletTime_) SoundManager::PlaySE(SE::SLOW_START);
+	if (!isBulletTime && wasBulletTime_) SoundManager::PlaySE(SE::SLOW_END);
+	wasBulletTime_ = isBulletTime;
 	actorManager_->Update(timeScale);
 	collisionManager_->Update();
 	StageBoundary::Apply(*actorManager_);	// ステージの外に出さない（見えない円の壁）
@@ -107,6 +117,7 @@ void SceneGame::SubUpdate(void)
 		if (currentMode_->IsFinished() && !isResultShown_)
 		{
 			isResultShown_ = true;
+			SoundManager::PlayBGM(currentMode_->IsCleared() ? BGM::JINGLE_CLEAR : BGM::JINGLE_FAILED);	// 戦闘の曲を止めてジングル
 			auto& sm = SceneManager::GetInstance();
 			sm.SetGameResult(currentMode_->IsCleared()
 				? SceneManager::GameResult::CLEAR : SceneManager::GameResult::FAILED);

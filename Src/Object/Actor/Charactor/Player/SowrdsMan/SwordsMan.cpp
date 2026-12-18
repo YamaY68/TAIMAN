@@ -15,6 +15,7 @@
 #include"../../../../../Manager/Scene/SceneManager.h"
 #include"../../../../../Manager/Material/MaterialManager.h"
 #include"../../../../../Manager/Effect/EffectManager.h"
+#include"../../../../../Manager/Sound/SoundManager.h"
 
 const std::string ANIM_PATH = "Data/Model/Player/SowrdMan/";
 
@@ -45,9 +46,6 @@ void SwordsMan::SubLoad(void)
 void SwordsMan::SubInit(void)
 {
 	PlayerBase::SubInit();
-	attackSe_ = LoadSoundMem((Application::PATH_SOUND + "Attack.mp3").c_str());
-	parrySe_ = LoadSoundMem((Application::PATH_SOUND + "Parry.mp3").c_str());
-	justEvadeSe_ = LoadSoundMem((Application::PATH_SOUND + "JustEvade.mp3").c_str());
 
 	InitAnimation();
 	swordFrame_ = MV1SearchFrame(transform_.modelId, SWORD_FRAME_NAME);
@@ -490,6 +488,14 @@ void SwordsMan::OnAttackSpawned(const AttackParam& param)
 
 	// ‹­UŒ‚‚Ì”»’è‚ªo‚½‚çAaŒ‚‚ğ”ò‚Î‚·
 	auto* state = GetCurrentState();
+
+	// U‚è‚Ì‰¹i’i‚²‚Æj
+	if (state == GetState<SwordsMan_Rush>())             SoundManager::PlaySE(SE::RUSH_HIT);
+	else if (state == GetState<SwordsMan_FinishAttack>()) SoundManager::PlaySE(SE::FINISH);
+	else if (state == GetState<SwordsMan_BreakAttack>())  SoundManager::PlaySE(SE::BREAK_IMPACT);
+	else if (state == GetState<SwordsMan_HeavyAttack1>() || state == GetState<SwordsMan_HeavyAttack2>() ||
+		state == GetState<SwordsMan_HeavyAttack3>() || state == GetState<SwordsMan_HeavyAttack4>()) SoundManager::PlaySE(SE::SWING_HEAVY);
+	else                                                  SoundManager::PlaySE(SE::SWING_LIGHT);
 	if (state == GetState<SwordsMan_HeavyAttack1>() || state == GetState<SwordsMan_HeavyAttack2>() ||
 		state == GetState<SwordsMan_HeavyAttack3>() || state == GetState<SwordsMan_HeavyAttack4>())
 	{
@@ -497,6 +503,7 @@ void SwordsMan::OnAttackSpawned(const AttackParam& param)
 		wave.slashRoll = param.slashRoll;	// ’i‚²‚Æ‚ÌŒX‚«‚ğˆø‚«Œp‚®
 		wave.sharedHitList = param.sharedHitList;	// –{‘Ì‚ÆaŒ‚‚Í“¯‚¶“G‚É•Ğ•û‚µ‚©“–‚½‚ç‚È‚¢
 		SpawnAttack(wave, GetAttackLayer());
+		SoundManager::PlaySE(SE::SLASH_WAVE);
 	}
 
 	// ƒuƒŒƒCƒNUŒ‚‚Ì”»’è‚ªo‚½‚çi“G‚Íè‘O‚Ü‚ÅŠñ‚Á‚½Œã‚È‚Ì‚ÅA‚Ù‚Ú“–‚½‚éuŠÔj
@@ -508,6 +515,7 @@ void SwordsMan::OnAttackSpawned(const AttackParam& param)
 		wave.slashRoll = param.slashRoll;
 		wave.sharedHitList = param.sharedHitList;
 		SpawnAttack(wave, GetAttackLayer());
+		SoundManager::PlaySE(SE::SLASH_WAVE);
 	}
 }
 

@@ -1,8 +1,10 @@
 #include "EnemyBreakState.h"
 #include"../../../../Common/AnimationController.h"
+#include"../../../../../Manager/Sound/SoundManager.h"
 
 void EnemyBreakState::OnEnter(EnemyBase* enemy)
 {
+	SoundManager::PlaySE(SE::BOSS_BREAK);
 	isLoop_ = false;
 	canFlinch_ = false;
 	if (auto* anim = enemy->GetAnimationController())

@@ -4,6 +4,7 @@
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Application.h"
 #include"../../Common/GameFont.h"
+#include"../../Manager/Sound/SoundManager.h"
 
 ScenePause::ScenePause(void)
 {
@@ -94,6 +95,7 @@ void ScenePause::NormalUpdate(void)
 	// PAUSEキーで閉じる（リザルトは閉じない）
 	if (!isResult_ && key.GetInfo(KEY_TYPE::PAUSE).down)
 	{
+		SoundManager::PlaySE(SE::UI_CANCEL);
 		Close();
 		return;
 	}
@@ -101,12 +103,13 @@ void ScenePause::NormalUpdate(void)
 	// 上下で選択
 	const int n = (int)menuItems_.size();
 	if (n <= 0) return;
-	if (key.GetInfo(KEY_TYPE::UP).down)   selectedIndex_ = (selectedIndex_ + n - 1) % n;
-	if (key.GetInfo(KEY_TYPE::DOWN).down) selectedIndex_ = (selectedIndex_ + 1) % n;
+	if (key.GetInfo(KEY_TYPE::UP).down)   { selectedIndex_ = (selectedIndex_ + n - 1) % n; SoundManager::PlaySE(SE::UI_CURSOR); }
+	if (key.GetInfo(KEY_TYPE::DOWN).down) { selectedIndex_ = (selectedIndex_ + 1) % n; SoundManager::PlaySE(SE::UI_CURSOR); }
 
 	// 決定
 	if (key.GetInfo(KEY_TYPE::ENTER).down)
 	{
+		SoundManager::PlaySE(SE::UI_DECIDE);
 		if (isResult_) update_ = &ScenePause::WaitUpdate;	// 遷移予約の二重実行防止
 		menuItems_[selectedIndex_].action();
 	}
@@ -131,6 +134,7 @@ void ScenePause::YesNoUpdate(void)
 	if (key.GetInfo(KEY_TYPE::LEFT).down || key.GetInfo(KEY_TYPE::RIGHT).down)
 	{
 		isYes_ = !isYes_;
+		SoundManager::PlaySE(SE::UI_CURSOR);
 	}
 
 	bool cancel = key.GetInfo(KEY_TYPE::PAUSE).down;
@@ -138,6 +142,7 @@ void ScenePause::YesNoUpdate(void)
 	{
 		if (isYes_)
 		{
+			SoundManager::PlaySE(SE::UI_DECIDE);
 			update_ = &ScenePause::WaitUpdate;
 			execYesAction_();
 			return;
@@ -145,6 +150,7 @@ void ScenePause::YesNoUpdate(void)
 		cancel = true;
 	}
 	if (!cancel) return;
+	SoundManager::PlaySE(SE::UI_CANCEL);
 
 	// 終了確認のみ（タイトル）なら閉じる、それ以外はメニューへ戻る
 	if (exitOnly_)
@@ -164,6 +170,7 @@ void ScenePause::ControlsUpdate(void)
 	auto& key = KEY::GetInstance();
 	if (key.GetInfo(KEY_TYPE::ENTER).down || key.GetInfo(KEY_TYPE::PAUSE).down)
 	{
+		SoundManager::PlaySE(SE::UI_CANCEL);
 		update_ = &ScenePause::NormalUpdate;
 		draw_ = &ScenePause::NormalDraw;
 	}

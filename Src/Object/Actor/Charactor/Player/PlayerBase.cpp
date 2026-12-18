@@ -10,6 +10,7 @@
 #include"State/DeathState.h"
 #include"../../../../Application.h"
 #include"../../../../Manager/Effect/EffectManager.h"
+#include"../../../../Manager/Sound/SoundManager.h"
 
 PlayerBase::PlayerBase(CameraManager* cameraManager)
 	: cameraManager_(cameraManager)
@@ -136,33 +137,17 @@ void PlayerBase::SubRelease(void)
 	followCamera_.reset();
 	lockOnCamera_.reset();
 
-	ReleaseSe(attackSe_);
-	ReleaseSe(parrySe_);
-	ReleaseSe(justEvadeSe_);
 }
 
 void PlayerBase::OnAttackSpawned(const AttackParam& param)
 {
-	PlaySe(attackSe_);
+	// 振りの音はキャラごと（SwordsMan::OnAttackSpawned）
 }
 
 void PlayerBase::OnParrySucceeded(void)
 {
 	parryDebugTimer_ = 60;
-	PlaySe(parrySe_);
-}
-
-void PlayerBase::PlaySe(int handle)
-{
-	if (handle == -1) return;
-	PlaySoundMem(handle, DX_PLAYTYPE_BACK);
-}
-
-void PlayerBase::ReleaseSe(int& handle)
-{
-	if (handle == -1) return;
-	DeleteSoundMem(handle);
-	handle = -1;
+	SoundManager::PlaySE(SE::PARRY);
 }
 
 void PlayerBase::SetNextComboChoices(ATTACK_TYPE lightType, ATTACK_TYPE heavyType)
@@ -267,7 +252,7 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 	if (IsInNotify("Parry"))
 	{
 		parryDebugTimer_ = 60;
-		PlaySe(parrySe_);
+		SoundManager::PlaySE(SE::PARRY);
 		return CounterResult::PARRY;
 	}
 	if (IsInNotify("JustEvade"))
@@ -277,7 +262,7 @@ CharactorBase::CounterResult PlayerBase::OnCounterSensor(void)
 		ev.duration_ = 120.0f;	// フレーム
 		ev.timeScale_ = 0.2f;
 		EventManager::GetInstance().Publish(ev);
-		PlaySe(justEvadeSe_);
+		SoundManager::PlaySE(SE::JUST_EVADE);
 		justEvadeDebugTimer_ = 60;
 		EffectManager::GetInstance().StartAfterImage(GetEntityID(), 36.0f);	// 残像
 		EffectManager::GetInstance().StartScreenGrade(36.0f);				// 画面の色を抜く
@@ -327,6 +312,7 @@ DamageResult PlayerBase::TakeDamage(const DamageInfo& info)
 	lastDamage_ = info.damage;
 	hitDebugTimer_ = 60;
 	DamageResult result = CharactorBase::TakeDamage(info);
+	if (result == DamageResult::HIT && !IsHpZero()) SoundManager::PlaySE(SE::PLAYER_DAMAGE);	// 死んだ時は DeathState で鳴らす
 	if (result == DamageResult::HIT) ApplyHitReaction(info);
 	return result;
 }

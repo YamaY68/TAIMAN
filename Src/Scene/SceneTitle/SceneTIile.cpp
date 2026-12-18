@@ -7,6 +7,7 @@
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Application.h"
 #include"../../Common/GameFont.h"
+#include"../../Manager/Sound/SoundManager.h"
 
 namespace
 {
@@ -77,6 +78,7 @@ void SceneTitle::SubInit(void)
 	// シェーダーが無いときは演出なしで SPACE 待ちから
 	const bool useShader = (titleImage_ != -1 && ps_ != -1 && cb_ != -1);
 	state_ = useShader ? STATE::INTRO : STATE::WAIT;
+	SoundManager::PlayBGM(BGM::TITLE);
 }
 
 void SceneTitle::SubUpdate(void)
@@ -99,6 +101,7 @@ void SceneTitle::SubUpdate(void)
 	case STATE::WAIT:
 		if (push)
 		{
+			SoundManager::PlaySE(SE::UI_DECIDE);
 			SceneManager::GetInstance().ChangeScene(SCENE_ID::SELECT);
 			return;
 		}

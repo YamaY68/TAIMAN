@@ -9,6 +9,7 @@
 #include"../../../Manager/Effect/EffectManager.h"
 #include"../../../Manager/Event/EventManager.h"
 #include"../../../Manager/Event/Events.h"
+#include"../../../Manager/Sound/SoundManager.h"
 
 namespace
 {
@@ -168,6 +169,11 @@ void AttackObject::OnHit(const HitContext& context)
 		break;
 	case DamageResult::HIT:
 		damagedList_.push_back(id);
+		// プレイヤーの攻撃が当たった音（弱い閃光なら弱、それ以外は強。プレイヤーの被弾音は PlayerBase）
+		if (layer_ == ColliderLayer::PLAYER_ATTACK)
+		{
+			SoundManager::PlaySE(param_.hitEffect == EFFECT::HIT ? SE::HIT_LIGHT : SE::HIT_HEAVY);
+		}
 		// ヒットの閃光（種類は攻撃ごとの hitEffect）
 		EffectManager::GetInstance().Play(param_.hitEffect, GetHitPos(context.otherActor));
 		if (auto* owner = dynamic_cast<CharactorBase*>(GetOwner()))
@@ -179,6 +185,7 @@ void AttackObject::OnHit(const HitContext& context)
 	case DamageResult::GUARDED:	// ガードで防がれた（ダメージなし）
 		damagedList_.push_back(id);
 		EffectManager::GetInstance().Play(EFFECT::GUARD, GetHitPos(context.otherActor));
+		SoundManager::PlaySE(SE::GUARD);
 		ShakeOnHit(0.5f);	// ガードされた時は半分
 		break;
 	case DamageResult::IGNORED:

@@ -8,9 +8,11 @@
 #include"../../../../../Manager/Event/EventManager.h"
 #include"../../../../../Manager/Event/Events.h"
 #include"../../../../../Manager/Input/KeyManager.h"
+#include"../../../../../Manager/Sound/SoundManager.h"
 
 void EvadeState::Enter(ActorBase* owner)
 {
+	SoundManager::PlaySE(SE::EVADE);
 	isLoop_ = false;
 
 	auto* anim = owner->GetAnimationController();

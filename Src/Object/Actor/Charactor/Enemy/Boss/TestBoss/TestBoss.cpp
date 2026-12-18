@@ -16,6 +16,7 @@
 #include"../../../../../../Utility/AsoUtility.h"
 #include"../../../../../../Common/GameSettings.h"
 #include"../../../../../../Manager/Effect/EffectManager.h"
+#include"../../../../../../Manager/Sound/SoundManager.h"
 #include"../../../../../../Manager/Scene/SceneManager.h"
 #include<cmath>
 
@@ -343,6 +344,8 @@ void TestBoss::UpdateBladeAura(void)
 void TestBoss::OnAttackSpawned(const AttackParam& param)
 {
 	BossBase::OnAttackSpawned(param);
+	// ƒWƒƒƒ“ƒvUŒ‚‚Í”»’è‚ªo‚é‚ª’…’n
+	SoundManager::PlaySE(param.animType == (int)BOSS_ANIM::JUMP_ATTACK ? SE::BOSS_JUMP_LAND : SE::BOSS_SWING);
 	if (!IsEnraged() || !Tune().useClawWave) return;
 
 	// ‰¡a‚è‚Í…•½AU‚è‰º‚ë‚µ‚Íc‚ÌaŒ‚
@@ -355,6 +358,7 @@ void TestBoss::OnAttackSpawned(const AttackParam& param)
 	wave.slashRoll = roll;
 	wave.sharedHitList = param.sharedHitList;	// ’Ü‚ÆaŒ‚‚Í“¯‚¶‘Šè‚É•Ğ•û‚µ‚©“–‚½‚ç‚È‚¢
 	SpawnAttack(wave, GetAttackLayer());
+	SoundManager::PlaySE(SE::BOSS_CLAW_WAVE);
 }
 
 void TestBoss::CreateState(void)

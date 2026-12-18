@@ -3,9 +3,11 @@
 #include "../../../../Common/AnimationController.h"
 #include "../../../../../Manager/Event/EventManager.h"
 #include "../../../../../Manager/Event/Events.h"
+#include"../../../../../Manager/Sound/SoundManager.h"
 
 void DeathState::Enter(ActorBase* owner)
 {
+    SoundManager::PlaySE(SE::PLAYER_DEATH);
     isLoop_ = false;
     stateFrame_ = 0;
     notified_ = false;

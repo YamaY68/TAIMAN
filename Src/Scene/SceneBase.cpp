@@ -3,6 +3,7 @@
 #include"../Manager/Scene/SceneManager.h"
 #include"../Manager/Input/KeyManager.h"
 #include"../Application.h"
+#include"../Manager/Sound/SoundManager.h"
 
 SceneBase::SceneBase(void)
 	: resMng_(ResourceManager::GetInstance())
@@ -27,6 +28,7 @@ void SceneBase::Update(void)
 {
 	if (SceneManager::GetInstance().GetSceneID() != SCENE_ID::PAUSE){
 		if (KeyManager::GetInstance().GetInfo(KEY_TYPE::PAUSE).down){
+			SoundManager::PlaySE(SE::UI_PAUSE);
 			SceneManager::GetInstance().PushScene(SCENE_ID::PAUSE);
 			return;
 		}

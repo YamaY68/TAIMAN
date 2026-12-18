@@ -59,6 +59,7 @@ private:
 
 	//決着してリザルト（ポーズ画面）を出したか
 	bool isResultShown_ = false;
+	bool wasBulletTime_ = false;	// 前のフレームでスロー中だったか（スローの開始・終了の音）
 
 };
 

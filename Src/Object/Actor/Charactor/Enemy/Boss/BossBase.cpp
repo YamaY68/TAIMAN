@@ -10,6 +10,7 @@
 #include"../../../../../Manager/Event/Events.h"
 #include"../../../../../Application.h"
 #include"../../../../../Manager/Effect/EffectManager.h"
+#include"../../../../../Manager/Sound/SoundManager.h"
 
 BossBase::BossBase(void)
 {
@@ -152,6 +153,8 @@ void BossBase::UpdateSkyPhase(void)
 	{
 		ev.Publish(SkyChangeEvent{ param_.skyPhase[diff][1], param_.skyChangeSec });
 		skyPhase_ = 2;
+		SoundManager::PlaySE(SE::BOSS_PHASE2);
+		if (SoundManager::HasBGM(BGM::BATTLE2)) SoundManager::PlayBGM(BGM::BATTLE2);	// ‘æ2’iŠK‚Ì‹È‚ª–³‚¯‚ê‚Î¡‚Ì‹È‚Ì‚Ü‚Ü
 		OnPhase2();
 	}
 }
