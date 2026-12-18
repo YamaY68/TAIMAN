@@ -40,7 +40,7 @@ void ResourceManager::Init(void)
 
 	Resource* res = nullptr;
 	//ステージ
-	res = new RES(RES_T::MODEL, PATH_MDL + "Stage/Stage.mv1");
+	res = new RES(RES_T::MODEL, PATH_MDL + "Stage/Stage_floor.mv1");
 	resourcesMap_.emplace(SRC::STAGE, res);
 	res = new RES(RES_T::MODEL, PATH_MDL + "SkyDome/sky.mv1");
 	resourcesMap_.emplace(SRC::SKYDOME, res);
