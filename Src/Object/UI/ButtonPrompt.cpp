@@ -1,10 +1,10 @@
 #include "ButtonPrompt.h"
 #include<cmath>
+#include<DxLib.h>
 #include"ButtonIcon.h"
 #include"../../Common/GameFont.h"
 #include"../../Manager/Input/KeyManager.h"
 #include"../../Application.h"
-
 namespace
 {
 	// ---- 位置（画面に対する割合。プレイヤーは画面の真ん中あたりに映るので、その右横） ----
