@@ -14,6 +14,7 @@ public:
     void SubRelease(void)override;
     SCENE_ID GetSceneID(void)const override { return SCENE_ID::TITLE; }
 private:
-
+    int titleImage_;    // タイトル画像
+    int frame_;         // 点滅用カウンタ
 };
 
