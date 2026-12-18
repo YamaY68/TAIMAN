@@ -4,6 +4,8 @@
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Application.h"
 #include"../../Common/GameFont.h"
+#include<algorithm>
+#include<cmath>
 
 namespace
 {
@@ -18,6 +20,26 @@ namespace
 		{ "ふつう" },
 		{ "むずかしい" },
 	};
+
+	// 並びは DIFFICULTY と同じ順（かんたん＝昼、ふつう＝夕方、むずかしい＝夜）
+	constexpr SKY_TYPE SKY_OF[(int)DIFFICULTY::MAX] = { SKY_TYPE::DAY, SKY_TYPE::DUSK, SKY_TYPE::NIGHT };
+
+	constexpr float SKY_CHANGE_SEC = 0.4f;	// 空が切り替わるまでの秒数
+	constexpr float SUN_X = 0.82f;			// 太陽（月）の横位置（画面に対する割合）
+	constexpr float SUN_SIZE = 2400.0f;		// 円の大きさ（sunDisk.w）をピクセルにする倍率
+	constexpr int GLOW_RING = 24;			// 周りの光を重ねる数
+	constexpr float GLOW_SIZE = 4.0f; 		// 周りの光の広がり（円の半径に対する倍率）
+	constexpr float STAR_AREA = 0.7f;		// 星を置く範囲（画面の上から）
+
+	int ToByte(float v)
+	{
+		return (int)((std::min)((std::max)(v, 0.0f), 1.0f) * 255.0f);
+	}
+
+	COLOR_U8 ToColor(const sk::Float4& c, float a = 1.0f)
+	{
+		return GetColorU8(ToByte(c.x), ToByte(c.y), ToByte(c.z), ToByte(a));
+	}
 }
 
 SceneSelect::SceneSelect(void)
@@ -36,6 +58,18 @@ void SceneSelect::SubInit(void)
 {
 	// 前に選んだ難易度から始める
 	selectedIndex_ = (int)GameSettings::GetDifficulty();
+
+	// 最初は切り替えなしでその空から
+	skyTo_ = SKY_OF[selectedIndex_];
+	skyFrom_ = GetSkyPreset(skyTo_);
+	skyBlend_ = 1.0f;
+	time_ = 0.0f;
+
+	for (int i = 0; i < STAR_NUM; i++)
+	{
+		starX_[i] = (float)GetRand(1000) / 1000.0f;
+		starY_[i] = (float)GetRand(1000) / 1000.0f * STAR_AREA;
+	}
 }
 
 void SceneSelect::SubUpdate(void)
@@ -46,6 +80,17 @@ void SceneSelect::SubUpdate(void)
 
 	if (key.GetInfo(KEY_TYPE::UP).down)   selectedIndex_ = (selectedIndex_ + n - 1) % n;
 	if (key.GetInfo(KEY_TYPE::DOWN).down) selectedIndex_ = (selectedIndex_ + 1) % n;
+
+	// 選んでいる難易度の空へ切り替える（途中で変えても今の色からつなぐ）
+	const float dt = SceneManager::GetInstance().GetDeltaTime();
+	time_ += dt;
+	if (SKY_OF[selectedIndex_] != skyTo_)
+	{
+		skyFrom_ = LerpSkyPreset(skyFrom_, GetSkyPreset(skyTo_), skyBlend_);
+		skyTo_ = SKY_OF[selectedIndex_];
+		skyBlend_ = 0.0f;
+	}
+	skyBlend_ = (std::min)(skyBlend_ + dt / SKY_CHANGE_SEC, 1.0f);
 
 	if (key.GetInfo(KEY_TYPE::ENTER).down || key.GetInfo(KEY_TYPE::SPACE).down)
 	{
@@ -61,6 +106,8 @@ void SceneSelect::SubDraw(void)
 	constexpr unsigned int ITEM_COLOR = 0xffffff;
 	constexpr unsigned int SELECTED_COLOR = 0xff6600;
 	constexpr unsigned int INDICATOR_COLOR = 0xff0000;
+
+	DrawSky();
 
 	const int n = (int)DIFFICULTY::MAX;
 	const int left = Application::SCREEN_WIDTH / 2 - 100;
@@ -81,6 +128,74 @@ void SceneSelect::SubDraw(void)
 		GameFont::Draw(x, y, ITEMS[i].label, color, FONT_SIZE::LARGE);
 		y += ITEM_HEIGHT;
 	}
+}
+
+void SceneSelect::DrawSky(void)
+{
+	const float sw = (float)Application::SCREEN_WIDTH;
+	const float sh = (float)Application::SCREEN_HEIGHT;
+
+	// なめらかに混ぜる（最初と最後をゆっくり）
+	const float t = skyBlend_ * skyBlend_ * (3.0f - 2.0f * skyBlend_);
+	const SkyShaderParams sky = LerpSkyPreset(skyFrom_, GetSkyPreset(skyTo_), t).shader;
+
+	// ---- 空のグラデーション（下＝地平線 → 上＝天頂の5色） ----
+	constexpr int BANDS = 4;
+	VERTEX2D v[BANDS * 6];
+	for (int i = 0; i < BANDS; i++)
+	{
+		const float yBottom = sh * (1.0f - (float)i / BANDS);
+		const float yTop = sh * (1.0f - (float)(i + 1) / BANDS);
+		const COLOR_U8 cBottom = ToColor(sky.sky[i]);
+		const COLOR_U8 cTop = ToColor(sky.sky[i + 1]);
+		const float pos[6][2] = { { 0, yTop }, { sw, yTop }, { 0, yBottom }, { sw, yTop }, { sw, yBottom }, { 0, yBottom } };
+		for (int k = 0; k < 6; k++)
+		{
+			VERTEX2D& p = v[i * 6 + k];
+			p.pos = VGet(pos[k][0], pos[k][1], 0.0f);
+			p.rhw = 1.0f;
+			p.dif = (pos[k][1] == yTop) ? cTop : cBottom;
+			p.u = 0.0f;
+			p.v = 0.0f;
+		}
+	}
+	DrawPrimitive2D(v, BANDS * 6, DX_PRIMTYPE_TRIANGLELIST, DX_NONE_GRAPH, FALSE);
+
+	int prevBlend, prevParam;
+	GetDrawBlendMode(&prevBlend, &prevParam);
+
+	// ---- 星（夜だけ。ゆっくりまたたく） ----
+	const float starAmount = sky.misc.y;
+	if (starAmount > 0.01f)
+	{
+		for (int i = 0; i < STAR_NUM; i++)
+		{
+			const float twinkle = 0.6f + 0.4f * std::sin(time_ * 2.0f + i * 1.7f);
+			SetDrawBlendMode(DX_BLENDMODE_ADD, ToByte(starAmount * twinkle));
+			DrawCircleAA(starX_[i] * sw, starY_[i] * sh, (i % 5 == 0) ? 1.6f : 1.0f, 8, 0xffffff, TRUE);
+		}
+	}
+
+	// ---- 太陽（月）：高さは misc.x（ラジアン）から決める ----
+	const float sunX = sw * SUN_X;
+	const float sunY = sh * (0.85f - sky.misc.x * 0.9f);
+	const float radius = sky.sunDisk.w * SUN_SIZE;
+
+	// 周りの光（大きい円から薄く重ねる）
+	const unsigned int glowColor = GetColor(ToByte(sky.sunGlow.x), ToByte(sky.sunGlow.y), ToByte(sky.sunGlow.z));
+	for (int i = GLOW_RING; i >= 1; i--)
+	{
+		const float r = radius * (1.0f + GLOW_SIZE * (float)i / GLOW_RING);
+		SetDrawBlendMode(DX_BLENDMODE_ADD, ToByte(sky.sunGlow.w * 0.03f));
+		DrawCircleAA(sunX, sunY, r, 48, glowColor, TRUE);
+	}
+
+	// 円
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	DrawCircleAA(sunX, sunY, radius, 48,
+		GetColor(ToByte(sky.sunDisk.x), ToByte(sky.sunDisk.y), ToByte(sky.sunDisk.z)), TRUE);
+
+	SetDrawBlendMode(prevBlend, prevParam);
 }
 
 void SceneSelect::SubRelease(void)
