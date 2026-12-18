@@ -32,7 +32,29 @@ namespace
 	constexpr int GLOW_RING = 24;			// 周りの光を重ねる数
 	constexpr float GLOW_SIZE = 4.0f; 		// 周りの光の広がり（円の半径に対する倍率）
 	constexpr float STAR_AREA = 0.7f;		// 星を置く範囲（画面の上から）
+	// ---- 富士山と湖（ピクセル） ----
+	constexpr float MT_BASE_Y = 640.0f;		// 裾野の高さ
+	constexpr float MT_HEIGHT = 150.0f;		// 裾野から山頂まで（山頂は約490px）
+	constexpr float MT_HALF_W = 330.0f;		// 山の横幅の半分
+	constexpr float MT_OFFSET_X = -200.0f;	// 山頂を太陽（月）から左にずらす量（太陽が山の右側に来る）
+	constexpr float MT_TOP_FLAT = 0.05f;	// 山頂の平らな所（横幅に対する割合）
+	constexpr float MT_CURVE = 1.7f;		// 裾野の反り（大きいほど裾が広がる）
+	constexpr int MT_SEG = 24;				// 山の線を分ける数（左右あわせて）
+	constexpr float SNOW_RATE = 0.3f; 		// 雪のある所（山頂からの高さの割合）
+	constexpr float SNOW_JAG = 6.0f;		// 雪の下の端のギザギザ
+	constexpr float LAKE_TOP_Y = 648.0f;	// 湖の上の端
+	constexpr float LAKE_LEFT_X = 640.0f;	// 湖の左の端（下側。上側は少し右）
+	constexpr int GLINT_NUM = 7;			// 湖に映る光の線の数
+
 	constexpr int TEXT_OFFSET_Y = 100;		// 文字をまとめて画面中央から下げる量（ピクセル）
+
+	// ---- 選択欄の下に敷く薄いグレーの板 ----
+	constexpr int PANEL_PAD_X = 80;			// 文字の左端からの余白（矢印の分を含む）
+	constexpr int PANEL_W = 420;			// 板の横幅
+	constexpr int PANEL_PAD_Y = 24;			// 上下の余白
+	constexpr int PANEL_ALPHA = 110;		// 板の濃さ（0～255）
+	constexpr unsigned int PANEL_COLOR = 0xb4b4b4;
+	constexpr int PANEL_ITEM_H = 48;		// 一番下の項目の文字の高さ（FONT_SIZE::LARGE）
 
 	int ToByte(float v)
 	{
@@ -49,6 +71,47 @@ namespace
 	{
 		return GetColorU8(ToByte(c.x), ToByte(c.y), ToByte(c.z), ToByte(a));
 	}
+
+	sk::Float4 Scale(const sk::Float4& c, float s)
+	{
+		return { c.x * s, c.y * s, c.z * s, c.w };
+	}
+
+	sk::Float4 Mix(const sk::Float4& a, const sk::Float4& b, float t)
+	{
+		return { a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t, a.w + (b.w - a.w) * t };
+	}
+
+	// 縦に色が変わる四角（上の2点と下の2点）を三角形2つで足す
+	void AddQuad(VERTEX2D* v, int& n, float xl, float yl, float xr, float yr, float xlB, float ylB, float xrB, float yrB,
+		COLOR_U8 top, COLOR_U8 bottom)
+	{
+		const float p[6][2] = { { xl, yl }, { xr, yr }, { xlB, ylB }, { xr, yr }, { xrB, yrB }, { xlB, ylB } };
+		const bool isTop[6] = { true, true, false, true, false, false };
+		for (int k = 0; k < 6; k++)
+		{
+			VERTEX2D& q = v[n++];
+			q.pos = VGet(p[k][0], p[k][1], 0.0f);
+			q.rhw = 1.0f;
+			q.dif = isTop[k] ? top : bottom;
+			q.u = 0.0f;
+			q.v = 0.0f;
+		}
+	}
+
+	// 富士山の山の線の高さ（u：-1 左の裾 ～ 0 山頂 ～ 1 右の裾）
+	float MountainY(float u)
+	{
+		const float a = (std::max)(std::fabs(u) - MT_TOP_FLAT, 0.0f) / (1.0f - MT_TOP_FLAT);
+		return MT_BASE_Y - MT_HEIGHT * std::pow(1.0f - a, MT_CURVE);
+	}
+
+	// 雪の下の端（ギザギザ）
+	float SnowY(float u)
+	{
+		return MT_BASE_Y - MT_HEIGHT * (1.0f - SNOW_RATE) + SNOW_JAG * std::sin(u * 37.0f) * std::sin(u * 11.0f + 1.3f);
+	}
+}
 }
 
 SceneSelect::SceneSelect(void)
@@ -124,6 +187,20 @@ void SceneSelect::SubDraw(void)
 	const int n = (int)DIFFICULTY::MAX;
 	const int left = Application::SCREEN_WIDTH / 2 - 100;
 	int y = Application::SCREEN_HEIGHT / 2 - (n * ITEM_HEIGHT) / 2 + TEXT_OFFSET_Y;
+
+	// 選択欄の下に薄いグレーの板を敷く（見出しから最後の項目まで）
+	{
+		const float px = (float)(left - PANEL_PAD_X);
+		const float py = (float)(y - ITEM_HEIGHT - PANEL_PAD_Y);
+		const float bottom = (float)(y + (n - 1) * ITEM_HEIGHT + PANEL_ITEM_H + PANEL_PAD_Y);
+		int prevBlend, prevParam;
+		GetDrawBlendMode(&prevBlend, &prevParam);
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, PANEL_ALPHA);
+		DrawRoundRectAA(px, py, px + PANEL_W, bottom, 12.0f, 12.0f, 16, PANEL_COLOR, TRUE);
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, PANEL_ALPHA + 60);
+		DrawRoundRectAA(px, py, px + PANEL_W, bottom, 12.0f, 12.0f, 16, 0xffffff, FALSE, 2.0f);
+		SetDrawBlendMode(prevBlend, prevParam);
+	}
 
 	GameFont::Draw(left, y - ITEM_HEIGHT, "難易度を選んでください", ITEM_COLOR, FONT_SIZE::MEDIUM);
 
@@ -207,6 +284,72 @@ void SceneSelect::DrawSky(void)
 	DrawCircleAA(sunX, sunY, radius, 48,
 		GetColor(ToByte(sky.sunDisk.x), ToByte(sky.sunDisk.y), ToByte(sky.sunDisk.z)), TRUE);
 
+	SetDrawBlendMode(prevBlend, prevParam);
+
+	DrawScenery(sky, sunX);
+}
+
+void SceneSelect::DrawScenery(const SkyShaderParams& sky, float sunX)
+{
+	const float sw = (float)Application::SCREEN_WIDTH;
+	const float sh = (float)Application::SCREEN_HEIGHT;
+
+	// ---- 色（空の色から作るので、空と一緒に変わる） ----
+	const sk::Float4& upper = sky.sky[3];						// 天頂寄りの色（昼：青、夕方：紫、夜：紺）
+	const sk::Float4& horizon = sky.sky[0];
+	const COLOR_U8 mtTop = ToColor(Scale(upper, 0.65f));		// 山（上）
+	const COLOR_U8 mtBottom = ToColor(Scale(upper, 0.40f));		// 山（裾）
+	const float light = 0.35f + 0.65f * (std::max)(horizon.x, (std::max)(horizon.y, horizon.z));
+	const sk::Float4 snow = Scale(Mix({ 1.0f, 1.0f, 1.0f, 1.0f }, horizon, 0.3f), light);
+	const COLOR_U8 snowTop = ToColor(snow);
+	const COLOR_U8 snowBottom = ToColor(Scale(snow, 0.85f));
+	const COLOR_U8 ground = ToColor(Scale(upper, 0.25f));		// 地面
+	const COLOR_U8 lakeTop = ToColor(Scale(Mix(horizon, upper, 0.5f), 0.55f));	// 空を映した湖
+	const COLOR_U8 lakeBottom = ToColor(Scale(upper, 0.35f));
+
+	constexpr int MAX_V = MT_SEG * 6 * 2 + 6 * 2;
+	VERTEX2D v[MAX_V];
+	int n = 0;
+
+	// ---- 富士山と雪（太陽の真下ではなく少し左） ----
+	const float mtX = sunX + MT_OFFSET_X;
+	for (int i = 0; i < MT_SEG; i++)
+	{
+		const float u0 = -1.0f + 2.0f * (float)i / MT_SEG;
+		const float u1 = -1.0f + 2.0f * (float)(i + 1) / MT_SEG;
+		const float x0 = mtX + u0 * MT_HALF_W;
+		const float x1 = mtX + u1 * MT_HALF_W;
+		const float y0 = MountainY(u0);
+		const float y1 = MountainY(u1);
+		AddQuad(v, n, x0, y0, x1, y1, x0, MT_BASE_Y, x1, MT_BASE_Y, mtTop, mtBottom);
+
+		// 雪：山の線から雪の下の端まで（山の線の方が下なら幅0）
+		const float s0 = (std::max)(SnowY(u0), y0);
+		const float s1 = (std::max)(SnowY(u1), y1);
+		AddQuad(v, n, x0, y0, x1, y1, x0, s0, x1, s1, snowTop, snowBottom);
+	}
+
+	// ---- 地面（画面の下の帯） ----
+	AddQuad(v, n, 0.0f, MT_BASE_Y, sw, MT_BASE_Y, 0.0f, sh, sw, sh, ground, ground);
+
+	// ---- 湖（右下。左の端は斜めに） ----
+	AddQuad(v, n, LAKE_LEFT_X + 60.0f, LAKE_TOP_Y, sw, LAKE_TOP_Y, LAKE_LEFT_X, sh, sw, sh, lakeTop, lakeBottom);
+
+	DrawPrimitive2D(v, n, DX_PRIMTYPE_TRIANGLELIST, DX_NONE_GRAPH, FALSE);
+
+	// ---- 湖に映る太陽（月）の光：横線をゆらゆらさせる ----
+	int prevBlend, prevParam;
+	GetDrawBlendMode(&prevBlend, &prevParam);
+	const unsigned int glint = GetColor(ToByte(sky.sunDisk.x), ToByte(sky.sunDisk.y), ToByte(sky.sunDisk.z));
+	const float radius = sky.sunDisk.w * SUN_SIZE;
+	for (int k = 0; k < GLINT_NUM; k++)
+	{
+		const float y = LAKE_TOP_Y + 6.0f + k * 7.0f;
+		const float half = radius * (1.3f - k * 0.12f) * (0.7f + 0.3f * std::sin(time_ * 3.0f + k * 1.9f));
+		const float shift = 6.0f * std::sin(time_ * 1.7f + k * 2.3f);
+		SetDrawBlendMode(DX_BLENDMODE_ADD, ToByte(0.5f * (1.0f - (float)k / GLINT_NUM)));
+		DrawLineAA(sunX - half + shift, y, sunX + half + shift, y, glint, 2.0f);
+	}
 	SetDrawBlendMode(prevBlend, prevParam);
 }
 

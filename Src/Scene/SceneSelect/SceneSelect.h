@@ -22,6 +22,8 @@ public:
 private:
     // 背景の空（選んでいる難易度の空。ゲームと同じプリセットの色）
     void DrawSky(void);
+    // 月の下の富士山と、右下の湖（色は空に合わせる）
+    void DrawScenery(const SkyShaderParams& sky, float sunX);
 
     int selectedIndex_ = (int)DIFFICULTY::NORMAL;   // 選んでいる難易度
 
