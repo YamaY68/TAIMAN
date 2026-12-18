@@ -219,6 +219,7 @@
     <ClCompile Include="Src\Manager\Scene\SceneManager.cpp" />
     <ClCompile Include="Src\Application.cpp" />
     <ClCompile Include="Src\Common\IntVector3.cpp" />
+    <ClCompile Include="Src\Common\GameFont.cpp" />
     <ClCompile Include="Src\Common\Quaternion.cpp" />
     <ClCompile Include="Src\Common\Vector2.cpp" />
     <ClCompile Include="Src\main.cpp" />
@@ -333,6 +334,7 @@
     <ClInclude Include="Src\Manager\Scene\SceneManager.h" />
     <ClInclude Include="Src\Application.h" />
     <ClInclude Include="Src\Common\IntVector3.h" />
+    <ClInclude Include="Src\Common\GameFont.h" />
     <ClInclude Include="Src\Common\Quaternion.h" />
     <ClInclude Include="Src\Common\Vector2.h" />
     <ClInclude Include="Src\Manager\FPS\FPS.h" />

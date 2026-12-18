@@ -3,6 +3,7 @@
 #include"../../Manager/Input/KeyManager.h"
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Application.h"
+#include"../../Common/GameFont.h"
 
 ScenePause::ScenePause(void)
 {
@@ -165,8 +166,8 @@ void ScenePause::NormalDraw(void)
 	if (isResult_)
 	{
 		const bool clear = SceneManager::GetInstance().GetGameResult() == SceneManager::GameResult::CLEAR;
-		DrawString(Application::SCREEN_WIDTH / 2 - 60, 150, clear ? "GAME CLEAR" : "GAME OVER",
-			clear ? GetColor(255, 220, 0) : GetColor(255, 60, 60));
+		GameFont::DrawCenter(Application::SCREEN_WIDTH / 2, 150, clear ? "GAME CLEAR" : "GAME OVER",
+			clear ? GetColor(255, 220, 0) : GetColor(255, 60, 60), FONT_SIZE::LARGE);
 	}
 	DrawMenu();
 }
@@ -190,7 +191,7 @@ void ScenePause::DrawFrame(float rate)
 void ScenePause::DrawMenu(void)
 {
 	constexpr int ITEM_HEIGHT = 80;
-	constexpr int INDENT = 30;
+	constexpr int INDENT = 40;		// 矢印（MEDIUM）が入る幅
 	constexpr unsigned int ITEM_COLOR = 0x000000;
 	constexpr unsigned int SELECTED_COLOR = 0xff6600;
 	constexpr unsigned int INDICATOR_COLOR = 0xff0000;
@@ -205,11 +206,11 @@ void ScenePause::DrawMenu(void)
 		unsigned int color = ITEM_COLOR;
 		if (i == selectedIndex_)
 		{
-			DrawString(x - INDENT, y, "→", INDICATOR_COLOR);
+			GameFont::Draw(x - INDENT, y, "→", INDICATOR_COLOR, FONT_SIZE::MEDIUM);
 			x += INDENT;
 			color = SELECTED_COLOR;
 		}
-		DrawFormatString(x, y, color, "%s", menuItems_[i].label.c_str());
+		GameFont::Draw(x, y, menuItems_[i].label.c_str(), color, FONT_SIZE::MEDIUM);
 		y += ITEM_HEIGHT;
 	}
 }
@@ -219,7 +220,7 @@ void ScenePause::YesNoDraw(void)
 	// タイトルでは後ろのメニューを描かず確認枠のみ
 	if (!exitOnly_) NormalDraw();
 
-	constexpr int WIDTH = 300;
+	constexpr int WIDTH = 440;		// 一番長い「セレクト画面に戻りますか？」が入る幅
 	constexpr int HEIGHT = 150;
 	const int centerX = Application::SCREEN_WIDTH / 2;
 	const int centerY = Application::SCREEN_HEIGHT / 2;
@@ -231,19 +232,22 @@ void ScenePause::YesNoDraw(void)
 	DrawBox(left, top, right, bottom, 0x000000, true);
 	DrawBoxAA((float)left, (float)top, (float)right, (float)bottom, 0xffffff, false, 3.0f);
 
-	int x = left + 50;
-	int y = top + 20;
-	DrawFormatString(x, y, 0xffffff, "%s", yesNoTitle_.c_str());
+	int y = top + 24;
+	GameFont::DrawCenter(centerX, y, yesNoTitle_.c_str(), 0xffffff, FONT_SIZE::SMALL);
 	y += 60;
+
+	// YES と NO を枠の中央に並べる
+	constexpr int YESNO_GAP = 160;
+	int x = centerX - YESNO_GAP / 2 - GameFont::GetWidth("YES", FONT_SIZE::MEDIUM) / 2;
 
 	const char* items[2] = { "YES", "NO" };
 	for (int i = 0; i < 2; i++)
 	{
 		const bool selected = (i == 0) == isYes_;
 		const unsigned int color = selected ? 0xff0000 : 0xffffff;
-		if (selected) DrawString(x - 30, y, "→", 0xff0000);
-		DrawFormatString(x, y, color, "%s", items[i]);
-		x += 120;
+		if (selected) GameFont::Draw(x - 40, y, "→", 0xff0000, FONT_SIZE::MEDIUM);
+		GameFont::Draw(x, y, items[i], color, FONT_SIZE::MEDIUM);
+		x += YESNO_GAP;
 	}
 }
 

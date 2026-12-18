@@ -3,6 +3,7 @@
 #include"../../Manager/Input/KeyManager.h"
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Application.h"
+#include"../../Common/GameFont.h"
 
 namespace
 {
@@ -57,7 +58,7 @@ void SceneSelect::SubUpdate(void)
 void SceneSelect::SubDraw(void)
 {
 	constexpr int ITEM_HEIGHT = 80;
-	constexpr int INDENT = 30;
+	constexpr int INDENT = 60;		// 矢印（LARGE）が入る幅
 	constexpr unsigned int ITEM_COLOR = 0xffffff;
 	constexpr unsigned int SELECTED_COLOR = 0xff6600;
 	constexpr unsigned int INDICATOR_COLOR = 0xff0000;
@@ -67,7 +68,7 @@ void SceneSelect::SubDraw(void)
 	const int left = Application::SCREEN_WIDTH / 2 - 100;
 	int y = Application::SCREEN_HEIGHT / 2 - (n * ITEM_HEIGHT) / 2;
 
-	DrawString(left, y - ITEM_HEIGHT, "難易度を選んでください", ITEM_COLOR);
+	GameFont::Draw(left, y - ITEM_HEIGHT, "難易度を選んでください", ITEM_COLOR, FONT_SIZE::MEDIUM);
 
 	for (int i = 0; i < n; i++)
 	{
@@ -75,17 +76,17 @@ void SceneSelect::SubDraw(void)
 		unsigned int color = ITEM_COLOR;
 		if (i == selectedIndex_)
 		{
-			DrawString(x - INDENT, y, "→", INDICATOR_COLOR);
+			GameFont::Draw(x - INDENT, y, "→", INDICATOR_COLOR, FONT_SIZE::LARGE);
 			x += INDENT;
 			color = SELECTED_COLOR;
 		}
-		DrawString(x, y, ITEMS[i].label, color);
+		GameFont::Draw(x, y, ITEMS[i].label, color, FONT_SIZE::LARGE);
 		y += ITEM_HEIGHT;
 	}
 
 	// 選んでいる難易度の説明
-	DrawString(left, y, ITEMS[selectedIndex_].desc, DESC_COLOR);
-	DrawString(left, y + 40, "上下：選ぶ　Enter / Space：決定", DESC_COLOR);
+	GameFont::Draw(left, y, ITEMS[selectedIndex_].desc, DESC_COLOR, FONT_SIZE::SMALL);
+	GameFont::Draw(left, y + 40, "上下：選ぶ　Enter / Space：決定", DESC_COLOR, FONT_SIZE::SMALL);
 }
 
 void SceneSelect::SubRelease(void)

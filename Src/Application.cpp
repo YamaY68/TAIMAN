@@ -6,6 +6,7 @@
 #include"Manager/Input/KeyManager.h"
 #include"Manager/Scene/SceneManager.h"
 #include"Manager/FPS/FPS.h"
+#include"Common/GameFont.h"
 
 #include"Scene/SceneTitle/SceneTIile.h"
 #include"Scene/SceneSelect/SceneSelect.h"
@@ -77,6 +78,9 @@ void Application::Init(void)
     // エフェクシアの初期化
     InitEffekseer();
 
+    // 画面の文字用のフォント
+    GameFont::Load();
+
     // 入力制御初期化
     KeyManager::CreateIns();
 
@@ -113,6 +117,8 @@ void Application::Destroy(void)
     SceneManager::GetInstance().Destroy();
 
     KeyManager::GetInstance().DeleteIns();
+
+    GameFont::Release();
 
     Effkseer_End();
 

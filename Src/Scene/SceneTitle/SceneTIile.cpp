@@ -6,6 +6,7 @@
 #include"../../Manager/Input/KeyManager.h"
 #include"../../Manager/Scene/SceneManager.h"
 #include"../../Application.h"
+#include"../../Common/GameFont.h"
 
 namespace
 {
@@ -135,8 +136,7 @@ void SceneTitle::SubDraw(void)
 	// ÅuPRESS SPACEÅvÇÕ SPACE ë“ÇøÇÃä‘ÇæÇØì_ñ≈Ç≥ÇπÇÈ
 	if (state_ == STATE::WAIT && std::fmod(time_, BLINK_SEC) < BLINK_SEC * 0.5f)
 	{
-		const int tw = GetDrawStringWidth(PRESS_TEXT, static_cast<int>(strlen(PRESS_TEXT)));
-		DrawString((Application::SCREEN_WIDTH - tw) / 2, PRESS_Y, PRESS_TEXT, 0xffffff);
+		GameFont::DrawCenter(Application::SCREEN_WIDTH / 2, PRESS_Y, PRESS_TEXT, 0xffffff, FONT_SIZE::MEDIUM);
 	}
 }
 
