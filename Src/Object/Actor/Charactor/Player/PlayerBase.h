@@ -103,6 +103,9 @@ public:
 	void RotateTowardsIntendInput(void);
 
 	void SetLockonFlag(bool flag) { isLockon_ = flag; }
+	//操作できなくする（登場演出中など。待機・移動の入力とロックオンを受け付けない）
+	void SetInputLocked(bool flag) { isInputLocked_ = flag; }
+	bool IsInputLocked(void)const { return isInputLocked_; }
 	bool IsLockon(void) { return isLockon_; }
 	DamageResult TakeDamage(const DamageInfo& info)override;
 	//怯み（被弾ステートへの移行）
@@ -124,6 +127,7 @@ public:
 	//IDからアクターを取得
 	ActorBase* GetActorById(EntityID id) { return world_ ? world_->GetActor(id) : nullptr; }
 protected:
+	bool isInputLocked_ = false;	// 操作できないか（登場演出中など）
 	// 描くときのマテリアル（プレイヤーは少し明るくする）
 	MATERIAL GetMaterialType(void) const override { return MATERIAL::PLAYER; }
 	virtual void ReturnToIdle(void) {};

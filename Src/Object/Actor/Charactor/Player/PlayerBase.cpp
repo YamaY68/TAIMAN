@@ -68,7 +68,7 @@ void PlayerBase::SubUpdate(void)
 	if (!cameraManager_) return;
 
 	// 死亡中はロックオン切り替え不可
-	if (!IsHpZero() && KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LOCKON).down)
+	if (!IsHpZero() && !isInputLocked_ && KEY::GetInstance().GetInfo(KEY::KEY_TYPE::LOCKON).down)
 	{
 		LockonToggleEvent ev;
 		ev.playerPos_ = transform_.pos;

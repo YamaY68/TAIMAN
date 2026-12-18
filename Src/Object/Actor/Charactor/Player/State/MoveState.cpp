@@ -23,6 +23,13 @@ void MoveState::HandleInput(ActorBase* owner)
     auto* player = static_cast<PlayerBase*>(owner);
     auto& key = KeyManager::GetInstance();
 
+    // 操作できない間（登場演出中など）は止まって待機へ
+    if (player->IsInputLocked())
+    {
+        player->ChangeState<IdleState>();
+        return;
+    }
+
     // 回避・ガード・攻撃への派生
     if (key.GetInfo(KEY::KEY_TYPE::EVADE).down)
     {

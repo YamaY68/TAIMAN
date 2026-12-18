@@ -13,6 +13,7 @@ public:
 		HORIZON,
 		OVERHAND,
 		JUMP_ATTACK,
+		INTRO,		// ìoèÍÇÃà–ädÅiIntro.mv1Åj
 	};
 
 	TestBoss(void);
@@ -25,6 +26,8 @@ public:
 	void InitCollider(void) override;
 
 	void Draw3D(void) override;
+	// ìoèÍÇ≈ó¨Ç∑à–äd
+	int GetIntroAnim(void)const override { return (int)BOSS_ANIM::INTRO; }
 
 protected:
 	MATERIAL GetMaterialType(void) const override { return MATERIAL::BOSS; }

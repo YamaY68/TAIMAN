@@ -60,7 +60,7 @@ void CameraManager::Update(void)
 
     if (targetCam != currentCamera_)
     {
-        if (currentCamera_ != nullptr)
+        if (currentCamera_ != nullptr && !cutNextSwitch_)
         {
             // 遷移前の状態として直前フレームの確定ステートを保持
             blendStartState_ = currentState_;
@@ -68,6 +68,7 @@ void CameraManager::Update(void)
             blendTime = 0.0f;
         }
         currentCamera_ = targetCam;
+        cutNextSwitch_ = false;
     }
 
     if (isBlending_)

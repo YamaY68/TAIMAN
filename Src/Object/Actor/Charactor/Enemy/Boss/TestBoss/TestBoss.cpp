@@ -1,5 +1,6 @@
 #include "TestBoss.h"
 #include"../State/BossIdleState.h"
+#include"../State/BossIntroState.h"
 #include"../State/BossChaseState.h"
 #include"../State/BossAttackState.h"
 #include"../State/BossRepositionState.h"
@@ -141,7 +142,7 @@ void TestBoss::SubInit(void)
 	// ガード（攻撃と同じく選ばれる。射程まで移動してから構える）
 	AddAttack({ { (int)ANIMATION_TYPE::GUARD },                     0.0f, 200.0f, 2, 300, BossAttack::TYPE::GUARD });
 
-	ChangeState<BossIdleState>();
+	ChangeState<BossIntroState>();	// 登場演出から（GameModeBoss が StartBattle を呼ぶと待機へ）
 }
 
 void TestBoss::SubDraw(void)
@@ -195,6 +196,7 @@ void TestBoss::LoadAnimation(void)
 	animationController_->Add((int)BOSS_ANIM::HORIZON, 60, ANIM_PATH + "HorizonAttackn.mv1");
 	animationController_->Add((int)BOSS_ANIM::OVERHAND, 60, ANIM_PATH + "OverhandAttack.mv1");
 	animationController_->Add((int)BOSS_ANIM::JUMP_ATTACK, 60, ANIM_PATH + "JumpAttack.mv1");
+	animationController_->Add((int)BOSS_ANIM::INTRO, 30, ANIM_PATH + "Intro.mv1");
 
 	// 攻撃判定はNotify("Attack", arg=攻撃名)で出す。argはInitAnimationのRegisterAttackと合わせる
 	AddNotifies((int)BOSS_ANIM::THRUST, ANIM_PATH + "Notifies_Thrust.json");
@@ -357,6 +359,7 @@ void TestBoss::OnAttackSpawned(const AttackParam& param)
 
 void TestBoss::CreateState(void)
 {
+	RegisterState<BossIntroState>();
 	RegisterState<BossIdleState>();
 	RegisterState<BossChaseState>();
 	RegisterState<BossAttackState>();

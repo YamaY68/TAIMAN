@@ -259,6 +259,9 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIdleState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIntroState.cpp">
+      <Filter>ソース ファイル</Filter>
+    </ClCompile>
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossRepositionState.cpp">
       <Filter>ソース ファイル</Filter>
     </ClCompile>
@@ -607,6 +610,9 @@
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIdleState.h">
+      <Filter>ヘッダー ファイル</Filter>
+    </ClInclude>
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIntroState.h">
       <Filter>ヘッダー ファイル</Filter>
     </ClInclude>
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossRepositionState.h">

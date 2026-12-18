@@ -78,6 +78,13 @@ public:
 	//被弾・ブレイク後はボスの待機へ
 	void ReturnToIdle(void) override;
 
+	// ===== 登場演出 =====
+	//登場で1回流すアニメ（-1：無し。待機のまま）
+	virtual int GetIntroAnim(void)const { return -1; }
+	//戦闘開始（登場カメラが戻り切ったら GameModeBoss が呼ぶ）
+	void StartBattle(void) { isBattleStarted_ = true; }
+	bool IsBattleStarted(void)const { return isBattleStarted_; }
+
 	//描画（ボスのHP・体幹ゲージ）。派生でオーバーライドする場合はBossBase::SubDrawを呼ぶ
 	void SubDraw(void) override;
 
@@ -105,6 +112,7 @@ private:
 	int counterAttack_ = -1;		// 反撃技（-1でガード反撃なし）
 	bool isCounterBullet_ = false;	// 反撃スロー中
 	bool isJumping_ = false;		// JumpMove区間中
+	bool isBattleStarted_ = false;	// 登場演出が終わって戦闘が始まったか
 	int skyPhase_ = 0;				// 空の段階（0：まだ 1：第1段階 2：第2段階）
 	HpBar hpBar_{ GetColorF(0.8f, 0.16f, 0.16f, 1.0f) };	// HPバー（HpBarPS）
 	VECTOR jumpStartPos_ = { 0.0f, 0.0f, 0.0f };

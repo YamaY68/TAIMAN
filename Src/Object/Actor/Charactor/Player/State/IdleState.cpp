@@ -18,6 +18,9 @@ void IdleState::HandleInput(ActorBase* owner)
     auto* player = static_cast<PlayerBase*>(owner);
     auto& key = KeyManager::GetInstance();
 
+    // 操作できない間（登場演出中など）は立って待つ
+    if (player->IsInputLocked()) return;
+
     // 回避入力（前方の逆ベクトルを設定して遷移）
     if (key.GetInfo(KEY::KEY_TYPE::EVADE).down)
     {

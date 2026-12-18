@@ -155,6 +155,7 @@
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyBreakState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\BossBase.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIdleState.cpp" />
+    <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIntroState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossRepositionState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossGuardState.cpp" />
     <ClCompile Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossEvadeState.cpp" />
@@ -255,6 +256,7 @@
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\CommonState\EnemyBreakState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\BossBase.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIdleState.h" />
+    <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossIntroState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossRepositionState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossGuardState.h" />
     <ClInclude Include="Src\Object\Actor\Charactor\Enemy\Boss\State\BossEvadeState.h" />
