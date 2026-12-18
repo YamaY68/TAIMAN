@@ -78,12 +78,11 @@ void PlayerBase::SubUpdate(void)
 
 void PlayerBase::SubDraw(void)
 {
-	// HPバー（左上・仮UI）
+	// HPバー（左上）
 	{
-		constexpr int X = 20, Y = 20, W = 300, H = 14;
+		constexpr int X = 20, Y = 20, W = 300, H = 6;
 		const float rate = GetMaxHp() > 0 ? (float)GetHp() / GetMaxHp() : 0.0f;
-		DrawBox(X - 2, Y - 2, X + W + 2, Y + H + 2, GetColor(20, 20, 20), true);
-		DrawBox(X, Y, X + (int)(W * rate), Y + H, GetColor(60, 200, 80), true);
+		hpBar_.Draw(X, Y, W, H, rate);
 	}
 
 #ifdef _DEBUG

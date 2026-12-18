@@ -4,7 +4,7 @@
 // HPバー（HpBar が枠ごと1枚の四角で描く。uv は枠の外側で 0～1）
 // ・背景は半透明
 // ・減った分は少し遅れて縮む（g_trail）
-// ・中身は単色に、時々流れる光の筋
+// ・中身は単色
 // ・被弾の瞬間に白く光る（g_flash）
 
 cbuffer cbHpBar : register(SK_B(SK_CB_MATERIAL))
@@ -13,7 +13,7 @@ cbuffer cbHpBar : register(SK_B(SK_CB_MATERIAL))
     float g_rate;       // 今のHP（0～1）
     float g_trail;      // 遅れて減る分の端（0～1。g_rate 以上）
     float g_flash;      // 白く光る強さ（0～1）
-    float g_time;       // 経過秒（光を流す）
+    float g_time;       // 経過秒（今は使っていない）
     float2 g_size;      // 枠の外側の大きさ（ピクセル）
     float g_border;     // 枠の太さ（ピクセル）
     float g_pad;
@@ -21,7 +21,6 @@ cbuffer cbHpBar : register(SK_B(SK_CB_MATERIAL))
 
 static const float3 FRAME = float3(0.06f, 0.06f, 0.06f);   // 枠の色
 static const float3 BACK = float3(0.04f, 0.04f, 0.05f);    // 背景の色
-static const float SHINE_PERIOD = 2.5f;                    // 光が流れる間隔（秒）
 
 float4 main(PS_INPUT PSInput) : SV_TARGET0
 {
@@ -50,11 +49,6 @@ float4 main(PS_INPUT PSInput) : SV_TARGET0
     if (p.x < g_rate)
     {
         col = g_fill.rgb;
-
-        // 斜めの光の筋が左から右へ流れる
-        float t = frac(g_time / SHINE_PERIOD) * 1.6f - 0.3f;
-        float d = p.x - t - (p.y - 0.5f) * 0.08f;
-        col += exp(-d * d / 0.0015f) * 0.5f;
 
         // 中身の右端を少し明るく
         float edge = saturate(1.0f - (g_rate - p.x) * g_size.x / 3.0f);
