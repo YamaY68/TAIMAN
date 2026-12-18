@@ -18,7 +18,6 @@ private:
     {
         INTRO,      // モザイクから登場中
         WAIT,       // SPACE 待ち
-        DISSOLVE,   // 崩れて消えている途中
     };
 
     // シェーダーで描く（使えないときは画像をそのまま描く）
@@ -32,7 +31,6 @@ private:
     STATE state_;
     float time_;        // 経過秒（脈打ち・点滅用）
     float intro_;       // 登場の進み（0～1）
-    float dissolve_;    // 崩れる進み（0～1）
     float glitchWait_;  // 次のグリッチまでの秒
     float glitchLeft_;  // 今のグリッチの残り秒
     float glitchSeed_;  // グリッチの乱数の種

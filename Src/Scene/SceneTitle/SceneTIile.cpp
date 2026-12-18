@@ -16,11 +16,10 @@ namespace
 	constexpr float BLINK_SEC = 1.0f;							// 点滅の周期（秒）
 
 	constexpr float INTRO_SEC = 1.2f;		// モザイクからくっきりするまで
-	constexpr float DISSOLVE_SEC = 1.0f;	// 崩れて消えるまで
 
 	constexpr bool GLITCH_ENABLE = true;	// 動画で目立ちすぎるなら false
-	constexpr float GLITCH_MIN_SEC = 2.0f;	// グリッチの間隔（最短）
-	constexpr float GLITCH_MAX_SEC = 4.0f;	// グリッチの間隔（最長）
+	constexpr float GLITCH_MIN_SEC = 3.0f;	// グリッチの間隔（最短）
+	constexpr float GLITCH_MAX_SEC = 3.0f;	// グリッチの間隔（最長）
 	constexpr float GLITCH_SEC = 0.15f;		// グリッチが続く時間
 
 	constexpr int CB_SLOT = 7;				// TitlePS の b7（SK_CB_MATERIAL）
@@ -30,7 +29,7 @@ namespace
 	{
 		float time;
 		float intro;
-		float dissolve;
+		float pad0;
 		float glitch;
 		float screen[2];
 		float seed;
@@ -50,7 +49,6 @@ SceneTitle::SceneTitle(void)
 	, state_(STATE::INTRO)
 	, time_(0.0f)
 	, intro_(0.0f)
-	, dissolve_(0.0f)
 	, glitchWait_(0.0f)
 	, glitchLeft_(0.0f)
 	, glitchSeed_(0.0f)
@@ -72,7 +70,6 @@ void SceneTitle::SubInit(void)
 {
 	time_ = 0.0f;
 	intro_ = 0.0f;
-	dissolve_ = 0.0f;
 	glitchWait_ = RandRange(GLITCH_MIN_SEC, GLITCH_MAX_SEC);
 	glitchLeft_ = 0.0f;
 
@@ -100,20 +97,6 @@ void SceneTitle::SubUpdate(void)
 
 	case STATE::WAIT:
 		if (push)
-		{
-			if (ps_ == -1 || cb_ == -1 || titleImage_ == -1)
-			{
-				SceneManager::GetInstance().ChangeScene(SCENE_ID::SELECT);
-				return;
-			}
-			state_ = STATE::DISSOLVE;
-			glitchLeft_ = 0.0f;
-		}
-		break;
-
-	case STATE::DISSOLVE:
-		dissolve_ += dt / DISSOLVE_SEC;
-		if (dissolve_ >= 1.0f)
 		{
 			SceneManager::GetInstance().ChangeScene(SCENE_ID::SELECT);
 			return;
@@ -164,7 +147,7 @@ void SceneTitle::DrawWithShader(void)
 
 	TitleParams* p = static_cast<TitleParams*>(GetBufferShaderConstantBuffer(cb_));
 	*p = {
-		time_, intro_, dissolve_, (glitchLeft_ > 0.0f) ? 1.0f : 0.0f,
+		time_, intro_, 0.0f, (glitchLeft_ > 0.0f) ? 1.0f : 0.0f,
 		{ sw, sh }, glitchSeed_, 0.0f,
 	};
 	UpdateShaderConstantBuffer(cb_);
