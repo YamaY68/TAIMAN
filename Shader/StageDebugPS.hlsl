@@ -26,19 +26,13 @@ struct GBufferOutput
 // それ以外：法線マップの色そのもの（水色と紫のタイル模様なら正常。黒や一色ならテクスチャが t1 に来ていない）
 GBufferOutput main(PS_INPUT PSInput)
 {
-    float3 dbg;
-    if (dot(PSInput.tangent, PSInput.tangent) < 0.0001f)
-    {
-        dbg = float3(1.0f, 0.0f, 0.0f);
-    }
-    else if (g_options.x < 0.5f)
-    {
-        dbg = float3(1.0f, 1.0f, 0.0f);
-    }
-    else
-    {
-        dbg = normalMapTexture.Sample(normalMapSampler, PSInput.uv).rgb;
-    }
+    // 2回目の確認：ワールドの X で3つに分けて向きを色にする（赤＝X、緑＝Y（上）、青＝Z）
+    // X < -100：接線 T、-100～100：法線マップを掛けた後の法線、X > 100：従法線 B
+    float3 T = normalize(PSInput.tangent);
+    float3 B = normalize(PSInput.binormal);
+    float3 Nn = GetWorldNormal(PSInput);
+    float3 v = (PSInput.worldPos.x < -100.0f) ? T : ((PSInput.worldPos.x > 100.0f) ? B : Nn);
+    float3 dbg = abs(v);
 
     GBufferOutput output;
     output.color = float4(dbg, 1.0f);
