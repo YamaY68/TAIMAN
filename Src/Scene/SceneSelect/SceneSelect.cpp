@@ -42,9 +42,24 @@ namespace
 	constexpr int MT_SEG = 24;				// 山の線を分ける数（左右あわせて）
 	constexpr float SNOW_RATE = 0.3f; 		// 雪のある所（山頂からの高さの割合）
 	constexpr float SNOW_JAG = 6.0f;		// 雪の下の端のギザギザ
-	constexpr float LAKE_TOP_Y = 648.0f;	// 湖の上の端
-	constexpr float LAKE_LEFT_X = 640.0f;	// 湖の左の端（下側。上側は少し右）
-	constexpr int GLINT_NUM = 7;			// 湖に映る光の線の数
+
+	// ---- 雲海（奥 → 手前の3段） ----
+	struct CloudLayer
+	{
+		float topY;		// もこもこの上の端（ピクセル）
+		float radius;	// かたまりの半径
+		float speed;	// 横に流れる速さ（ピクセル/秒）
+		float light;	// 明るさ（0：cloudDark ～ 1：cloudLit）
+	};
+	constexpr int CLOUD_LAYERS = 3;
+	constexpr CloudLayer CLOUD[CLOUD_LAYERS] =
+	{
+		{ 590.0f, 40.0f,  6.0f, 0.45f },	// 奥
+		{ 615.0f, 50.0f, 10.0f, 0.65f },	// 中
+		{ 645.0f, 60.0f, 14.0f, 0.85f },	// 手前
+	};
+	constexpr float CLOUD_STEP = 1.3f;		// かたまりの間隔（半径に対する倍率）
+	constexpr float CLOUD_JITTER = 0.4f;	// かたまりを下にずらす量のばらつき（半径に対する倍率）
 
 	constexpr int TEXT_OFFSET_Y = 50;		// 文字をまとめて画面中央から下げる量（ピクセル）
 
@@ -70,6 +85,18 @@ namespace
 	COLOR_U8 ToColor(const sk::Float4& c, float a = 1.0f)
 	{
 		return GetColorU8(ToByte(c.x), ToByte(c.y), ToByte(c.z), ToByte(a));
+	}
+
+	unsigned int ToColorInt(const sk::Float4& c)
+	{
+		return GetColor(ToByte(c.x), ToByte(c.y), ToByte(c.z));
+	}
+
+	// 0～1 の決まった乱数（同じ i, j なら毎回同じ値）
+	float Hash01(int i, int j)
+	{
+		const float v = std::sin(i * 12.9898f + j * 78.233f) * 43758.5453f;
+		return v - std::floor(v);
 	}
 
 	sk::Float4 Scale(const sk::Float4& c, float s)
@@ -302,11 +329,8 @@ void SceneSelect::DrawScenery(const SkyShaderParams& sky, float sunX)
 	const sk::Float4 snow = Scale(Mix({ 1.0f, 1.0f, 1.0f, 1.0f }, horizon, 0.3f), light);
 	const COLOR_U8 snowTop = ToColor(snow);
 	const COLOR_U8 snowBottom = ToColor(Scale(snow, 0.85f));
-	const COLOR_U8 ground = ToColor(Scale(upper, 0.25f));		// 地面
-	const COLOR_U8 lakeTop = ToColor(Scale(Mix(horizon, upper, 0.5f), 0.55f));	// 空を映した湖
-	const COLOR_U8 lakeBottom = ToColor(Scale(upper, 0.35f));
 
-	constexpr int MAX_V = MT_SEG * 6 * 2 + 6 * 2;
+	constexpr int MAX_V = MT_SEG * 6 * 2;
 	VERTEX2D v[MAX_V];
 	int n = 0;
 
@@ -328,26 +352,30 @@ void SceneSelect::DrawScenery(const SkyShaderParams& sky, float sunX)
 		AddQuad(v, n, x0, y0, x1, y1, x0, s0, x1, s1, snowTop, snowBottom);
 	}
 
-	// ---- 地面（画面の下の帯） ----
-	AddQuad(v, n, 0.0f, MT_BASE_Y, sw, MT_BASE_Y, 0.0f, sh, sw, sh, ground, ground);
-
-	// ---- 湖（右下。左の端は斜めに） ----
-	AddQuad(v, n, LAKE_LEFT_X + 60.0f, LAKE_TOP_Y, sw, LAKE_TOP_Y, LAKE_LEFT_X, sh, sw, sh, lakeTop, lakeBottom);
-
 	DrawPrimitive2D(v, n, DX_PRIMTYPE_TRIANGLELIST, DX_NONE_GRAPH, FALSE);
 
-	// ---- 湖に映る太陽（月）の光：横線をゆらゆらさせる ----
+	// ---- 雲海（奥 → 手前。丸いかたまりを並べて上の端をもこもこにし、下は塗りつぶす） ----
 	int prevBlend, prevParam;
 	GetDrawBlendMode(&prevBlend, &prevParam);
-	const unsigned int glint = GetColor(ToByte(sky.sunDisk.x), ToByte(sky.sunDisk.y), ToByte(sky.sunDisk.z));
-	const float radius = sky.sunDisk.w * SUN_SIZE;
-	for (int k = 0; k < GLINT_NUM; k++)
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+	for (int layer = 0; layer < CLOUD_LAYERS; layer++)
 	{
-		const float y = LAKE_TOP_Y + 6.0f + k * 7.0f;
-		const float half = radius * (1.3f - k * 0.12f) * (0.7f + 0.3f * std::sin(time_ * 3.0f + k * 1.9f));
-		const float shift = 6.0f * std::sin(time_ * 1.7f + k * 2.3f);
-		SetDrawBlendMode(DX_BLENDMODE_ADD, ToByte(0.5f * (1.0f - (float)k / GLINT_NUM)));
-		DrawLineAA(sunX - half + shift, y, sunX + half + shift, y, glint, 2.0f);
+		const CloudLayer& c = CLOUD[layer];
+		const unsigned int color = ToColorInt(Mix(sky.cloudDark, sky.cloudLit, c.light));
+		const float step = c.radius * CLOUD_STEP;
+		const int count = (int)(sw / step) + 3;
+		const float loop = step * count;					// 並び1周の長さ
+		const float scroll = std::fmod(time_ * c.speed, loop);
+
+		for (int i = 0; i < count; i++)
+		{
+			// 右へ流し、1周したら左の外から戻す
+			const float x = std::fmod(i * step + scroll, loop) - step;
+			const float r = c.radius * (0.85f + 0.3f * Hash01(i, layer + 10));
+			const float y = c.topY + c.radius + c.radius * CLOUD_JITTER * Hash01(i, layer);
+			DrawCircleAA(x, y, r, 32, color, TRUE);
+		}
+		DrawBoxAA(0.0f, c.topY + c.radius, sw, sh, color, TRUE);
 	}
 	SetDrawBlendMode(prevBlend, prevParam);
 }
