@@ -22,6 +22,7 @@
 #include"Game/GameModeBoss.h"
 
 #include"../../Object/Actor/AttackObject/AttackObject.h"
+#include"../../Object/Actor/Stage/StageBoundary/StageBoundary.h"
 #include"../../Manager/Effect/EffectManager.h"
 
 SceneGame::SceneGame(void)
@@ -83,6 +84,7 @@ void SceneGame::SubUpdate(void)
 	float timeScale = timeManager_->GetTimeScale();
 	actorManager_->Update(timeScale);
 	collisionManager_->Update();
+	StageBoundary::Apply(*actorManager_);	// ステージの外に出さない（見えない円の壁）
 	actorManager_->PostUpdate();
 	cameraManager_->Update();
 	// エフェクト（アクターが動いた後に進める。付いていく物の位置がずれないように）
