@@ -18,8 +18,8 @@ namespace
 	constexpr float INTRO_SEC = 1.2f;		// モザイクからくっきりするまで
 
 	constexpr bool GLITCH_ENABLE = true;	// 動画で目立ちすぎるなら false
-	constexpr float GLITCH_MIN_SEC = 3.0f;	// グリッチの間隔（最短）
-	constexpr float GLITCH_MAX_SEC = 3.0f;	// グリッチの間隔（最長）
+	constexpr float GLITCH_MIN_SEC = 2.0f;	// グリッチの間隔（最短）
+	constexpr float GLITCH_MAX_SEC = 4.0f;	// グリッチの間隔（最長）
 	constexpr float GLITCH_SEC = 0.15f;		// グリッチが続く時間
 
 	constexpr int CB_SLOT = 7;				// TitlePS の b7（SK_CB_MATERIAL）
