@@ -3,6 +3,7 @@
 #include"../../Camera/PlayerFollowVirtualCamera.h"
 #include"../../Camera/LockOnVirtualCamera.h"
 #include"../../../UI/HpBar.h"
+#include"../../../UI/ComboGuide.h"
 class CameraManager;
 class EnemyBase;
 class PlayerBase :
@@ -161,6 +162,7 @@ protected:
 	static void PlaySe(int handle);
 	static void ReleaseSe(int& handle);
 	int parryDebugTimer_ = 0;		//デバッグ：パリィ成立表示の残りフレーム
+	ComboGuide comboGuide_;		// 左下のコンボ表
 	HpBar hpBar_{ GetColorF(0.24f, 0.78f, 0.31f, 1.0f) };	// HPバー（HpBarPS）
 
 };
