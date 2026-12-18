@@ -396,11 +396,11 @@ void SwordsMan::InitAnimation(void)
 	// ブレイク攻撃で飛ばす大きな斬撃（HeavyWave と同じ作り。本体と同じ敵には当たらない）
 	AttackParam breakWave;
 	breakWave.radius = 120.0f;
-	breakWave.forwardOffset = 50.0f;
+	breakWave.forwardOffset = 0.0f;			// 自分の位置から出て、敵を貫いていくのを見せる
 	breakWave.height = 50.0f;
 	breakWave.damage = 15;
-	breakWave.speed = 25.0f;				// 前へ飛ぶ（1フレームあたり）
-	breakWave.lifeTime = 0.8f;				// 飛んでいる秒数
+	breakWave.speed = 8.0f;					// 前へ飛ぶ（1フレームあたり。周りがスローなので、ゆっくり見せる）
+	breakWave.lifeTime = 2.0f;				// 飛んでいる秒数
 	breakWave.maxHitCount = -1;				// 何体でも貫通
 	breakWave.slashEffect = EFFECT::SLASH_WAVE_BREAK;
 	breakWave.slashFollowSelf = true;
