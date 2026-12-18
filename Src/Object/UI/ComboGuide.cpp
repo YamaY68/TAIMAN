@@ -12,7 +12,7 @@ namespace
 	constexpr int COMBO_NUM = 4;			// 弱・強の段数（列1～列4。列5 が Finish）
 
 	// ---- 配置（ピクセル） ----
-	constexpr float MARGIN = 20.0f;			// 画面の端からの距離
+	constexpr float MARGIN = 20.0f;			// 画面の下の端からの距離（横は画面の真ん中）
 	constexpr float PAD = 30.0f;			// 板の端から最初の丸の中心まで
 	constexpr float STEP = 56.0f;			// 列の間隔
 	constexpr float ROW_GAP = 50.0f;		// 上の段（弱）と下の段（強）の間隔
@@ -32,6 +32,15 @@ namespace
 	constexpr unsigned int NORMAL_TEXT = 0x202020;	// 白の上の文字
 	constexpr unsigned int ACTIVE_TEXT = 0xffffff;	// 青の上の文字
 	constexpr unsigned int LINE_COLOR = 0xffffff;
+
+	// 攻撃の番号（FindActive の戻り値）を visited_ のビットにする
+	unsigned int ToBit(int active)
+	{
+		if (active >= 0 && active < COMBO_NUM) return 1u << active;					// 弱
+		if (active >= 10 && active < 10 + COMBO_NUM) return 1u << (COMBO_NUM + active - 10);	// 強
+		if (active == 20) return 1u << (COMBO_NUM * 2);								// Finish
+		return 0u;
+	}
 
 	// 今のステート名から青くする所を決める（MSVC の typeid 名は "class SwordsMan_LightAttack1" など）
 	// 戻り値：弱は 0～3、強は 10～13、Finish は 20、なしは -1
@@ -65,7 +74,7 @@ namespace
 	}
 }
 
-void ComboGuide::Draw(const char* stateName)
+void ComboGuide::Draw(const char* stateName, bool inCombo)
 {
 	// ---- コントローラーがつながっているか（抜き差しに合わせて切り替える） ----
 	if (--checkTimer_ <= 0)
@@ -74,12 +83,20 @@ void ComboGuide::Draw(const char* stateName)
 		checkTimer_ = CHECK_PAD_FRAME;
 	}
 
-	const float left = MARGIN;
+	// ---- 一度出した攻撃を覚える（コンボが終わったら忘れる） ----
+	const int now = FindActive(stateName);
+	const bool isStart = (now == 0 || now == 10);		// 弱1・強1 は新しいコンボの始まり
+	const bool alive = inCombo || now != -1;			// 攻撃中も続いている扱い
+	if (!alive || (isStart && now != lastActive_)) visited_ = 0;
+	visited_ |= ToBit(now);
+	lastActive_ = now;
+
+	const float left = ((float)Application::SCREEN_WIDTH - PANEL_W) * 0.5f;	// 横は真ん中
 	const float top = (float)Application::SCREEN_HEIGHT - MARGIN - PANEL_H;
 	const float lightY = top + 32.0f;		// 上の段（弱）の中心
 	const float heavyY = lightY + ROW_GAP;	// 下の段（強）の中心
 	const float finishX = left + PAD + STEP * COMBO_NUM + FINISH_SHIFT;
-	const int active = FindActive(stateName);
+	auto isOn = [this](int id) { return (visited_ & ToBit(id)) != 0u; };
 	constexpr float GAP = RADIUS + 4.0f;
 
 	int prevBlend, prevParam;
@@ -107,12 +124,12 @@ void ComboGuide::Draw(const char* stateName)
 	for (int i = 0; i < COMBO_NUM; i++)
 	{
 		const float x = left + PAD + STEP * i;
-		DrawButton(x, lightY, true, active == i);
-		DrawButton(x, heavyY, false, active == 10 + i);
+		DrawButton(x, lightY, true, isOn(i));
+		DrawButton(x, heavyY, false, isOn(10 + i));
 	}
 
 	// ---- 列5：Finish ----
-	DrawFinish(finishX, lightY, active == 20);
+	DrawFinish(finishX, lightY, isOn(20));
 
 	SetDrawBlendMode(prevBlend, prevParam);
 }
